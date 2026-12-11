@@ -1,0 +1,281 @@
+/** 오늘의 운세를 그림 한 장(1080×1350)으로 만들어 보낸다. */
+import { drawLife, type Decade } from "./life-draw";
+import { toast } from "./ui";
+
+export type CardData = { title: string; date: string; score: number; level: string; line: string; advice: string };
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, y: number, step: number): number {
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > 880) {
+      ctx.fillText(line, 540, y);
+      y += step;
+      line = word;
+    } else line = next;
+  }
+  ctx.fillText(line, 540, y);
+  return y + step;
+}
+
+async function draw(d: CardData): Promise<Blob> {
+  await document.fonts.ready;
+  const canvas = Object.assign(document.createElement("canvas"), { width: 1080, height: 1350 });
+  const ctx = canvas.getContext("2d")!;
+  const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+  bg.addColorStop(0, "#efeaff");
+  bg.addColorStop(0.55, "#fff3ec");
+  bg.addColorStop(1, "#ffe3d3");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.strokeStyle = "#6a4cf0";
+  const font = (size: number, weight = 700) => (ctx.font = `${weight} ${size}px "Pretendard Variable", sans-serif`);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#1d1b26";
+  font(44);
+  ctx.fillText(d.date, 540, 150);
+  font(62, 800);
+  ctx.fillText(d.title, 540, 240);
+  ctx.beginPath();
+  ctx.arc(540, 500, 175, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * d.score) / 100);
+  ctx.lineWidth = 30;
+  ctx.lineCap = "round";
+  ctx.stroke();
+  font(150, 800);
+  ctx.fillText(String(d.score), 540, 552);
+  ctx.fillStyle = "#6a4cf0";
+  font(100, 800);
+  ctx.fillText(d.level, 540, 820);
+  ctx.fillStyle = "#1d1b26";
+  font(50);
+  const y = wrap(ctx, d.line, 940, 74);
+  ctx.fillStyle = "#6a4cf0";
+  wrap(ctx, d.advice, y + 40, 74);
+  ctx.fillStyle = "#1d1b2699";
+  font(32, 500);
+  ctx.fillText("하루빛 · 참고용 운세", 540, 1270);
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("그림을 만들지 못했습니다."))), "image/png"));
+}
+
+export function download(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  Object.assign(document.createElement("a"), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+export async function sendCard(data: CardData): Promise<void> {
+  try {
+    await sendImage(await draw(data), "하루빛-오늘의운세.png");
+  } catch {
+    toast("그림을 보내지 못했습니다.");
+  }
+}
+
+/** 그림을 공유 창으로 보내고, 안 되는 휴대폰에서는 저장한다. */
+async function sendImage(blob: Blob, name: string): Promise<void> {
+  try {
+    const file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        return await navigator.share({ files: [file] });
+      } catch (error) {
+        // 그림을 만드는 사이에 공유 창을 열 수 없게 된 휴대폰은 저장으로 돌린다.
+        if ((error as Error).name !== "NotAllowedError") throw error;
+      }
+    }
+    download(blob, file.name);
+    toast("그림을 저장했습니다. 사진첩이나 다운로드에서 보내세요.");
+  } catch (error) {
+    if ((error as Error).name !== "AbortError") toast("그림을 보내지 못했습니다.");
+  }
+}
+
+export type YearData = { title: string; score: number; level: string; months: number[]; peaks: { label: string; best: string; low: number }[] };
+
+/** 한 해를 그림 한 장(1080×1350)으로: 총점, 열두 달 막대, 분야별 좋은 달 */
+async function drawYear(d: YearData): Promise<Blob> {
+  await document.fonts.ready;
+  const canvas = Object.assign(document.createElement("canvas"), { width: 1080, height: 1350 });
+  const ctx = canvas.getContext("2d")!;
+  const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+  bg.addColorStop(0, "#2a1a6b");
+  bg.addColorStop(0.6, "#6a3fc0");
+  bg.addColorStop(1, "#e4688a");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1350);
+  const text = (value: string, x: number, y: number, size: number, color = "#fff", weight = 800) => {
+    ctx.font = `${weight} ${size}px "Pretendard Variable", sans-serif`;
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
+  };
+  ctx.textAlign = "center";
+  text(d.title, 540, 130, 64);
+  text(`${d.score}점 · ${d.level}`, 540, 235, 80, "#ffe3a3");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(60, 300, 960, 440, 40);
+  ctx.fill();
+  const top = Math.max(...d.months);
+  d.months.forEach((score, i) => {
+    const x = 105 + i * 76;
+    const height = score * 3;
+    ctx.fillStyle = score === top ? "#ff8f5e" : "#7b5be8";
+    ctx.beginPath();
+    ctx.roundRect(x, 670 - height, 46, height, 23);
+    ctx.fill();
+    text(String(score), x + 23, 650 - height, 26, "#1d1b26", 700);
+    text(`${i + 1}월`, x + 23, 715, 26, "#5f5d6e", 700);
+  });
+
+  text("분야별 좋은 달", 540, 825, 46);
+  d.peaks.forEach((p, i) => {
+    const y = 915 + i * 70;
+    ctx.textAlign = "left";
+    text(p.label, 200, y, 44);
+    ctx.textAlign = "right";
+    text(p.best, 880, y, 48, "#ffe3a3");
+  });
+  ctx.textAlign = "center";
+  text("하루빛 · 참고용 운세", 540, 1300, 32, "#ffffffbb", 500);
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("그림을 만들지 못했습니다."))), "image/png"));
+}
+
+export async function sendYearCard(data: YearData): Promise<void> {
+  try {
+    await sendImage(await drawYear(data), "하루빛-신년운세.png");
+  } catch {
+    toast("그림을 보내지 못했습니다.");
+  }
+}
+
+export type FamilyData = { title: string; tip: string; people: { name: string; months: number[] }[] };
+
+const CELL = (score: number) => (score >= 80 ? "#12b878" : score >= 70 ? "#4c7dff" : score >= 54 ? "#f0a500" : score >= 43 ? "#f97a2b" : "#ee4f6b");
+
+/** 가족 지도 그림(1080×1350): 가로는 사람, 세로는 열두 달 */
+async function drawFamily(d: FamilyData): Promise<Blob> {
+  await document.fonts.ready;
+  const canvas = Object.assign(document.createElement("canvas"), { width: 1080, height: 1350 });
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#f4f3f8";
+  ctx.fillRect(0, 0, 1080, 1350);
+  const text = (value: string, x: number, y: number, size: number, color = "#1b1a22", weight = 800) => {
+    ctx.font = `${weight} ${size}px "Pretendard Variable", sans-serif`;
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
+  };
+  ctx.textAlign = "center";
+  text(d.title, 540, 110, 62);
+  text(d.tip, 540, 180, 40, "#5b3fe0", 700);
+  const width = 860 / d.people.length;
+  d.people.forEach((p, i) => text([...p.name].slice(0, 5).join(""), 160 + width * i + width / 2, 270, Math.min(38, width / 4.5)));
+  for (let month = 0; month < 12; month++) {
+    const y = 300 + month * 78;
+    text(`${month + 1}월`, 95, y + 47, 32, "#5f5d6e", 700);
+    d.people.forEach((p, i) => {
+      const x = 160 + width * i;
+      ctx.fillStyle = CELL(p.months[month]);
+      ctx.beginPath();
+      ctx.roundRect(x + 5, y, width - 10, 68, 20);
+      ctx.fill();
+      text(String(p.months[month]), x + width / 2, y + 46, 34, "#fff");
+    });
+  }
+  text("초록·파랑은 좋은 달, 주황·빨강은 서로 챙길 달", 540, 1270, 32, "#5f5d6e", 600);
+  text("하루빛 · 참고용 운세", 540, 1320, 28, "#8a8898", 500);
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("그림을 만들지 못했습니다."))), "image/png"));
+}
+
+export async function sendFamilyCard(data: FamilyData): Promise<void> {
+  try {
+    await sendImage(await drawFamily(data), "하루빛-가족지도.png");
+  } catch {
+    toast("그림을 보내지 못했습니다.");
+  }
+}
+
+const toBlob = (canvas: HTMLCanvasElement) =>
+  new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("그림을 만들지 못했습니다."))), "image/png"));
+
+/** 보라에서 살구색으로 흐르는 1080×1350 바탕과 글쓰기 도구 */
+async function poster() {
+  await document.fonts.ready;
+  const canvas = Object.assign(document.createElement("canvas"), { width: 1080, height: 1350 });
+  const ctx = canvas.getContext("2d")!;
+  const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+  bg.addColorStop(0, "#2a1a6b");
+  bg.addColorStop(0.6, "#6a3fc0");
+  bg.addColorStop(1, "#e4688a");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.textAlign = "center";
+  const text = (value: string, y: number, size: number, color = "#fff", weight = 800) => {
+    ctx.font = `${weight} ${size}px "Pretendard Variable", sans-serif`;
+    ctx.fillStyle = color;
+    ctx.fillText(value, 540, y);
+  };
+  /** 긴 문장은 폭에 맞춰 줄을 바꾸고 다음 줄의 위치를 돌려준다. */
+  const paragraph = (value: string, y: number, size: number, color = "#fff") => {
+    ctx.font = `600 ${size}px "Pretendard Variable", sans-serif`;
+    let line = "";
+    for (const word of value.split(" ")) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(next).width > 880) {
+        text(line, y, size, color, 600);
+        y += size * 1.5;
+        line = word;
+      } else line = next;
+    }
+    text(line, y, size, color, 600);
+    return y + size * 1.5;
+  };
+  return { canvas, ctx, text, paragraph };
+}
+
+async function deliver(make: () => Promise<Blob>, name: string): Promise<void> {
+  try {
+    await sendImage(await make(), name);
+  } catch {
+    toast("그림을 보내지 못했습니다.");
+  }
+}
+
+export type MatchData = { names: [string, string]; score: number; level: string; reasons: string[] };
+
+export const sendMatchCard = (d: MatchData) => deliver(async () => {
+  const { canvas, ctx, text, paragraph } = await poster();
+  text(`${d.names[0]} ♥ ${d.names[1]}`, 160, 70);
+  ctx.strokeStyle = "#ffffff33";
+  ctx.lineWidth = 36;
+  ctx.beginPath();
+  ctx.arc(540, 450, 185, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = "#ffe3a3";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.arc(540, 450, 185, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * d.score) / 100);
+  ctx.stroke();
+  text(`${d.score}점`, 500, 130);
+  text(d.level, 760, 84, "#ffe3a3");
+  let y = 880;
+  for (const reason of d.reasons.slice(0, 3)) y = paragraph(reason, y, 42) + 16;
+  text("우리 궁합도 볼까? · 하루빛", 1290, 34, "#ffffffcc", 600);
+  return toBlob(canvas);
+}, "하루빛-궁합.png");
+
+export type LifeData = { title: string; line: string; decades: Decade[]; now: number };
+
+export const sendLifeCard = (d: LifeData) => deliver(async () => {
+  const { canvas, ctx, text, paragraph } = await poster();
+  text(d.title, 170, 64);
+  paragraph(d.line, 290, 56, "#ffe3a3");
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(50, 430, 980, 640, 40);
+  ctx.clip();
+  drawLife(ctx, d.decades, d.now, -1, 50, 430, 980, 640);
+  ctx.restore();
+  text("내 인생 그래프도 볼까? · 하루빛", 1230, 38, "#ffffffcc", 600);
+  return toBlob(canvas);
+}, "하루빛-인생그래프.png");

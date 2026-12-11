@@ -1,0 +1,150 @@
+import { exportBackup, importBackup } from "../backup";
+import { icon, withIcon } from "../icons";
+import { kakaoApp } from "../kakao";
+import { installBox } from "../install";
+import { shareApp, smsApp } from "../share";
+import { activeProfile, save, state } from "../store";
+import { openReminder } from "../reminder";
+import { button, choices, FOCUS, h, segmented, speakButton, toast } from "../ui";
+import { profileForm } from "./profile";
+
+export function applyAppearance(): void {
+  const root = document.documentElement;
+  root.dataset.size = state.textSize;
+  root.dataset.theme = state.theme;
+  const dark = state.theme === "dark" || (state.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#101114" : "#f4f3f8");
+}
+
+const VERSION = "0.2";
+
+/** 휴대폰을 바꿀 때를 위한 내보내기·가져오기. */
+function backupBody(done: () => void): HTMLElement[] {
+  const file = h("input", { type: "file", accept: ".json,application/json", hidden: true });
+  file.onchange = async () => {
+    const picked = file.files?.[0];
+    if (!picked) return;
+    try {
+      const n = importBackup(await picked.text());
+      toast(`가족 ${n.profiles}명, 날짜 ${n.anniversaries}개를 가져왔습니다.`);
+      done();
+    } catch (error) {
+      toast((error as Error).message);
+    }
+    file.value = ""; // 같은 파일을 다시 골라도 반응하게 한다.
+  };
+  return [
+    h("p", {}, "휴대폰을 바꾸기 전에 저장해 두세요. 파일에는 가족의 생년월일이 들어 있으니 조심해서 보관하세요."),
+    h("div", { class: "actions" },
+      button("파일로 저장", exportBackup, "btn secondary"),
+      button("파일에서 가져오기", () => file.click(), "btn secondary")),
+    file];
+}
+
+const about = (): HTMLElement[] => [
+  h("h3", {}, "개인정보"),
+  h("p", {}, "입력한 생년월일과 일기는 이 휴대폰에만 저장하며, 하루빛 서버로 보내지 않습니다."),
+  h("p", {}, "「보내기」를 누르면 보내는 내용이 고른 앱으로 전달됩니다. 카카오톡 버튼이 있는 화면에서는 카카오의 프로그램을 불러옵니다."),
+  h("p", {}, "가족을 지우거나 브라우저의 사이트 데이터를 삭제하면 기록이 지워집니다."),
+  h("h3", {}, "이용 안내"),
+  h("p", {}, "만세력·명리 규칙을 단순하게 옮긴 참고용입니다. 전문가의 상담, 의료·법률·투자 판단을 대신하지 않습니다."),
+  h("h3", {}, "사용한 공개 소프트웨어"),
+  h("p", {}, "korean-saju, Pyodide, Pretendard, Lucide"),
+];
+
+/** 목록의 한 줄 — 누르면 아래에 펼쳐진다. */
+function row(label: string, value: string, ...body: (Node | null)[]): HTMLDetailsElement {
+  return h("details", { class: "row" },
+    h("summary", {}, h("span", {}, label), h("em", {}, value), icon("go")),
+    h("div", { class: "row-body" }, ...body.filter((n): n is Node => !!n)));
+}
+
+/** 펼친 줄에서 하나를 고르면 오른쪽의 값도 함께 바꾼다. */
+function pickRow<T extends string | number>(label: string, name: string, options: [T, string][], value: T, onpick: (v: T) => void, ...more: (Node | null)[]): HTMLDetailsElement {
+  const nameOf = (v: T) => options.find(([o]) => o === v)?.[1] ?? "";
+  const box: HTMLDetailsElement = row(label, nameOf(value), choices<T>(name, options, value, (v) => {
+    box.querySelector("em")!.textContent = nameOf(v);
+    onpick(v);
+  }), ...more);
+  return box;
+}
+
+const group = (title: string, ...rows: (Node | null)[]) =>
+  [h("h2", { class: "group-title" }, title), h("div", { class: "group" }, ...rows.filter((n): n is Node => !!n))];
+
+export async function renderSettings(): Promise<HTMLElement[]> {
+  const root = h("div", {});
+  const draw = () => {
+    const current = activeProfile();
+    const family = state.profiles.map((p) => {
+      const box = row(p.name, p.id === current?.id ? "보는 중" : "",
+        h("div", { class: "actions" },
+          p.id === current?.id ? null : button("이 사람 보기", () => {
+            state.activeId = p.id;
+            save();
+            dispatchEvent(new Event("redraw"));
+          }, "btn secondary"),
+          button("고치기", () => edit(p.id), "btn secondary"),
+          button("지우기", () => {
+            if (!confirm(`${p.name}님의 정보를 지울까요?`)) return;
+            state.profiles = state.profiles.filter((x) => x.id !== p.id);
+            delete state.diary[p.id];
+            if (state.activeId === p.id) state.activeId = state.profiles[0]?.id ?? null;
+            save();
+            if (state.profiles.length) dispatchEvent(new Event("redraw"));
+            else dispatchEvent(new Event("profiles-empty"));
+          }, "btn secondary")));
+      const name = box.querySelector("summary span")!;
+      name.append(h("small", {}, `${p.calendar === "lunar" ? "음력" : "양력"} ${p.year}.${p.month}.${p.day}`));
+      const mark = h("b", { class: "avatar" }, [...p.name][0] ?? "");
+      mark.setAttribute("aria-hidden", "true");
+      name.before(mark);
+      return box;
+    });
+
+    root.replaceChildren(
+      ...group("가족", ...family, button("＋ 가족 추가", () => edit(null), "row add")),
+      ...group("보기 편하게",
+        h("div", { class: "row-body open" }, h("p", { class: "label" }, "글자 크기"),
+          segmented<typeof state.textSize>("글자 크기", [["normal", "보통"], ["large", "크게"], ["xlarge", "아주 크게"]], state.textSize, (v) => {
+            state.textSize = v;
+            save();
+            applyAppearance();
+          })),
+        pickRow<typeof state.depth>("오늘 화면", "오늘 화면", [["full", "자세히"], ["short", "간단히"]], state.depth, (v) => {
+          state.depth = v;
+          save();
+        }, h("p", { class: "note" }, "자세히: 모든 풀이. 간단히: 결론, 다섯 가지 운, 일주일만.")),
+        pickRow<typeof state.theme>("화면 색", "화면 색", [["light", "밝게"], ["dark", "어둡게"], ["auto", "휴대폰 따라"]], state.theme, (v) => {
+          state.theme = v;
+          save();
+          applyAppearance();
+        }),
+        pickRow<typeof state.focus>("관심 분야", "관심 분야", FOCUS, state.focus, (v) => {
+          state.focus = v;
+          save();
+        }, h("p", { class: "note" }, "고른 분야를 먼저 보여 드려요.")),
+        pickRow<number>("읽어 주는 빠르기", "읽기 속도", [[0.7, "천천히"], [0.85, "보통"], [1.05, "빠르게"]], state.speechRate, (v) => {
+          state.speechRate = v;
+          save();
+        }, speakButton(() => "이 빠르기로 읽어 드립니다."))),
+      ...group("관리",
+        button("매일 아침 알림 받기", openReminder, "row"),
+        row("백업·옮기기", "", ...backupBody(() => dispatchEvent(new Event("redraw")))),
+        row("휴대폰에 설치하기", "", installBox() ?? h("p", {}, "이미 설치한 앱으로 보고 있어요.")),
+        row("앱 알려주기", "",
+          kakaoApp(),
+          withIcon(button("문자로 보내기", smsApp, "btn big secondary"), "share"),
+          button("다른 방법으로 공유", () => void shareApp(), "btn big secondary")),
+        button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "row"),
+        row("앱 정보·개인정보", `버전 ${VERSION}`, ...about())));
+  };
+  const edit = (id: string | null) => {
+    root.replaceChildren(
+      button("◀ 돌아가기", draw, "btn secondary"),
+      profileForm(state.profiles.find((p) => p.id === id) ?? null, draw));
+    scrollTo(0, 0);
+  };
+  draw();
+  return [root];
+}

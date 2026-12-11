@@ -1,0 +1,143 @@
+import "pretendard/dist/web/variable/pretendardvariable.css";
+import "./style.css";
+import { icon } from "./icons";
+import { renderCalendar } from "./screens/calendar";
+import { renderFamily } from "./screens/family";
+import { profileForm } from "./screens/profile";
+import { renderReading } from "./screens/reading";
+import { applyAppearance, renderSettings } from "./screens/settings";
+import { renderFun } from "./screens/fun";
+import { landing } from "./screens/landing";
+import { renderToday } from "./screens/today";
+import { activeProfile, localDate, save, state } from "./store";
+import { brandMark, button, card, h, segmented, settingsLink, stopSpeaking, whoPicker } from "./ui";
+
+const ROUTES = {
+  today: { icon: "today" as const, label: "오늘", title: "오늘의 운세", render: renderToday },
+  family: { icon: "friend" as const, label: "가족", title: "우리 가족", render: renderFamily },
+  reading: { icon: "reading" as const, label: "운세", title: "운세 풀이", render: renderReading },
+  calendar: { icon: "calendar" as const, label: "좋은 날", title: "좋은 날·기념일", render: renderCalendar },
+  fun: { icon: "tarot" as const, label: "타로·궁합", title: "타로·궁합·꿈", render: renderFun },
+  settings: { icon: "settings" as const, label: "설정", title: "설정", render: renderSettings },
+};
+type Route = keyof typeof ROUTES;
+
+const app = document.getElementById("app")!;
+const tabs = document.getElementById("tabs")!;
+let turn = 0;
+let started = false;
+/** 설정에서 「처음 화면 보기」를 누른 상태 */
+let revisit = false;
+let shownDate = localDate();
+
+const route = (): Route => {
+  const key = location.hash.slice(1);
+  return key in ROUTES ? (key as Route) : "today";
+};
+
+const skeleton = () => {
+  const box = h("div", { class: "loading", role: "status" },
+    h("div", { class: "bone tall" }), h("div", { class: "bone" }), h("div", { class: "bone" }),
+    h("p", {}, "잠시만 기다려 주세요…"));
+  return box;
+};
+
+/** 처음 쓰는 화면에서 먼저 보기 편한 글자 크기를 고른다. */
+const textSizeCard = () => card("글자 크기를 골라 주세요",
+  segmented<typeof state.textSize>("글자 크기", [["normal", "보통"], ["large", "크게"], ["xlarge", "아주 크게"]], state.textSize, (v) => {
+    state.textSize = v;
+    save();
+    applyAppearance();
+  }));
+
+async function show(): Promise<void> {
+  const mine = ++turn;
+  stopSpeaking();
+  document.querySelectorAll("dialog.sheet").forEach((d) => d.remove());
+  shownDate = localDate();
+  applyAppearance();
+  app.dataset.route = "";
+
+  // 앱을 열 때마다 로고가 있는 시작 화면부터 보여준다.
+  if (revisit || !started) {
+    tabs.hidden = true;
+    app.replaceChildren(landing(() => {
+      started = true;
+      // 설정에서 다시 본 처음 화면은 오늘 화면으로 이어진다.
+      if (revisit) {
+        revisit = false;
+        location.hash = "#today";
+      } else void show();
+    }, !revisit && !!activeProfile()));
+    return;
+  }
+
+  started = true;
+
+  if (!activeProfile()) {
+    tabs.hidden = true;
+    app.replaceChildren(h("header", { class: "welcome" },
+      brandMark(),
+      h("h1", {}, "반갑습니다"),
+      h("p", {}, "당신의 하루를 밝힐 첫걸음이에요")), textSizeCard(), profileForm(null, () => {
+      location.hash = "#today";
+      void show();
+    }));
+    return;
+  }
+  const key = route();
+  const { title, render } = ROUTES[key];
+  // 설정은 앱 공용 화면이라 사람 고르기를 붙이지 않는다.
+  const heading = key === "today" ? h("h1", { class: "sr-only" }, title)
+    : h("header", { class: "appbar" }, h("h1", {}, title),
+      // 가족·설정 화면은 모두의 화면이라 사람 고르기를 붙이지 않는다.
+      key === "settings" ? null : h("div", { class: "appbar-tools" }, key === "family" ? null : whoPicker(), settingsLink()));
+  tabs.hidden = false;
+  // 설정은 아래 메뉴 대신 화면 오른쪽 위에 둔다.
+  tabs.replaceChildren(...(Object.keys(ROUTES) as Route[]).filter((k) => k !== "settings").map((k) => {
+    const a = h("a", { href: `#${k}` }, h("span", { class: "tab-icon" }, icon(ROUTES[k].icon)), ROUTES[k].label);
+    if (k === key) a.setAttribute("aria-current", "page");
+    return a;
+  }));
+  app.replaceChildren(heading, skeleton());
+  try {
+    const nodes = await render();
+    if (mine !== turn) return;
+    app.dataset.route = key;
+    app.replaceChildren(heading, ...nodes);
+    scrollTo(0, 0);
+  } catch (error) {
+    if (mine !== turn) return;
+    app.replaceChildren(heading, h("p", { class: "error" }, (error as Error).message), button("다시 해 보기", () => void show(), "btn big"));
+  }
+}
+
+applyAppearance();
+addEventListener("hashchange", () => {
+  revisit = false;
+  void show();
+});
+addEventListener("show-landing", () => {
+  revisit = true;
+  void show();
+});
+addEventListener("redraw", () => void show());
+// 지운 사람이 마지막이었으면 hash가 같아도 첫 화면으로 간다.
+addEventListener("profiles-empty", () => void show());
+// 켜 둔 채 날짜가 바뀌면 새 날의 운세로 다시 그린다.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.profiles.length && shownDate !== localDate()) void show();
+});
+// 새 버전 안내: 새 서비스워커가 자리를 잡으면 눌러서 바꿀 수 있게 알린다.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  const sw = navigator.serviceWorker;
+  let had = !!sw.controller; // 처음 설치할 때는 알리지 않는다.
+  sw.addEventListener("controllerchange", () => {
+    if (had && !document.querySelector(".update")) document.body.append(button("새 내용이 있어요 · 눌러서 바꾸기", () => location.reload(), "btn update"));
+    had = true;
+  });
+  void sw.register("./sw.js").then((reg) => document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) void reg.update().catch(() => {});
+  }));
+}
+void show();

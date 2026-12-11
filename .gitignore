@@ -1,0 +1,10 @@
+node_modules/
+dist/
+public/pyodide/
+public/py.json
+public/korean_saju.whl
+__pycache__/
+*.log
+test-results/
+# 개인 작업 메모는 올리지 않는다.
+docs/

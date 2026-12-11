@@ -1,0 +1,17 @@
+// 앱에 실을 파일 준비: Pyodide 런타임 복사 + 파이썬 소스를 py.json 하나로 묶기.
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+mkdirSync("public/pyodide", { recursive: true });
+for (const f of ["pyodide.asm.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]) {
+  const src = join("node_modules/pyodide", f);
+  if (existsSync(src)) copyFileSync(src, join("public/pyodide", f));
+}
+
+const files = Object.fromEntries(["bridge.py", "extras.py"].map((f) => [f, readFileSync(join("py", f), "utf8")]));
+for (const f of readdirSync("py/fortune_core")) {
+  if (f.endsWith(".py")) files[`fortune_core/${f}`] = readFileSync(join("py/fortune_core", f), "utf8");
+}
+writeFileSync("public/py.json", JSON.stringify({ files }));
+const wheel = readdirSync("vendor").find((f) => f.endsWith(".whl"));
+copyFileSync(join("vendor", wheel), "public/korean_saju.whl");

@@ -1,0 +1,108 @@
+/** 재미 탭 — 타로, 궁합, 띠·삼재, 새해 운세. */
+import { birthOf } from "../chart";
+import { call } from "../engine";
+import { scoreRing } from "../graphics";
+import { sendMatchCard } from "../card-image";
+import { icon, withIcon, type IconName } from "../icons";
+import { dreamView } from "./dream";
+import { activeProfile, state } from "../store";
+import { button, card, choices, field, h, select, shareButton, speakButton, stopSpeaking, toast } from "../ui";
+import { renderTarot } from "./tarot";
+import { newYearView } from "./newyear";
+
+export type FunTab = "tarot" | "match" | "zodiac" | "newyear" | "dream";
+type Tab = FunTab;
+let tab: Tab = "tarot";
+const MENU: [Tab, IconName, string][] = [["tarot", "tarot", "타로"], ["match", "match", "궁합"], ["zodiac", "zodiac", "띠·삼재"], ["newyear", "newyear", "신년 리포트"], ["dream", "dream", "꿈해몽"]];
+
+/** 다른 화면에서 원하는 메뉴로 바로 간다. */
+export function openFun(next: FunTab): void {
+  tab = next;
+  location.hash = "#fun";
+}
+
+const actions = (text: () => string) =>
+  h("div", { class: "actions" }, speakButton(text), shareButton(text));
+
+function matchView(): HTMLElement[] {
+  if (state.profiles.length < 2)
+    return [card("궁합 보기", h("p", {}, "설정에서 가족을 한 분 더 추가하면 두 분의 궁합을 볼 수 있어요."),
+      button("설정으로 가기", () => (location.hash = "#settings"), "btn big"))];
+  const me = activeProfile()!;
+  let a = me.id;
+  let b = state.profiles.find((p) => p.id !== me.id)!.id;
+  const options = state.profiles.map((p): [string, string] => [p.id, p.name]);
+  const result = h("div", {});
+  result.setAttribute("aria-live", "polite");
+  const run = button("궁합 보기", async () => {
+    if (a === b) return toast("서로 다른 두 분을 골라 주세요.");
+    const [one, two] = [a, b].map((id) => state.profiles.find((p) => p.id === id)!);
+    try {
+      const r = await call<{ score: number; reasons: string[]; sections: { title: string; text: string }[] }>("match", { a: birthOf(one), b: birthOf(two) });
+      const level = r.score >= 80 ? "찰떡궁합" : r.score >= 68 ? "잘 어울려요" : "맞춰 가는 사이";
+      const text = () => `${one.name}님과 ${two.name}님의 궁합: ${r.score}점, ${level}.\n${r.reasons.join("\n")}\n${r.sections.map((x) => `${x.title}. ${x.text}`).join("\n")}`;
+      result.replaceChildren(
+        h("section", { class: "hero" }, h("p", { class: "hero-title" }, `${one.name} ♥ ${two.name}`), scoreRing(r.score), h("p", { class: "hero-level" }, level)),
+        actions(text),
+        withIcon(button("궁합 결과 그림으로 보내기", () => void sendMatchCard({ names: [one.name, two.name], score: r.score, level, reasons: [...r.reasons, ...r.sections.map((x) => x.text)] }), "btn big"), "spark"),
+        card("두 분의 사이", ...r.reasons.map((x) => h("p", {}, x))),
+        ...r.sections.map((x) => card(x.title, h("p", {}, x.text))),
+        h("p", { class: "note" }, "일주·띠·다섯 기운을 견준 이 앱의 간단한 재미용 점수입니다."));
+    } catch (error) {
+      toast((error as Error).message);
+    }
+  }, "btn big");
+  return [card("누구와 누구의 궁합일까요?",
+    field("첫 번째", select(options, a, (v) => { a = v; result.replaceChildren(); })),
+    field("두 번째", select(options, b, (v) => { b = v; result.replaceChildren(); })),
+    run), result];
+}
+
+type Zodiac = { animal: string; year: number; year_animal: string; relation: string | null; samjae: string | null; next_samjae: number | null };
+const RELATION: Record<string, string> = {
+  six: "올해의 띠와 짝이 잘 맞아 도움을 받기 좋아요.", trine: "올해의 띠와 뜻이 맞아 일이 부드럽게 풀려요.",
+  same: "내 띠의 해라 새 마음으로 시작하기 좋아요.", clash: "변화가 많을 수 있으니 서두르지 마세요.",
+};
+
+async function zodiacView(): Promise<HTMLElement[]> {
+  const profile = activeProfile()!;
+  const now = new Date().getFullYear();
+  const rows = await Promise.all([now, now + 1].map((year) => call<Zodiac>("zodiac", { birth: birthOf(profile), year })));
+  const lines = rows.map((r) => ({
+    title: `${r.year}년 ${r.year_animal}의 해`,
+    flow: r.relation ? RELATION[r.relation] : "무난하게 내 흐름을 지키기 좋아요.",
+    samjae: r.samjae ? `${r.samjae}에 해당해요. 옛 풍습에서 조심하자던 해이니 건강과 안전을 한 번 더 살피세요.` : `삼재가 아니에요. 다음 삼재는 ${r.next_samjae}년부터예요.`,
+  }));
+  const text = () => [`${profile.name}님은 ${rows[0].animal}띠.`, ...lines.map((l) => `${l.title}. ${l.flow} ${l.samjae}`)].join("\n");
+  return [
+    h("section", { class: "hero" }, h("p", { class: "hero-title" }, `${profile.name}님은`), h("p", { class: "hero-level" }, `${rows[0].animal}띠`)),
+    actions(text),
+    ...lines.map((l) => card(l.title, h("p", {}, l.flow), h("p", {}, l.samjae))),
+    h("p", { class: "note" }, "띠는 사주 방식(입춘 기준)으로 정합니다. 삼재는 민속 풍습이며 참고로만 보세요."),
+  ];
+}
+
+export async function renderFun(): Promise<HTMLElement[]> {
+  const content = h("div", {});
+  let turn = 0;
+  const draw = async () => {
+    const mine = ++turn;
+    try {
+      const nodes = tab === "tarot" ? await renderTarot() : tab === "match" ? matchView() : tab === "zodiac" ? await zodiacView() : tab === "dream" ? dreamView() : await newYearView();
+      if (mine === turn) content.replaceChildren(...nodes);
+    } catch (error) {
+      if (mine === turn) content.replaceChildren(h("p", { class: "error" }, (error as Error).message));
+    }
+  };
+  await draw();
+  const picker = choices<Tab>("재미 메뉴", MENU.map(([v, , label]): [Tab, string] => [v, label]), tab, (v) => {
+    tab = v;
+    stopSpeaking();
+    content.replaceChildren(h("p", { class: "loading" }, "잠시만 기다려 주세요…"));
+    void draw();
+  });
+  picker.querySelectorAll("button").forEach((b, i) => {
+    b.prepend(icon(MENU[i][1]));
+  });
+  return [picker, content];
+}
