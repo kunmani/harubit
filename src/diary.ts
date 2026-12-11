@@ -1,4 +1,5 @@
 /** 운세 일기 — 오늘이 어땠는지 적어 두고 점수와 견준다. 이 휴대폰에만 저장. */
+import { niceDate } from "./facts";
 import { localDate, save, state, type Mood, type Profile } from "./store";
 import { button, card, h, toast } from "./ui";
 
@@ -22,7 +23,7 @@ export function diaryCard(profile: Profile, score: number): HTMLElement {
           h("summary", {}, `지난 기록 ${rows.length}일`),
           ...(["good", "soso", "hard"] as const).map(average).filter((t): t is string => !!t).map((t) => h("p", { class: "note" }, t)),
           h("ul", { class: "days" }, ...rows.slice(0, 30).map(([date, v]) =>
-            h("li", {}, h("strong", {}, date), h("span", { class: "dday" }, `${v.score}점`), h("p", {}, `${MOODS[v.mood]}${v.memo ? ` · ${v.memo}` : ""}`)))))
+            h("li", {}, h("strong", {}, niceDate(date)), h("span", { class: "dday" }, `${v.score}점`), h("p", {}, `${MOODS[v.mood]}${v.memo ? ` · ${v.memo}` : ""}`)))))
       : "");
   };
 

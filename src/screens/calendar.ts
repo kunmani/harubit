@@ -1,7 +1,7 @@
 import { saveCalendar, type Occurrence } from "../calendar-file";
 import { chartFor, type DayRow } from "../chart";
 import { call } from "../engine";
-import { purposeFacts } from "../facts";
+import { niceDate, purposeFacts } from "../facts";
 import { activeProfile, localDate, newId, save, state, type Anniversary } from "../store";
 import { button, card, choices, field, h, select, toast } from "../ui";
 
@@ -141,7 +141,7 @@ async function familyCard(open = false): Promise<HTMLElement> {
   const list = rows.map((r) => h("li", {},
     h("strong", {}, r.title),
     h("span", { class: "dday" }, r.dday === 0 ? "오늘" : `${r.dday}일 남음`),
-    h("p", {}, `${r.calendar === "lunar" ? "음력" : "양력"} ${r.month}월 ${r.day}일 → 다음 날짜 ${r.next}`),
+    h("p", {}, `${r.calendar === "lunar" ? "음력" : "양력"} ${r.month}월 ${r.day}일 → 다음 날짜 ${niceDate(r.next)}`),
     button("지우기", () => {
       if (!confirm(`'${r.title}'을(를) 지울까요?`)) return;
       state.anniversaries = state.anniversaries.filter((a) => a.id !== r.id);

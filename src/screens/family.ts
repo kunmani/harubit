@@ -4,7 +4,7 @@ import { chartFor, homeAreas, type DayRow } from "../chart";
 import { band, monthDay } from "../facts";
 import { withIcon } from "../icons";
 import { share } from "../share";
-import { activeProfile, localDate, state, type Profile } from "../store";
+import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { softLevel } from "../text";
 import { button, card, h } from "../ui";
 import { profileForm } from "./profile";
@@ -139,6 +139,7 @@ export async function renderFamily(): Promise<HTMLElement[]> {
       profileForm(null, () => {
         // 방금 넣은 가족이 아니라 보던 사람을 그대로 둔다.
         state.activeId = viewer;
+        save();
         dispatchEvent(new Event("redraw"));
       }));
     scrollTo(0, 0);

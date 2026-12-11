@@ -65,6 +65,9 @@ try {
   await must("앞으로 30일 좋은 날 3일");
   if ((await page.locator(".card.area").count()) !== 5) errors.push("자세한 화면에 영역 풀이 5개가 없음");
   if ((await page.locator(".hours li").count()) !== 9) errors.push("시간대별 운세 칸 수가 9가 아님");
+  if (await page.locator(".fold[open]").count()) errors.push("분야 풀이가 처음부터 펼쳐져 있음");
+  await page.locator(".tile", { hasText: "금전" }).click();
+  await page.locator(".fold.area-money[open] .advice").waitFor();
   await page.locator(".toc").getByRole("button", { name: "시간" }).click();
   await shot("2-today-hours");
   const total = (await page.locator(".today-hero .ring strong").innerText()).replace(/\D/g, "");
@@ -125,7 +128,7 @@ try {
   await page.getByText("＋ 날짜 추가").click();
   await page.getByLabel("이름", { exact: true }).fill("아버님 제사");
   await page.getByRole("button", { name: "저장", exact: true }).click();
-  await must("2027-02-07");
+  await must("2027년 2월 7일");
   const [ics] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /휴대폰 달력에 넣기/ }).click()]);
   await ics.saveAs(`${shots}/days.ics`);
   const events = readFileSync(`${shots}/days.ics`, "utf8").split("BEGIN:VEVENT").length - 1;
@@ -137,7 +140,7 @@ try {
     await must("달마다 자세히");
   }
 
-  await tab("타로·궁합");
+  await tab("재미");
   await page.getByRole("button", { name: "타로", exact: true }).click();
   await page.locator(".deck").waitFor();
   await page.locator(".deck").scrollIntoViewIfNeeded();
@@ -183,7 +186,7 @@ try {
   await page.getByLabel("이름 또는 별명").fill("영수");
   await page.getByRole("button", { name: "저장하기" }).click();
   await must("영수");
-  await tab("타로·궁합");
+  await tab("재미");
   await page.getByRole("button", { name: "궁합 보기" }).click();
   await must("두 분의 사이");
   await must("주의할 점");
@@ -223,7 +226,8 @@ try {
   if (!(await page.locator(".card.area").first().innerText()).includes("친구")) errors.push("관심 분야 풀이가 맨 앞이 아님");
 
   // 아침 알림
-  await page.locator(".quick").getByRole("button", { name: "아침알림" }).click();
+  await tab("설정");
+  await page.getByRole("button", { name: "매일 아침 알림 받기" }).click();
   await shot("13-reminder");
   const daily = await saveImage("휴대폰 달력에 넣기", "daily.ics");
   if (!readFileSync(`${shots}/daily.ics`, "utf8").includes("RRULE:FREQ=DAILY")) errors.push(`아침 알림 파일 ${daily.suggestedFilename()}`);
@@ -277,7 +281,7 @@ try {
   await page.getByText("화면 색").click();
   await page.getByRole("button", { name: "어둡게" }).click();
   await shot("6-settings");
-  for (const name of ["오늘", "운세", "좋은 날", "타로·궁합"]) {
+  for (const name of ["오늘", "운세", "좋은 날", "재미"]) {
     await tab(name);
     await page.waitForFunction(() => !document.querySelector(".loading"));
     await noSideScroll(`아주 크게 ${name}`);

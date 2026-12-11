@@ -4,7 +4,7 @@ import type { Anniversary } from "./store";
 
 export type Occurrence = Anniversary & { next: string };
 
-const escape = (s: string) => s.replace(/[\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+const escape = (s: string) => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
 /** 한 줄은 75바이트까지: 넘으면 다음 줄을 빈칸으로 시작해 이어 쓴다. */
 const fold = (line: string): string => {
   let out = "", size = 0;

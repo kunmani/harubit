@@ -24,13 +24,21 @@ async function boot(base: string) {
 
 self.onmessage = async (e: MessageEvent) => {
   const { id, base, name, payload } = e.data;
+  let call: Awaited<ReturnType<typeof boot>>;
   try {
     ready ??= boot(base);
-    const call = await ready;
-    self.postMessage({ id, ...JSON.parse(call(name, JSON.stringify(payload))) });
+    call = await ready;
   } catch (error) {
     console.error(error);
     ready = null;
     self.postMessage({ id, ok: false, error: "계산 준비에 실패했습니다. 잠시 뒤 다시 해 주세요." });
+    return;
+  }
+  try {
+    self.postMessage({ id, ...JSON.parse(call(name, JSON.stringify(payload))) });
+  } catch (error) {
+    // 계산 하나가 실패해도 준비해 둔 것은 그대로 쓴다.
+    console.error(error);
+    self.postMessage({ id, ok: false, error: "계산하지 못했습니다. 입력한 정보를 확인해 주세요." });
   }
 };

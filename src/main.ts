@@ -17,7 +17,7 @@ const ROUTES = {
   family: { icon: "friend" as const, label: "가족", title: "우리 가족", render: renderFamily },
   reading: { icon: "reading" as const, label: "운세", title: "운세 풀이", render: renderReading },
   calendar: { icon: "calendar" as const, label: "좋은 날", title: "좋은 날·기념일", render: renderCalendar },
-  fun: { icon: "tarot" as const, label: "타로·궁합", title: "타로·궁합·꿈", render: renderFun },
+  fun: { icon: "tarot" as const, label: "재미", title: "재미 운세", render: renderFun },
   settings: { icon: "settings" as const, label: "설정", title: "설정", render: renderSettings },
 };
 type Route = keyof typeof ROUTES;

@@ -72,13 +72,13 @@ button { min-height: max(44px, 2.4rem); }
 .choices.seg { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 0.15rem; background: var(--line); border-radius: 1.1rem; padding: 0.25rem; }
 .seg .choice { background: none; box-shadow: none; border-radius: 0.9rem; padding: 0.2rem 0.15rem; white-space: nowrap; font-size: min(0.95rem, 4.1vw); color: var(--sub); }
 .seg .choice[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgb(0 0 0 / 0.14); }
-.choices[aria-label="목적"], .choices[aria-label="타로 주제"] { display: grid; grid-template-columns: 1fr 1fr; }
-.choices[aria-label="목적"] .choice { padding: 0.3rem 0.2rem; font-size: min(0.95rem, 4.4vw); }
-.choices[aria-label="타로 주제"] .choice:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.choices[aria-label="재미 메뉴"] { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-.choices[aria-label="재미 메뉴"] .choice { flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 0.9rem 1rem; border-radius: 1.3rem; background: var(--card); box-shadow: var(--shadow); }
+.choices[aria-label="목적"], .choices[aria-label="타로 주제"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.choices[aria-label="목적"] .choice, .choices[aria-label="타로 주제"] .choice { padding: 0.3rem 0.2rem; font-size: min(0.95rem, 4vw); word-break: keep-all; }
+.choices[aria-label="재미 메뉴"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; }
+.choices[aria-label="재미 메뉴"] .choice { flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.3rem; padding: 0.6rem 0.1rem; border-radius: 1.1rem; font-size: min(0.85rem, 3.6vw); line-height: 1.25; text-align: center; word-break: keep-all; background: var(--card); box-shadow: var(--shadow); }
 .choices[aria-label="재미 메뉴"] .choice[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
-.choices[aria-label="재미 메뉴"] .icon { width: 1.7rem; height: 1.7rem; }
+.choices[aria-label="재미 메뉴"] .icon { width: 1.6rem; height: 1.6rem; }
+:root[data-size="xlarge"] .choices[aria-label="재미 메뉴"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .field { display: block; margin: 0.8rem 0; }
 .field > span, .label { display: block; font-weight: 700; font-size: 0.9rem; margin: 0.7rem 0 0.3rem; }
@@ -272,7 +272,7 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; margin: 0 -0.6rem 0.6rem; }
 .week { font-weight: 700; font-size: 0.8rem; color: var(--sub); }
 .cell { border: 0; background: none; border-radius: 0.9rem; padding: 0; min-height: max(44px, 2.5rem); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; cursor: pointer; }
-.cell small { font-size: 0.6rem; font-weight: 800; }
+.cell small { font-size: 0.78rem; font-weight: 800; }
 .cell.good { background: var(--go-bg); color: var(--go); font-weight: 800; }
 .cell.today { box-shadow: inset 0 0 0 2px var(--sub); }
 .cell[aria-current] { box-shadow: inset 0 0 0 3px var(--brand); }
@@ -476,16 +476,16 @@ button.row.add { justify-content: center; color: var(--brand); }
 .members .line { color: var(--sub); font-size: 0.92rem; font-weight: 500; }
 .members .btn { grid-column: 1 / -1; margin-top: 0.4rem; }
 .face { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%; font-weight: 800; background: color-mix(in srgb, var(--c) 18%, var(--card)); box-shadow: inset 0 0 0 2.5px var(--c); }
-.tag { font-size: 0.72rem; font-weight: 800; border-radius: 99px; padding: 0.05rem 0.6rem; }
+.tag { font-size: 0.84rem; font-weight: 800; border-radius: 99px; padding: 0.05rem 0.6rem; }
 .tag.care { background: var(--stop-bg); color: var(--stop); }
 .tag.good { background: var(--go-bg); color: var(--go); }
 .tag.mid { background: var(--soft); color: var(--sub); }
 .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .chip { font-size: 0.8rem; font-weight: 700; border-radius: 99px; padding: 0.05rem 0.65rem; background: color-mix(in srgb, var(--c) 16%, var(--card)); }
-.map { display: grid; grid-template-columns: 2.4rem repeat(var(--people), minmax(0, 1fr)); gap: 4px; align-items: center; text-align: center; margin: 0.6rem -0.4rem 0; }
-.map-name { font-size: min(0.82rem, 3.4vw); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.map-month { font-size: 0.76rem; font-weight: 700; color: var(--sub); }
-.map-cell { border: 0; border-radius: 0.7rem; min-height: 2.4rem; padding: 0; font-size: min(0.88rem, 3.6vw); font-weight: 800; cursor: pointer; background: color-mix(in srgb, var(--c) 30%, var(--card)); forced-color-adjust: none; }
+.map { display: grid; grid-template-columns: 2.8rem repeat(var(--people), minmax(0, 1fr)); gap: 4px; align-items: center; text-align: center; margin: 0.6rem -0.4rem 0; }
+.map-name { font-size: min(0.95rem, 4vw); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.map-month { font-size: min(0.9rem, 3.8vw); font-weight: 700; color: var(--sub); }
+.map-cell { border: 0; border-radius: 0.7rem; min-height: 2.4rem; padding: 0; font-size: min(1rem, 4.2vw); font-weight: 800; cursor: pointer; background: color-mix(in srgb, var(--c) 30%, var(--card)); forced-color-adjust: none; }
 .map-cell[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--text); }
 .invite ul { padding-left: 1.2rem; font-weight: 600; }
 
@@ -506,10 +506,17 @@ button.row.add { justify-content: center; color: var(--brand); }
 .dream-chips .choice { padding: 0.2rem; font-size: min(0.9rem, 4vw); }
 .dream summary { flex-wrap: wrap; }
 .dream .tag.care { background: var(--stop-bg); color: var(--stop); }
-.choices[aria-label="재미 메뉴"] .choice:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; justify-content: center; }
 .choices[aria-label="관심 분야"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .block-title { align-items: center; gap: 0.5rem; }
 .block-title h2 { margin: 0; }
 .btn.small { font-size: 0.8rem; border-radius: 99px; padding: 0.1rem 0.8rem; }
 .appbar h1 { white-space: nowrap; font-size: min(1.5rem, 5.4vw); }
+
+/* 접어 두는 분야 풀이 */
+details.area.fold > summary { display: block; padding: 0; min-height: 0; list-style: none; }
+details.area.fold > summary::-webkit-details-marker { display: none; }
+details.area.fold > summary h2 { margin-top: 0; }
+details.area.fold > summary .lead { margin-bottom: 0.6rem; }
+details.area.fold > summary::after { content: "자세히 보기 ＋"; display: block; text-align: center; margin: 0; padding: 0.45rem; border-radius: 99px; background: var(--brand-soft); color: var(--brand); font-size: 0.9rem; font-weight: 700; }
+details.area.fold[open] > summary::after { content: "접기 －"; }

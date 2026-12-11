@@ -1,7 +1,7 @@
 import { chartFor, homeAreas, type Area, type Chart, type DayRow, type Factor } from "../chart";
 import { longReading } from "../detail-text";
 import { diaryCard } from "../diary";
-import { band, fact, monthDay, purposeFacts } from "../facts";
+import { band, fact, monthDay, niceDate, purposeFacts } from "../facts";
 import { scoreRing } from "../graphics";
 import { headline } from "../headline";
 import { icon, withIcon, type IconName } from "../icons";
@@ -15,7 +15,6 @@ import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
 import { openFun, type FunTab } from "./fun";
 import { openReading, type ReadingTab } from "./reading";
-import { openReminder } from "../reminder";
 import { reportYear } from "./newyear";
 import { button, card, choices, FOCUS, h, settingsLink, sheet, speakButton, whoPicker } from "../ui";
 
@@ -46,7 +45,7 @@ function familyLink(): HTMLElement {
   return link;
 }
 
-/** 자주 찾는 곳을 한 번에 */
+/** 아래 메뉴에서 바로 가기 어려운 곳만 모은다. */
 function quickMenu(): HTMLElement {
   const reading = (tab: ReadingTab) => () => openReading(tab);
   const fun = (tab: FunTab) => () => openFun(tab);
@@ -58,11 +57,7 @@ function quickMenu(): HTMLElement {
     ["tarot", "타로", fun("tarot"), "area-family"],
     ["match", "궁합", fun("match"), "area-love"],
     ["zodiac", "띠·삼재", fun("zodiac"), "area-health"],
-    ["clear", "좋은 날", () => (location.hash = "#calendar"), "area-money"],
     ["dream", "꿈해몽", fun("dream"), "area-friend"],
-    ["reading", "주간운세", reading("week"), "area-health"],
-    ["friend", "가족", () => (location.hash = "#family"), "area-friend"],
-    ["bell", "아침알림", openReminder, "area-love"],
   ];
   const nav = h("nav", { class: "card quick", ariaLabel: "바로가기" }, ...items.map(([picture, label, go, tint]) => {
     const b = button("", go, tint);
@@ -105,13 +100,22 @@ export function whyScore(factors: Factor[], score: number): HTMLElement {
 type Scores = { key: string; score: number }[];
 const scoreOf = (scores: Scores, key: string) => scores.find((s) => s.key === key)?.score ?? 0;
 
+const areaTitle = (a: Area, score: number | null): HTMLElement =>
+  h("h2", {}, h("span", { class: "badge" }, icon(a.key as IconName)), a.label,
+    score === null ? null : h("span", { class: `area-score ${band(score)}` }, `${score}점 ${softLevel(score)}`));
+
 export const areaCards = (areas: Area[], scores?: Scores): HTMLElement[] =>
   homeAreas(areas).map((a) => {
     const score = scores ? scoreOf(scores, a.key) : null;
-    return h("section", { class: `card area area-${a.key}` },
-      h("h2", {}, h("span", { class: "badge" }, icon(a.key as IconName)), a.label,
-        score === null ? null : h("span", { class: `area-score ${band(score)}` }, `${score}점 ${softLevel(score)}`)),
-      ...readingParts(a, score));
+    return h("section", { class: `card area area-${a.key}` }, areaTitle(a, score), ...readingParts(a, score));
+  });
+
+/** 오늘 화면은 길어서 제목과 한 줄만 보이고, 누르면 자세한 풀이가 펼쳐진다. */
+const areaFolds = (areas: Area[], scores: Scores): HTMLElement[] =>
+  homeAreas(areas).map((a) => {
+    const score = scoreOf(scores, a.key);
+    const [lead, ...rest] = readingParts(a, score);
+    return h("details", { class: `card area fold area-${a.key}` }, h("summary", {}, areaTitle(a, score), lead), ...rest);
   });
 
 export const readingText = (title: string, head: string, areas: Area[]): string =>
@@ -152,8 +156,11 @@ function areaGrid(areas: Area[], scores: Scores, full: boolean): HTMLElement {
   };
   const tiles = rows.map(({ a, score }, n) => {
     const tile = button("", () => {
-      if (full) document.querySelector(`.card.area-${a.key}`)?.scrollIntoView({ behavior: "smooth" });
-      else sheet(`${a.label} · ${score}점 ${softLevel(score)}`, ...readingParts(a, score));
+      const fold = document.querySelector<HTMLDetailsElement>(`.fold.area-${a.key}`);
+      if (full && fold) {
+        fold.open = true;
+        fold.scrollIntoView({ behavior: "smooth" });
+      } else sheet(`${a.label} · ${score}점 ${softLevel(score)}`, ...readingParts(a, score));
     }, `tile area-${a.key} ${band(score)}${n === 0 ? " best" : ""}`);
     const meter = h("span", { class: "meter" }, h("i", {}));
     (meter.firstChild as HTMLElement).style.width = `${score}%`;
@@ -171,18 +178,19 @@ function areaGrid(areas: Area[], scores: Scores, full: boolean): HTMLElement {
 
 /** 시간대별 운세 — 가장 좋은 시간과 쉬어 갈 시간 */
 function hoursCard(hours: Chart["hours"]): HTMLElement {
-  const sorted = [...hours].sort((a, b) => b.score - a.score);
+  // 연락이나 약속을 잡을 만한 낮 시간에서만 고른다.
+  const sorted = hours.filter((x) => x.start >= "07:30" && x.start < "19:00").sort((a, b) => b.score - a.score);
   const [best, low] = [sorted[0], sorted[sorted.length - 1]];
   const range = (x: Chart["hours"][number]) => `${x.start}~${x.end}`;
   return card("시간대별 운세",
-    h("p", { class: "best-time" }, `가장 좋은 시간은 ${range(best)}, 천천히 갈 시간은 ${range(low)}예요.`),
+    h("p", { class: "best-time" }, `낮에 가장 좋은 때는 ${range(best)}, 천천히 갈 때는 ${range(low)}예요.`),
     h("ul", { class: "hours" }, ...hours.map((x) => {
       const meter = h("span", { class: `meter ${band(x.score)}` }, h("i", {}));
       (meter.firstChild as HTMLElement).style.width = `${x.score}%`;
       return h("li", { class: x === best ? "top-hour" : "" },
         h("time", {}, range(x)), meter, h("span", { class: `points ${band(x.score)}` }, String(x.score)));
     })),
-    h("p", { class: "note" }, "중요한 연락이나 약속은 점수가 높은 시간에 잡아 보세요."));
+    h("p", { class: "note" }, "중요한 연락이나 약속은 낮 시간 중 점수가 높을 때 잡아 보세요."));
 }
 
 function luckyCard(element: string): HTMLElement | null {
@@ -320,11 +328,11 @@ export async function renderToday(): Promise<HTMLElement[]> {
     careful(overall.caution)) : null;
   const hours = full ? hoursCard(chart.hours) : null;
   const grid = areaGrid(t.areas, t.advanced.areas, full);
-  const areas = full ? areaCards(t.areas, t.advanced.areas) : [];
+  const areas = full ? areaFolds(t.areas, t.advanced.areas) : [];
   const lucky = full ? luckyCard(chart.yong) : null;
   const week = weekCard(days, i);
-  const good = card("오늘 하기 좋은 일", purposeFacts(days[i],
-    fact("이사·집수리", moons[i].sonless ? "◎ 손 없는 날" : "△ 손 있는 날", "", moons[i].sonless)));
+  const good = card("오늘 이런 일은 어때요?", purposeFacts(days[i],
+    fact("이사·집수리", moons[i].sonless ? "좋아요" : "보통", moons[i].sonless ? "손 없는 날" : "손 있는 날", moons[i].sonless)));
   const diary = full ? diaryCard(profile, score) : null;
 
   const more = button(full ? "간단히 보기" : "자세히 보기", () => {
@@ -352,7 +360,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     ...extras,
     diary,
     full ? card("다가오는 절기·명절", h("ul", { class: "days" }, ...seasons.map((s) =>
-      h("li", {}, h("strong", {}, `${s.kind} · ${s.name}`), h("span", { class: "dday" }, s.dday === 0 ? "오늘" : `${s.dday}일 남음`), h("p", {}, s.date))))) : null,
+      h("li", {}, h("strong", {}, `${s.kind} · ${s.name}`), h("span", { class: "dday" }, s.dday === 0 ? "오늘" : `${s.dday}일 남음`), h("p", {}, niceDate(s.date)))))) : null,
     full ? card("하루 안부", h("p", {}, "잘 지내고 있다고 가족에게 알려 보세요."), withIcon(button("오늘 안부 보내기", hello, "btn big"), "love")) : null,
     more,
     h("p", { class: "note" }, chart.disclaimer),

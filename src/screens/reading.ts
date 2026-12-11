@@ -34,9 +34,14 @@ function periodView(title: string, period: Period, extra: HTMLElement[] = []): H
 /** 이번 주: 한 줄 요약과 막대, 날마다 다른 설명 */
 function weekView(c: Chart): HTMLElement[] {
   const days = c.week_un.days;
-  const sorted = [...days].sort((a, b) => b.score - a.score);
+  // 지난 날은 추천하지 않는다.
+  const ahead = days.filter((d) => d.date >= localDate());
+  const sorted = [...(ahead.length ? ahead : days)].sort((a, b) => b.score - a.score);
   const [best, low] = [sorted[0], sorted[sorted.length - 1]];
-  const day = (d: (typeof days)[number]) => `${Number(d.date.slice(8))}일(${d.weekday})`;
+  const day = (d: (typeof days)[number]) => (d.date === localDate() ? "오늘" : `${Number(d.date.slice(8))}일(${d.weekday})`);
+  const summary = sorted.length > 1
+    ? `남은 날 중에는 ${day(best)}이 ${best.score >= 54 ? "가장 밝고" : "그나마 낫고"}, ${day(low)}은 천천히 가면 좋아요.`
+    : `이번 주의 마지막 날이에요. ${best.summary}.`;
   const columns = h("div", { class: "cols" }, ...days.map((d) => {
     const bar = h("u", { class: band(d.score) });
     bar.style.height = `${(d.score * 0.06).toFixed(2)}rem`;
@@ -50,7 +55,7 @@ function weekView(c: Chart): HTMLElement[] {
     h("p", {}, d.summary, h("small", {}, softLevel(d.score))),
     h("span", { class: "points" }, String(d.score))));
   return [
-    card("이번 주 흐름", h("p", { class: "lead" }, `${day(best)}이 가장 밝고, ${day(low)}은 천천히 가면 좋아요.`), columns),
+    card("이번 주 흐름", h("p", { class: "lead" }, summary), columns),
     h("section", { class: "card" }, h("ul", { class: "weeklist" }, ...rows)),
   ];
 }
@@ -62,7 +67,9 @@ function body(profile: Profile, c: Chart): HTMLElement[] {
   }
   if (tab === "month") {
     const flow = h("div", {});
-    void monthFlow(profile).then((card) => flow.replaceChildren(card));
+    void monthFlow(profile).then(
+      (card) => flow.replaceChildren(card),
+      (error: Error) => flow.replaceChildren(h("p", { class: "error" }, error.message)));
     return periodView(`${who}의 이번 달`, c.month_un, [flow]);
   }
   if (tab === "year") {
@@ -101,7 +108,7 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   const now = new Date();
   const month = now.getMonth() + 1;
   const days = (await chartFor(profile, now.getFullYear(), month)).month_calendar.days;
-  const sorted = [...days].sort((a, b) => b.score - a.score);
+  const sorted = days.filter((d) => d.date >= localDate()).sort((a, b) => b.score - a.score);
   const spark = h("div", { class: "spark" }, ...days.map((d) => {
     const bar = h("i", { class: `${band(d.score)}${d.date === localDate() ? " today" : ""}`, title: `${monthDay(d.date)} ${d.score}점` });
     // 비율(%) 높이를 못 잡는 휴대폰이 있어 길이를 직접 준다.
@@ -129,7 +136,7 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   const axis = h("div", { class: "spark-axis" }, h("span", {}, "1일"), h("span", {}, "15일"), h("span", {}, `${days.length}일`));
   const key = h("p", { class: "spark-key" }, "막대 색은 점수, 흰 테두리는 오늘이에요.");
   return card(`${month}월 점수 흐름`, spark, axis, key, note.box, steps, h("div", { class: "facts" },
-    fact("가장 좋은 날", monthDay(best.date), `${best.score}점`),
+    fact("남은 날 중 가장 좋은 날", monthDay(best.date), `${best.score}점`),
     fact("쉬어 갈 날", monthDay(rest.date), `${rest.score}점`)));
 }
 
