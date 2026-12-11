@@ -279,7 +279,7 @@ try {
   await tab("설정");
   await page.getByRole("button", { name: "아주 크게" }).click();
   await page.getByText("화면 색").click();
-  await page.getByRole("button", { name: "어둡게" }).click();
+  await page.getByRole("button", { name: "어둡게", exact: true }).click();
   await shot("6-settings");
   for (const name of ["오늘", "운세", "좋은 날", "재미"]) {
     await tab(name);

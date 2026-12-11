@@ -148,4 +148,20 @@ export function shareButton(text: () => string): HTMLElement {
   return withIcon(button("가족에게 보내기", () => void share(text()), "btn secondary"), "share");
 }
 
+/**
+ * 삼성 인터넷의 다크 모드처럼 휴대폰이 색을 억지로 어둡게 바꾸는 곳에서 쓴다.
+ * 앱은 그런 상태를 알아낼 수 없어 사람이 눌러서 켜고 끈다.
+ */
+export function brightenButton(apply: () => void, cls = "btn big secondary"): HTMLButtonElement {
+  const label = () => (state.brighten ? "원래 색으로 되돌리기" : "화면이 어둡게 보이면 눌러 주세요");
+  const b: HTMLButtonElement = button(label(), () => {
+    state.brighten = !state.brighten;
+    if (state.brighten) state.theme = "light";
+    save();
+    apply();
+    b.textContent = label();
+  }, cls);
+  return b;
+}
+
 export const FOCUS: [typeof state.focus, string][] = [["", "점수순"], ["money", "금전"], ["health", "건강"], ["family", "가족"], ["love", "애정"], ["friend", "친구"]];

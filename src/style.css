@@ -520,3 +520,14 @@ details.area.fold > summary h2 { margin-top: 0; }
 details.area.fold > summary .lead { margin-bottom: 0.6rem; }
 details.area.fold > summary::after { content: "자세히 보기 ＋"; display: block; text-align: center; margin: 0; padding: 0.45rem; border-radius: 99px; background: var(--brand-soft); color: var(--brand); font-size: 0.9rem; font-weight: 700; }
 details.area.fold[open] > summary::after { content: "접기 －"; }
+
+/*
+ * 휴대폰이 어둡게 뒤집은 색을 한 번 더 뒤집어 밝게 보여준다.
+ * 캔버스(로고·그래프)는 휴대폰이 건드리지 않으므로 두 번 뒤집어 원래 색을 지킨다.
+ */
+:root[data-flip="on"] { filter: invert(1) hue-rotate(180deg) brightness(1.08); }
+/* 타로 뒷면은 원래 짙은 색이라 휴대폰이 그대로 두므로, 캔버스처럼 지킨다. */
+:root[data-flip="on"] canvas, :root[data-flip="on"] .tarot-card.back { filter: invert(1) hue-rotate(180deg); }
+/* 아래에서 올라오는 창은 따로 그려져서 한 번 더 지정해야 한다. */
+:root[data-flip="on"] dialog { filter: invert(1) hue-rotate(180deg) brightness(1.08); }
+.btn.brighten { text-decoration: underline; font-size: 0.85rem; }
