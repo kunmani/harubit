@@ -22,7 +22,7 @@
 ## 카카오톡 공유
 `src/kakao.ts`의 `KEY`(또는 환경 변수 `VITE_KAKAO_KEY`)에 Kakao Developers의 **JavaScript 키**를 넣으면 버튼이 나타납니다(현재 하루빛 앱의 키가 들어 있습니다).
 콘솔에서 JavaScript SDK 도메인과 제품 링크의 웹 도메인에 `https://kunmani.github.io`를 등록해야 합니다.
-카드 그림은 `public/share.png`이며 `node scripts/make-share.mjs`로 다시 만듭니다.
+카드 그림은 `public/share-v2.png`이며 `node scripts/make-share.mjs`로 다시 만듭니다.
 
 ## 실행
 ```
@@ -49,7 +49,6 @@ npm run e2e        # 브라우저 확인 (build 먼저, Microsoft Edge 필요)
 - "태어난 시간"의 12시(자시~해시)는 구간의 가운데 시각으로 계산합니다. 야자시 구분이 필요하면 정확한 시각을 입력합니다.
 - 기념일의 음력 윤달은 아직 고를 수 없습니다(평달 기준).
 - 내 사주에는 기둥별 뜻·합충·신살·용어 풀이가 있고, 좋은 날에서 세 날짜까지 견줄 수 있습니다.
-- 카카오톡 공유 그림(`public/share.png`)은 아직 v0.1 모양입니다.
 - 긴 풀이는 `src/detail-text.ts`, 행운의 색·숫자는 `src/lucky.ts`, 시간대별 점수는 `py/extras.py`의 `hours`(날짜 점수 규칙을 시각의 간지에 적용)입니다.
 - 운세 → 평생에 인생 그래프(대운 점수, 그림 공유)가 있습니다. 설정이나 바로가기의 「아침 알림」은 휴대폰 달력에 매일 반복 일정을 넣습니다(서버 없음). 관심 분야를 고르면 그 분야가 먼저 나옵니다. 꿈 풀이는 `src/dream-data.ts`입니다.
 - 풀이 문구는 명리 전문가의 감수를 거치지 않았습니다.

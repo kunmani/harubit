@@ -33,13 +33,13 @@ export type State = {
   focus: "" | "health" | "money" | "family" | "love" | "friend";
   /** 화면 색: 밝게 / 어둡게 / 휴대폰 설정 따라 */
   theme: "light" | "dark" | "auto";
-  /** 휴대폰이 색을 어둡게 뒤집어서, 앱이 한 번 더 뒤집어 보여주는지 */
-  brighten: boolean;
   /** 오늘 화면: 자세히(기본) / 간단히 */
   depth: "full" | "short";
   /** 오늘 뽑은 타로: "장수:주제" → 카드 */
   draws: { date: string; byKey: Record<string, TarotCard[]> };
   diary: Diary;
+  /** 포춘쿠키를 연 날: 사람 id → 날짜 */
+  cookies: Record<string, string>;
 };
 
 const KEY = "fortune.state.v1";
@@ -51,10 +51,10 @@ const DEFAULTS: State = {
   speechRate: 0.85,
   focus: "",
   theme: "light",
-  brighten: false,
   depth: "full",
   draws: { date: "", byKey: {} },
   diary: {},
+  cookies: {},
 };
 
 function load(): State {

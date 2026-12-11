@@ -13,7 +13,7 @@ import { newYearView } from "./newyear";
 export type FunTab = "tarot" | "match" | "zodiac" | "newyear" | "dream";
 type Tab = FunTab;
 let tab: Tab = "tarot";
-const MENU: [Tab, IconName, string][] = [["tarot", "tarot", "타로"], ["match", "match", "궁합"], ["zodiac", "zodiac", "띠·삼재"], ["newyear", "newyear", "신년 리포트"], ["dream", "dream", "꿈해몽"]];
+const MENU: [Tab, IconName, string][] = [["tarot", "tarot", "타로"], ["match", "match", "궁합"], ["zodiac", "zodiac", "띠·삼재"], ["newyear", "newyear", "신년운세"], ["dream", "dream", "꿈해몽"]];
 
 /** 다른 화면에서 원하는 메뉴로 바로 간다. */
 export function openFun(next: FunTab): void {

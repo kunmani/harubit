@@ -136,7 +136,7 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   const axis = h("div", { class: "spark-axis" }, h("span", {}, "1일"), h("span", {}, "15일"), h("span", {}, `${days.length}일`));
   const key = h("p", { class: "spark-key" }, "막대 색은 점수, 흰 테두리는 오늘이에요.");
   return card(`${month}월 점수 흐름`, spark, axis, key, note.box, steps, h("div", { class: "facts" },
-    fact("남은 날 중 가장 좋은 날", monthDay(best.date), `${best.score}점`),
+    fact("앞으로 좋은 날", monthDay(best.date), `${best.score}점`),
     fact("쉬어 갈 날", monthDay(rest.date), `${rest.score}점`)));
 }
 

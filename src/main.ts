@@ -5,7 +5,7 @@ import { renderCalendar } from "./screens/calendar";
 import { renderFamily } from "./screens/family";
 import { profileForm } from "./screens/profile";
 import { renderReading } from "./screens/reading";
-import { applyAppearance, renderSettings } from "./screens/settings";
+import { applyAppearance, backupPicker, renderSettings } from "./screens/settings";
 import { renderFun } from "./screens/fun";
 import { landing } from "./screens/landing";
 import { renderToday } from "./screens/today";
@@ -16,7 +16,7 @@ const ROUTES = {
   today: { icon: "today" as const, label: "오늘", title: "오늘의 운세", render: renderToday },
   family: { icon: "friend" as const, label: "가족", title: "우리 가족", render: renderFamily },
   reading: { icon: "reading" as const, label: "운세", title: "운세 풀이", render: renderReading },
-  calendar: { icon: "calendar" as const, label: "좋은 날", title: "좋은 날·기념일", render: renderCalendar },
+  calendar: { icon: "calendar" as const, label: "좋은 날", title: "좋은 날", render: renderCalendar },
   fun: { icon: "tarot" as const, label: "재미", title: "재미 운세", render: renderFun },
   settings: { icon: "settings" as const, label: "설정", title: "설정", render: renderSettings },
 };
@@ -50,6 +50,12 @@ const textSizeCard = () => card("글자 크기를 골라 주세요",
     applyAppearance();
   }));
 
+/** 다른 휴대폰이나 브라우저에서 저장한 정보를 첫 화면에서 바로 가져온다. */
+const restore = () => {
+  const file = backupPicker(() => void show());
+  return [button("저장한 정보 가져오기", () => file.click(), "btn big ghost"), file];
+};
+
 async function show(): Promise<void> {
   const mine = ++turn;
   stopSpeaking();
@@ -79,7 +85,7 @@ async function show(): Promise<void> {
     app.replaceChildren(h("header", { class: "welcome" },
       brandMark(),
       h("h1", {}, "반갑습니다"),
-      h("p", {}, "당신의 하루를 밝힐 첫걸음이에요")), textSizeCard(), profileForm(null, () => {
+      h("p", {}, "당신의 하루를 밝힐 첫걸음이에요")), textSizeCard(), ...restore(), profileForm(null, () => {
       location.hash = "#today";
       void show();
     }));

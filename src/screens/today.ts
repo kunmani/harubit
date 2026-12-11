@@ -1,5 +1,6 @@
 import { chartFor, homeAreas, type Area, type Chart, type DayRow, type Factor } from "../chart";
 import { longReading } from "../detail-text";
+import { cookieCard } from "../cookie";
 import { diaryCard } from "../diary";
 import { band, fact, monthDay, niceDate, purposeFacts } from "../facts";
 import { scoreRing } from "../graphics";
@@ -200,7 +201,7 @@ function luckyCard(element: string): HTMLElement | null {
   const color = fact("행운의 색", l.color);
   color.prepend(dot);
   return card("나에게 힘이 되는 것",
-    h("div", { class: "lucky" }, color, fact("행운의 숫자", l.numbers), fact("좋은 방향", l.direction), fact("도움 되는 음식", l.food)),
+    h("div", { class: "lucky" }, color, fact("행운의 숫자", l.numbers), fact("좋은 방향", l.direction), fact("좋은 음식", l.food)),
     advice(`${l.habit}도 좋아요.`),
     h("p", { class: "note" }, `내 사주에 필요한 ‘${l.element}’ 기운의 전통적인 짝입니다. 날마다 바뀌지는 않아요.`));
 }
@@ -234,7 +235,7 @@ async function extraCards(days: DayRow[], moons: Lunar[], i: number, me: Profile
   const nextGood = days.slice(i + 1).find((d) => d.score >= 70);
   const calendar = card("오늘의 달력", h("div", { class: "facts three" },
     fact("음력", `${moons[i].lunar_month}월 ${moons[i].lunar_day}일`),
-    fact("다음 손 없는 날", sonless ? monthDay(sonless.date) : "-"),
+    fact("손 없는 날", sonless ? monthDay(sonless.date) : "-"),
     fact("다음 좋은 날", nextGood ? monthDay(nextGood.date) : "-")));
   const best = days.slice(i, i + 31).sort((a, b) => b.score - a.score).slice(0, 3).sort((a, b) => a.date.localeCompare(b.date));
   const picks = card("앞으로 30일 좋은 날 3일", h("div", { class: "facts three" },
@@ -277,6 +278,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
   const t = chart.today_un;
   const score = Math.round(t.advanced.score);
   const dateText = new Date(`${t.date}T12:00:00`).toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
+  const shortDate = `${monthDay(t.date)} (${"일월화수목금토"[new Date(`${t.date}T12:00:00`).getDay()]})`;
   const overall = t.areas.find((a) => a.key === "overall")!;
   const say = headline(overall.shipsin, score);
   const long = longReading("overall", overall.shipsin, bandOf(score));
@@ -303,7 +305,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
 
   const head = h("header", { class: "top" },
     h("div", {},
-      h("p", { class: "top-date" }, dateText),
+      h("p", { class: "top-date" }, shortDate),
       h("p", { class: "top-hello" }, `음력 ${moons[i].lunar_month}월 ${moons[i].lunar_day}일`)),
     h("div", { class: "appbar-tools" }, whoPicker(), settingsLink()));
 
@@ -345,6 +347,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     head,
     hero,
     guide,
+    cookieCard(profile),
     familyLink(),
     quickMenu(),
     full ? contents([["총운", total], ["시간", hours], ["분야별", grid], ["행운", lucky], ["이번 주", week], ["일기", diary]]) : null,

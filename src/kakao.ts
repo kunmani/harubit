@@ -50,7 +50,7 @@ function send(message: KakaoMessage): void {
     if (!kakao.isInitialized()) kakao.init(KEY);
     kakao.Share.sendDefault({
       objectType: "feed",
-      content: { ...message, imageUrl: new URL("./share.png", url).href, imageWidth: 800, imageHeight: 400, link },
+      content: { ...message, imageUrl: new URL("./share-v2.png", url).href, imageWidth: 800, imageHeight: 400, link },
       buttons: [{ title: "하루빛 열기", link }],
     });
   } catch {

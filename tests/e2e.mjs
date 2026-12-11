@@ -58,6 +58,17 @@ try {
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`첫 계산까지 ${Date.now() - t}ms`);
   await shot("2-today");
+  // 포춘쿠키: 누르면 한마디가 나오고 그림으로 보낼 수 있다.
+  await page.getByRole("button", { name: "톡 눌러 열어 보세요" }).click();
+  await page.locator(".cookie-line").waitFor();
+  const [cookie] = await Promise.all([
+    page.waitForEvent("download"),
+    page.evaluate(() => { navigator.canShare = () => false; })
+      .then(() => page.getByRole("button", { name: "이 한마디 보내기" }).click()),
+  ]);
+  await cookie.saveAs(`${shots}/cookie-card.png`);
+  await page.locator(".cookie").scrollIntoViewIfNeeded();
+  await shot("2-cookie");
   // 기본은 자세히: 시간대별, 분야별 긴 풀이, 행운
   await must("시간대별 운세");
   await must("오늘의 총운");
@@ -155,7 +166,7 @@ try {
   await must("미래");
   await page.getByRole("button", { name: "띠·삼재" }).click();
   await must("쥐띠");
-  await page.getByRole("button", { name: "신년 리포트", exact: true }).click();
+  await page.getByRole("button", { name: "신년운세", exact: true }).click();
   await must("달마다 자세히");
   await page.getByText(/^1월 ·/).click();
   await must("분야별 좋은 달");
@@ -171,7 +182,7 @@ try {
   await page.emulateMedia({ media: "print" });
   await page.pdf({ path: `${shots}/year-report.pdf`, format: "A4", printBackground: true });
   await page.emulateMedia({ media: "screen" });
-  await noSideScroll("신년 리포트");
+  await noSideScroll("신년운세");
   await page.getByRole("button", { name: "궁합", exact: true }).click();
   await must("가족을 한 분 더");
 
@@ -279,7 +290,7 @@ try {
   await tab("설정");
   await page.getByRole("button", { name: "아주 크게" }).click();
   await page.getByText("화면 색").click();
-  await page.getByRole("button", { name: "어둡게", exact: true }).click();
+  await page.getByRole("button", { name: "어둡게" }).click();
   await shot("6-settings");
   for (const name of ["오늘", "운세", "좋은 날", "재미"]) {
     await tab(name);

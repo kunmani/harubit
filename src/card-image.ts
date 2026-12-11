@@ -264,6 +264,22 @@ export const sendMatchCard = (d: MatchData) => deliver(async () => {
   return toBlob(canvas);
 }, "하루빛-궁합.png");
 
+export const sendCookieCard = (d: { name: string; line: string }) => deliver(async () => {
+  const { canvas, ctx, text, paragraph } = await poster();
+  text(`${d.name}님의 오늘의 포춘쿠키`, 200, 54);
+  ctx.font = "260px sans-serif";
+  ctx.fillText("🥠", 540, 560);
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(60, 690, 960, 330, 40);
+  ctx.fill();
+  // 한 줄이면 칸 가운데, 두 줄이면 조금 위에서 시작한다.
+  ctx.font = `600 58px "Pretendard Variable", sans-serif`;
+  paragraph(d.line, ctx.measureText(d.line).width > 880 ? 835 : 875, 58, "#1d1b26");
+  text("내 쿠키도 열어 볼까? · 하루빛", 1230, 38, "#ffffffcc", 600);
+  return toBlob(canvas);
+}, "하루빛-포춘쿠키.png");
+
 export type LifeData = { title: string; line: string; decades: Decade[]; now: number };
 
 export const sendLifeCard = (d: LifeData) => deliver(async () => {

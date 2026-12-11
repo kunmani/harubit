@@ -1,11 +1,10 @@
 /** 시작 화면 — 해가 떠오르는 색의 첫 장. 누를 것은 크게 두세 개만. */
+import { chromeButton } from "../chrome";
 import { icon } from "../icons";
 import { installBox } from "../install";
 import { smsApp } from "../share";
 import { kakaoTile } from "../kakao";
-import { state } from "../store";
-import { brandMark, brightenButton, button, h, tile } from "../ui";
-import { applyAppearance } from "./settings";
+import { brandMark, button, h, tile } from "../ui";
 
 /** 저장된 가족이 있으면 이만큼 지나 저절로 넘어간다. */
 const AUTO_MS = 6000;
@@ -31,8 +30,7 @@ export function landing(onStart: () => void, auto = false): HTMLElement {
       kakaoTile(),
       tile("mail", "문자", "문자로 보내기", smsApp),
       installBox(true)),
-    // 색을 억지로 바꾸는 일은 삼성 인터넷에서 생겨, 거기에서만 처음 화면에 보여준다.
-    state.brighten || /SamsungBrowser/.test(navigator.userAgent) ? brightenButton(applyAppearance, "btn link brighten") : null,
+    chromeButton("btn link to-chrome"),
     h("p", { class: "privacy" }, icon("lock"), "입력한 정보는 이 휴대폰에만 저장됩니다."));
   // 버튼과 설치 안내를 뺀 빈 곳은 어디를 눌러도 시작한다.
   screen.addEventListener("click", (e) => {
