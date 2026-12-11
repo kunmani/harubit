@@ -1,4 +1,5 @@
 /** 「휴대폰에 설치하기」 — 기종과 브라우저를 알아보고, 할 수 있는 방법을 알려 준다. */
+import { leaveKakao } from "./handoff";
 import { share } from "./share";
 import { withIcon } from "./icons";
 import { button, h, tile } from "./ui";
@@ -42,7 +43,7 @@ const appUrl = () => new URL("./", document.baseURI).href;
 /** 카카오톡 같은 앱 안의 화면에서는 설치할 수 없어 바깥 브라우저로 연다. */
 function openOutside({ os, inApp }: Device): void {
   const url = appUrl();
-  if (inApp === "kakao") location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
+  if (inApp === "kakao") leaveKakao();
   else if (os === "android") location.href = `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=com.android.chrome;end`;
   else void share("Safari에서 열어 주세요.", url);
 }

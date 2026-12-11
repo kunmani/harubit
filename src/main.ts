@@ -1,5 +1,6 @@
 import "pretendard/dist/web/variable/pretendardvariable.css";
 import "./style.css";
+import { autoLeave, receive } from "./handoff";
 import { icon } from "./icons";
 import { renderCalendar } from "./screens/calendar";
 import { renderFamily } from "./screens/family";
@@ -118,8 +119,10 @@ async function show(): Promise<void> {
   }
 }
 
+receive();
 applyAppearance();
 addEventListener("hashchange", () => {
+  receive();
   revisit = false;
   void show();
 });
@@ -147,3 +150,4 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   }));
 }
 void show();
+autoLeave();

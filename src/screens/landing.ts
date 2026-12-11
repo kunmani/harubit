@@ -1,5 +1,6 @@
 /** 시작 화면 — 해가 떠오르는 색의 첫 장. 누를 것은 크게 두세 개만. */
 import { chromeButton } from "../chrome";
+import { leaveButton } from "../handoff";
 import { icon } from "../icons";
 import { installBox } from "../install";
 import { smsApp } from "../share";
@@ -30,7 +31,7 @@ export function landing(onStart: () => void, auto = false): HTMLElement {
       kakaoTile(),
       tile("mail", "문자", "문자로 보내기", smsApp),
       installBox(true)),
-    chromeButton("btn link to-chrome"),
+    leaveButton("btn link to-chrome") ?? chromeButton("btn link to-chrome"),
     h("p", { class: "privacy" }, icon("lock"), "입력한 정보는 이 휴대폰에만 저장됩니다."));
   // 버튼과 설치 안내를 뺀 빈 곳은 어디를 눌러도 시작한다.
   screen.addEventListener("click", (e) => {

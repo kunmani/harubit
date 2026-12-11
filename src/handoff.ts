@@ -1,0 +1,79 @@
+/**
+ * 카카오톡 안의 화면에서 열면 바깥 브라우저(안드로이드는 크롬, 아이폰은 Safari)로 넘긴다.
+ * 저장소는 브라우저마다 따로라서 넣어 둔 정보는 주소의 # 뒤에 실어 보낸다. # 뒤는 서버로 전송되지 않는다.
+ */
+import { importBackup } from "./backup";
+import { device } from "./install";
+import { save, state } from "./store";
+import { button, toast } from "./ui";
+
+const MOVE = "#move=";
+/** 주소가 너무 길면 넘어가지 않는 휴대폰이 있어, 넘치면 일기를 뺀다. */
+const MAX = 8000;
+const TRIED = "harubit2.left";
+
+const encode = (data: unknown) =>
+  btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const decode = (text: string) =>
+  new TextDecoder().decode(Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
+
+function packed(): string {
+  if (!state.profiles.length) return "";
+  const { profiles, anniversaries, diary, activeId, textSize, speechRate, focus, theme, depth } = state;
+  const data = { app: "harubit", profiles, anniversaries, diary, activeId, settings: { textSize, speechRate, focus, theme, depth } };
+  const full = encode(data);
+  return MOVE + (full.length <= MAX ? full : encode({ ...data, diary: {}, noDiary: true }));
+}
+
+/** 카카오톡 안의 화면이고 휴대폰일 때만 true */
+export function inKakao(): boolean {
+  const { os, inApp } = device();
+  return inApp === "kakao" && os !== "other";
+}
+
+export function leaveKakao(): void {
+  const url = new URL("./", document.baseURI).href + packed();
+  location.href = device().os === "android"
+    ? `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=com.android.chrome;end`
+    : `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
+}
+
+/** 링크를 열자마자 한 번만 넘긴다. 되돌아온 사람은 그대로 쓸 수 있다. */
+export function autoLeave(): void {
+  if (!inKakao() || sessionStorage.getItem(TRIED)) return;
+  sessionStorage.setItem(TRIED, "1");
+  // 화면이 다 뜨기 전에 넘기면 넘어가지 않았을 때 화면이 덜 그려진 채 남는다.
+  if (document.readyState === "complete") leaveKakao();
+  else addEventListener("load", () => setTimeout(leaveKakao, 300), { once: true });
+}
+
+/** 저절로 넘어가지 않았을 때 누르는 버튼 */
+export const leaveButton = (cls: string): HTMLButtonElement | null =>
+  inKakao() ? button(device().os === "android" ? "크롬으로 열기" : "Safari로 열기", leaveKakao, cls) : null;
+
+/** 넘겨받은 정보를 저장한다. 이미 넣어 둔 가족이 있으면 덮어쓰지 않는다. */
+export function receive(): void {
+  if (!location.hash.startsWith(MOVE)) return;
+  const text = location.hash.slice(MOVE.length);
+  history.replaceState(null, "", location.pathname + location.search);
+  if (state.profiles.length) return;
+  try {
+    const json = decode(text);
+    importBackup(json);
+    const { activeId, settings, noDiary } = JSON.parse(json);
+    if (state.profiles.some((p) => p.id === activeId)) state.activeId = activeId;
+    const pick = <K extends "textSize" | "focus" | "theme" | "depth">(key: K, allowed: (typeof state)[K][]) => {
+      if (allowed.includes(settings?.[key])) state[key] = settings[key];
+    };
+    pick("textSize", ["normal", "large", "xlarge"]);
+    pick("focus", ["", "health", "money", "family", "love", "friend"]);
+    pick("theme", ["light", "dark", "auto"]);
+    pick("depth", ["full", "short"]);
+    const rate = settings?.speechRate;
+    if (typeof rate === "number" && rate >= 0.5 && rate <= 2) state.speechRate = rate;
+    save();
+    toast(noDiary ? "가족 정보를 가져왔어요. 일기는 양이 많아 옮기지 못했어요." : "넣어 두었던 정보를 가져왔어요.");
+  } catch {
+    toast("정보를 가져오지 못했어요.");
+  }
+}
