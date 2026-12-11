@@ -13,6 +13,9 @@ export function applyAppearance(): void {
   root.dataset.size = state.textSize;
   root.dataset.theme = state.theme;
   const dark = state.theme === "dark" || (state.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  // 「only light」는 휴대폰이 밝은 화면을 멋대로 어둡게 바꾸지 말라는 표시다.
+  const scheme = state.theme === "light" ? "only light" : state.theme === "dark" ? "dark" : "light dark";
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", scheme);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#101114" : "#f4f3f8");
 }
 
@@ -119,7 +122,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           state.theme = v;
           save();
           applyAppearance();
-        }),
+        }, h("p", { class: "note" }, "「밝게」인데도 어둡게 보이면 인터넷 앱이 색을 바꾸는 거예요. 삼성 인터넷은 메뉴(≡) → 설정에서 「다크 모드」를 꺼 주세요.")),
         pickRow<typeof state.focus>("관심 분야", "관심 분야", FOCUS, state.focus, (v) => {
           state.focus = v;
           save();

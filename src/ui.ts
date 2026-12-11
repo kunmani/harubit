@@ -1,5 +1,6 @@
 /** 화면 조각 — 사용자 입력은 항상 글자(textContent)로만 넣는다. */
 import { icon, withIcon, type IconName } from "./icons";
+import { logoPaint } from "./paint";
 import { share } from "./share";
 import { save, state } from "./store";
 
@@ -32,7 +33,7 @@ export function tile(picture: IconName, label: string, name: string, onclick: ()
 
 /** 해가 떠오르는 모양의 로고 */
 export function brandMark(): HTMLElement {
-  const mark = h("div", { class: "logo" }, h("i", {}));
+  const mark = h("div", { class: "logo" }, logoPaint());
   mark.setAttribute("role", "img");
   mark.setAttribute("aria-label", "하루빛 로고");
   return mark;

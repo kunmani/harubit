@@ -4,7 +4,7 @@
   --brand: #5b3fe0; --brand-soft: #eeeaff; --on-brand: #fff; --warm: #ff8f5e;
   --glass: rgb(255 255 255 / 0.93); --shadow: 0 1px 2px rgb(30 20 70 / 0.04), 0 8px 24px rgb(30 20 70 / 0.06);
   --go: #0d8a5b; --go-bg: #e2f6ed; --stop: #b25a0c; --stop-bg: #fff0e0; --talk: #2e5fd0; --talk-bg: #e7eefe;
-  --radius: 1.5rem; font-size: 17px; color-scheme: light;
+  --radius: 1.5rem; font-size: 17px; color-scheme: only light;
 }
 :root[data-theme="dark"] {
   --bg: #101114; --card: #1b1c22; --text: #f3f2f7; --sub: #b3b1c0; --line: #2d2e38; --soft: #26272f;
@@ -97,9 +97,9 @@ details.card[open] > summary::after { content: "－" / ""; }
 .points, .fact em { font-style: normal; font-weight: 800; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
 
 /* 로고: 지평선 위로 떠오르는 해 */
-.logo { width: 5.5rem; aspect-ratio: 1; border-radius: 30%; position: relative; background: linear-gradient(#6a4cf0, #b265e0 60%, #ff9a6b); box-shadow: 0 16px 40px rgb(106 76 240 / 0.35); }
-.logo i { position: absolute; left: 26%; right: 26%; top: 37%; aspect-ratio: 2; border-radius: 99px 99px 0 0; background: linear-gradient(#fff7d6, #ffc857); }
-.logo::after { content: ""; position: absolute; left: 21%; right: 21%; top: 67%; height: 5%; border-radius: 99px; background: #fff; }
+/* 로고 그림은 src/paint.ts가 캔버스에 그린다. */
+.logo { width: 5.5rem; aspect-ratio: 1; border-radius: 30%; box-shadow: 0 16px 40px rgb(106 76 240 / 0.35); }
+.logo canvas { display: block; width: 100%; height: 100%; }
 
 /* 오늘 화면 */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin: 0 0.3rem 0.8rem; }

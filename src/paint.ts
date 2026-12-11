@@ -48,3 +48,26 @@ export function ringPaint(score: number, color: string, width: number, center?: 
   arc(top, top + (Math.PI * 2 * Math.max(0, Math.min(100, score))) / 100, color);
   return el;
 }
+
+/** 해가 떠오르는 모양의 로고 */
+export function logoPaint(): HTMLCanvasElement {
+  const size = 400;
+  const [el, g] = canvas(size, size);
+  if (!g) return el;
+  const gradient = (top: number, bottom: number, stops: [number, string][]) => {
+    const fill = g.createLinearGradient(0, top, 0, bottom);
+    for (const [at, color] of stops) fill.addColorStop(at, color);
+    return fill;
+  };
+  const shape = (fill: string | CanvasGradient, draw: () => void) => {
+    g.fillStyle = fill;
+    g.beginPath();
+    draw();
+    g.fill();
+  };
+  shape(gradient(0, size, [[0, "#6a4cf0"], [0.6, "#b265e0"], [1, "#ff9a6b"]]), () => g.roundRect(0, 0, size, size, size * 0.3));
+  // 해: 아래가 평평한 반원
+  shape(gradient(size * 0.37, size * 0.61, [[0, "#fff7d6"], [1, "#ffc857"]]), () => g.arc(size / 2, size * 0.61, size * 0.24, Math.PI, 0));
+  shape("#ffffff", () => g.roundRect(size * 0.21, size * 0.67, size * 0.58, size * 0.05, size * 0.025));
+  return el;
+}
