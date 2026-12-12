@@ -24,8 +24,10 @@ let comparing = false;
 /** 다른 화면에서 원하는 기간으로 바로 간다. */
 export function openReading(next: ReadingTab, at?: number): void {
   tab = next;
-  if (at) [year, comparing] = [at, false];
-  location.hash = "#reading";
+  if (at !== undefined) [year, comparing] = [at, false];
+  // 이미 운세 화면에 있으면 주소가 같아서 화면이 안 바뀌므로 다시 그린다.
+  if (location.hash === "#reading") dispatchEvent(new Event("redraw"));
+  else location.hash = "#reading";
 }
 
 function periodView(title: string, period: Period, extra: HTMLElement[] = []): HTMLElement[] {
@@ -53,6 +55,7 @@ function goodDayButton(): HTMLElement {
 /** 이번 주: 한 줄 요약과 막대, 날마다 다른 설명 */
 function weekView(c: Chart, who: string): HTMLElement[] {
   const days = c.week_un.days;
+  if (!days.length) throw new Error("이번 주 흐름을 계산하지 못했어요. 앱을 다시 열어 주세요.");
   // 지난 날은 추천하지 않는다.
   const ahead = days.filter((d) => d.date >= localDate());
   const sorted = [...(ahead.length ? ahead : days)].sort((a, b) => b.score - a.score);
@@ -79,7 +82,7 @@ function weekView(c: Chart, who: string): HTMLElement[] {
     card("이번 주 흐름", h("p", { class: "lead" }, summary), columns),
     goodDayButton(),
     h("div", { class: "actions" }, speakButton(text), shareButton(text)),
-    h("section", { class: "card" }, h("ul", { class: "weeklist" }, ...rows)),
+    h("section", { class: "card week-detail" }, h("ul", { class: "weeklist" }, ...rows)),
   ];
 }
 
@@ -168,6 +171,7 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   const month = now.getMonth() + 1;
   const days = (await chartFor(profile, now.getFullYear(), month)).month_calendar.days;
   const sorted = days.filter((d) => d.date >= localDate()).sort((a, b) => b.score - a.score);
+  if (!sorted.length) throw new Error("이번 달 남은 날을 계산하지 못했어요. 앱을 다시 열어 주세요.");
   const spark = h("div", { class: "spark" }, ...days.map((d) => {
     const bar = h("i", { class: `${band(d.score)}${d.date === localDate() ? " today" : ""}`, title: `${monthDay(d.date)} ${d.score}점` });
     // 비율(%) 높이를 못 잡는 휴대폰이 있어 길이를 직접 준다.
@@ -202,7 +206,7 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
 export async function renderReading(): Promise<HTMLElement[]> {
   const profile = activeProfile()!;
   const chart = await chartFor(profile);
-  const content = h("div", {});
+  const content = h("div", { class: "reading-content" });
   // 연도별 화면은 안내 문구를 스스로 붙인다.
   const draw = () => content.replaceChildren(...body(profile, chart), ...(tab === "year" ? [] : [h("p", { class: "note" }, chart.disclaimer)]));
   draw();

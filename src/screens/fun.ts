@@ -66,9 +66,18 @@ async function zodiacView(): Promise<HTMLElement[]> {
   const profile = activeProfile()!;
   // 띠의 해는 새해 첫날이 아니라 입춘(2월 4일 무렵)에 바뀐다.
   const today = localDate();
-  const [calendarYear, month] = today.split("-").map(Number);
-  const [term] = month === 2 ? await call<{ name: string; dday: number }[]>("seasons", { today }) : [];
-  const beforeSpring = month === 1 || (term?.name === "입춘" && term.dday > 0);
+  const [calendarYear, month, day] = today.split("-").map(Number);
+  let beforeSpring = month === 1;
+  if (month === 2) {
+    try {
+      const terms = await call<{ name: string; dday: number }[]>("seasons", { today });
+      const ipchun = terms.find((s) => s.name === "입춘");
+      // 입춘 당일(dday 0)부터는 새 해. 절기 목록에 없으면 날짜로만 가늠한다.
+      beforeSpring = ipchun ? ipchun.dday > 0 : day < 4;
+    } catch {
+      beforeSpring = day < 4;
+    }
+  }
   const now = beforeSpring ? calendarYear - 1 : calendarYear;
   const rows = await Promise.all([now, now + 1].map((year) => call<Zodiac>("zodiac", { birth: birthOf(profile), year })));
   const lines = rows.map((r) => ({
@@ -87,7 +96,7 @@ async function zodiacView(): Promise<HTMLElement[]> {
 }
 
 export async function renderFun(): Promise<HTMLElement[]> {
-  const content = h("div", {});
+  const content = h("div", { class: "fun-content" });
   let turn = 0;
   const draw = async () => {
     const mine = ++turn;

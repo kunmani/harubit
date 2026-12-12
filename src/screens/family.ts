@@ -44,6 +44,7 @@ async function load(p: Profile, mapYear: number): Promise<Member> {
   const areas = homeAreas(un.areas)
     .map((a) => ({ key: a.key as AreaKey, score: un.advanced.areas.find((x) => x.key === a.key)?.score ?? un.advanced.score }))
     .sort((a, b) => a.score - b.score);
+  if (!areas.length) throw new Error(`${p.name}님의 분야별 점수를 계산하지 못했어요.`);
   return {
     p,
     score: un.advanced.score,
@@ -72,7 +73,7 @@ function careCard(members: Member[]): HTMLElement {
       h("div", {},
         h("p", {}, h("b", {}, `${m.p.name}님`), h("span", { class: `tag ${kind}` }, tag)),
         h("p", { class: "line" }, line)),
-      m.p.id === viewer ? null : withIcon(button("안부 보내기", () => void share(MESSAGE[m.weak]), "btn secondary"), "share"));
+      m.p.id === viewer ? null : withIcon(button("안부 보내기", () => void share(MESSAGE[kind === "good" ? m.strong : m.weak]), "btn secondary"), "share"));
   });
   return card(`${new Date().getMonth() + 1}월, 우리 가족`, h("ul", { class: "members" }, ...rows));
 }
@@ -132,7 +133,7 @@ function mapCard(members: Member[], year: number): HTMLElement {
 }
 
 export async function renderFamily(): Promise<HTMLElement[]> {
-  const root = h("div", {});
+  const root = h("div", { class: "family-content" });
   const addMember = () => {
     root.replaceChildren(
       button("◀ 돌아가기", () => dispatchEvent(new Event("redraw")), "btn secondary"),

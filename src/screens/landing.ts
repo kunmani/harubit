@@ -35,15 +35,15 @@ function firstHero(): HTMLElement {
     h("p", { class: "sub" }, "사주로 보는 나만의 캐릭터"));
 }
 
-/** auto: 아무것도 누르지 않으면 저절로 넘어갈지 */
-export function landing(onStart: () => void, auto = false): HTMLElement {
+/** auto: 아무것도 누르지 않으면 저절로 넘어갈지. target이 있으면 그 탭으로 연다. */
+export function landing(onStart: (target?: string) => void, auto = false): HTMLElement {
   let done = false;
   let timer = 0;
-  const start = () => {
+  const start = (target?: string) => {
     if (done) return;
     done = true;
     clearTimeout(timer);
-    onStart();
+    onStart(target);
   };
   const profile = activeProfile();
   const cached = profile ? state.mascotCache[profile.id] : undefined;
@@ -53,11 +53,8 @@ export function landing(onStart: () => void, auto = false): HTMLElement {
   const recommended = profile ? recommendedTab() : null;
   const screen = h("section", { class: "landing" },
     hero,
-    button("시작하기", start, "btn big start"),
-    recommended ? button(`자주 본 「${recommended.label}」 바로 열기`, () => {
-      location.hash = `#${recommended.key}`;
-      start();
-    }, "btn link recommended-tab") : null,
+    button("시작하기", () => start(), "btn big start"),
+    recommended ? button(`자주 본 「${recommended.label}」 바로 열기`, () => start(recommended.key), "btn link recommended-tab") : null,
     install ? h("div", { class: "more" }, install) : null,
     leaveButton("btn link to-chrome") ?? chromeButton("btn link to-chrome"),
     h("p", { class: "privacy" }, icon("lock"), "입력한 정보는 이 휴대폰에만 저장됩니다."));

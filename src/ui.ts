@@ -121,10 +121,20 @@ export function field(label: string, control: HTMLElement): HTMLLabelElement {
 let toastTimer = 0;
 export function toast(message: string): void {
   const box = document.getElementById("toast")!;
-  box.textContent = message;
+  const hide = () => {
+    clearTimeout(toastTimer);
+    box.classList.remove("show");
+    box.setAttribute("aria-hidden", "true");
+    box.setAttribute("inert", "");
+  };
+  const close = button("×", hide, "toast-close");
+  close.setAttribute("aria-label", "알림 숨기기");
+  box.replaceChildren(h("span", {}, message), close);
+  box.removeAttribute("aria-hidden");
+  box.removeAttribute("inert");
   box.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => box.classList.remove("show"), 4000);
+  toastTimer = window.setTimeout(hide, 3000);
 }
 
 export const stopSpeaking = (): void => window.speechSynthesis?.cancel();

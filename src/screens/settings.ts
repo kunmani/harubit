@@ -161,6 +161,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           })),
         pickRow<typeof state.depth>("오늘 화면", "오늘 화면", [["short", "간단히"], ["full", "자세히"]], state.depth, (v) => {
           state.depth = v;
+          state.shortToday = true;
           save();
         }, h("p", { class: "note" }, "간단히(기본): 핵심만 보여주고, 「더 보기」를 누르면 나머지 풀이가 나와요. 자세히: 모든 풀이를 화면에 펼쳐서 보여줘요.")),
         pickRow<typeof state.theme>("화면 색", "화면 색", [["light", "밝게"], ["dark", "어둡게"], ["auto", "휴대폰 따라"]], state.theme, (v) => {

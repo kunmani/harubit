@@ -93,13 +93,21 @@ async function show(): Promise<void> {
   // 앱을 열 때마다 로고가 있는 시작 화면부터 보여준다.
   if (revisit || !started) {
     tabs.hidden = true;
-    app.replaceChildren(landing(() => {
+    app.replaceChildren(landing((target) => {
       started = true;
       // 설정에서 다시 본 처음 화면은 오늘 화면으로 이어진다.
       if (revisit) {
         revisit = false;
         location.hash = "#today";
-      } else void show();
+        return;
+      }
+      // 자주 본 탭으로 바로 갈 때는 주소를 먼저 맞춘 뒤 연다(이미 같으면 바로 그림).
+      if (target) {
+        if (location.hash === `#${target}`) void show();
+        else location.hash = `#${target}`;
+        return;
+      }
+      void show();
     }, !revisit && !!activeProfile()));
     return;
   }

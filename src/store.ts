@@ -202,7 +202,11 @@ function recover(saved: unknown): State {
   if (saved.discoveries === undefined) next.discoveries = {};
   else if (isDiscoveryMap(saved.discoveries)) next.discoveries = saved.discoveries;
   else storageRecovered = true;
-  if (!next.shortToday) next.depth = DEFAULTS.depth;
+  // 예전 기본(자세히)을 한 번만 간단히로 옮긴다. 옮긴 뒤에는 설정에서 고른 값을 지킨다.
+  if (!next.shortToday) {
+    next.depth = DEFAULTS.depth;
+    next.shortToday = true;
+  }
   if (Array.isArray(saved.profiles) && next.profiles.length !== saved.profiles.length) storageRecovered = true;
   if (Array.isArray(saved.anniversaries) && next.anniversaries.length !== saved.anniversaries.length) storageRecovered = true;
   if (!next.profiles.some((p) => p.id === next.activeId)) next.activeId = next.profiles[0]?.id ?? null;

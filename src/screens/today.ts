@@ -90,7 +90,9 @@ async function around(profile: Profile, today: string): Promise<{ days: DayRow[]
     return { days: chart.month_calendar.days, moons };
   }));
   const days = months.flatMap((x) => x.days);
-  return { days, moons: months.flatMap((x) => x.moons), i: days.findIndex((d) => d.date === today) };
+  const i = days.findIndex((d) => d.date === today);
+  if (i < 0) throw new Error("오늘 날짜를 계산하지 못했어요. 앱을 다시 열어 주세요.");
+  return { days, moons: months.flatMap((x) => x.moons), i };
 }
 
 /** 다섯 영역을 한 줄씩. 누르면 그 영역의 풀이가 시트로 열린다. */
@@ -125,10 +127,13 @@ function openAreas(areas: Area[], scores: Scores): void {
 /** 시간대별 운세(자세히) — 아홉 시진을 모두 보여준다. */
 function hoursCard(hours: Chart["hours"]): HTMLElement {
   const sorted = hours.filter((x) => x.start >= "07:30" && x.start < "19:00").sort((a, b) => b.score - a.score);
-  const best = sorted[0];
+  const best = sorted[0] ?? hours[0];
+  const low = sorted[sorted.length - 1] ?? hours[hours.length - 1];
   const range = (x: Chart["hours"][number]) => `${x.start}~${x.end}`;
   return card("시간대별 운세",
-    h("p", { class: "best-time" }, `낮에 가장 좋은 때는 ${range(best)}, 천천히 갈 때는 ${range(sorted[sorted.length - 1])}예요.`),
+    h("p", { class: "best-time" }, best && low
+      ? `낮에 가장 좋은 때는 ${range(best)}, 천천히 갈 때는 ${range(low)}예요.`
+      : "시간대별 점수를 아직 계산하지 못했어요."),
     h("ul", { class: "hours" }, ...hours.map((x) => {
       const meter = h("span", { class: `meter ${band(x.score)}` }, h("i", {}));
       (meter.firstChild as HTMLElement).style.width = `${x.score}%`;
@@ -246,7 +251,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
   const say = headline(overall.shipsin, score, t.date);
   const long = longReading("overall", overall.shipsin, bandOf(score));
   // 화면의 총운 두세 문장. 읽어 주기와 글 보내기에도 같은 말이 들어간다.
-  const gist = overall.summary.replace("쉬운 말로 보면 ", "");
+  const rawGist = overall.summary.replace("쉬운 말로 보면 ", "");
+  const gist = rawGist.match(/^[^.!?]+[.!?]?/)?.[0]?.trim() ?? rawGist;
   const mascot = mascotFor(chart.pillars.day!.hangul);
   const selfType = myType(mascot.element, overall.shipsin);
   // 다음에 시작 화면을 열 때 바로 보여줄 수 있도록 캐릭터를 저장해 둔다.
@@ -381,20 +387,17 @@ export async function renderToday(): Promise<HTMLElement[]> {
     tileButton("포춘쿠키", state.cookies[profile.id] === localDate() ? "오늘 열었어요" : "아직 안 열었어요", "🥠",
       () => sheet(`${profile.name}님의 포춘쿠키`, cookieCard(profile))),
     full ? null : more);
-
   // 10월~2월에만 점수 칸 아래에 크게 둔다. 누르면 「운세 → 연도별」의 그해가 열린다.
   const newYear = month < 2 || month >= 9
     ? h("button", { type: "button", class: "banner", onclick: () => openReading("year", reportYear()) },
       h("span", {}, h("b", {}, `${reportYear()}년 신년운세 보기`), h("small", {}, month >= 9 ? "새해 흐름 미리 보기" : "올 한 해 흐름 보기")),
       icon("newyear"))
     : null;
+  const side = h("div", { class: "today-side" }, newYear, tiles, backup);
 
   return [
     head,
-    hero,
-    newYear,
-    tiles,
-    backup,
+    h("div", { class: "today-layout" }, hero, side),
     ...detailNodes,
   ].filter((node): node is HTMLElement => !!node);
 }
