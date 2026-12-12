@@ -119,9 +119,13 @@ try {
   });
   if (cancelSwipe) errors.push("취소한 쓸기 뒤 화면 이동 값이 남음");
   await swipe(-150);
+  await page.locator('#tabs a[href="#reading"].swipe-left').waitFor();
   const afterSwipeWidth = await page.locator("#tabs").evaluate((node) => node.getBoundingClientRect().width);
   if (Math.abs(afterSwipeWidth - tabsWidth) > 1) errors.push(`쓸기 중 하단 메뉴 폭이 변함: ${tabsWidth} → ${afterSwipeWidth}`);
   await must("이번 주 흐름");
+  await swipe(-150);
+  if (!page.url().endsWith("#reading")) errors.push("빠른 연속 쓸기로 탭이 두 번 바뀜");
+  await page.waitForTimeout(450);
   if (await page.locator("#app").getAttribute("data-slide") !== "next") errors.push("다음 탭 움직임 표시가 없음");
   await swipe(150);
   await page.locator(".today-hero").waitFor();
@@ -401,6 +405,11 @@ try {
 
   // 가족 추가 → 궁합, 오늘 화면에서 바꾸기
   await tab("설정");
+  const swipeSetting = page.locator("details.row", { hasText: "손짓 움직임" });
+  await swipeSetting.locator("summary").click();
+  await swipeSetting.getByRole("button", { name: "빠르게", exact: true }).click();
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).swipeSensitivity) !== "quick")
+    errors.push("손짓 민감도가 저장되지 않음");
   await page.getByRole("button", { name: "＋ 가족 추가" }).click();
   await page.getByLabel("이름 또는 별명").fill("영수");
   await page.getByRole("button", { name: "저장하기" }).click();
@@ -606,6 +615,7 @@ try {
   await page.reload();
   // 다시 열면 늘 시작 화면부터 나온다 (써 본 적 있으면 캐릭터와 이름으로 인사).
   await page.locator(".landing .btn.start").waitFor();
+  await page.locator(".recommended-tab").waitFor();
   await page.getByRole("button", { name: "시작하기" }).click();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`오프라인 다시 열기 ${Date.now() - t}ms`);

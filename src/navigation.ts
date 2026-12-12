@@ -1,0 +1,107 @@
+import { icon, type IconName } from "./icons";
+import { save, state } from "./store";
+import { h } from "./ui";
+
+export const TAB_ITEMS = [
+  ["today", "today", "오늘"],
+  ["reading", "reading", "운세"],
+  ["me", "scan", "나"],
+  ["fun", "tarot", "재미"],
+  ["family", "friend", "가족"],
+] as const;
+export type TabKey = (typeof TAB_ITEMS)[number][0];
+const tabName = (key: TabKey) => TAB_ITEMS.find(([id]) => id === key)![2];
+const threshold = () => ({ roomy: 90, normal: 58, quick: 36 })[state.swipeSensitivity];
+
+export function renderTabs(tabs: HTMLElement, route: () => string, active: TabKey): void {
+  tabs.replaceChildren(...TAB_ITEMS.map(([key, mark, label]) => {
+    const a = h("a", { href: `#${key}` }, h("span", { class: "tab-icon" }, icon(mark as IconName)), label);
+    if (key === active) a.setAttribute("aria-current", "page");
+    let hold = 0;
+    let held = false;
+    const clear = () => { clearTimeout(hold); hold = 0; };
+    a.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "touch" || event.isPrimary === false) return;
+      held = false;
+      clear();
+      hold = window.setTimeout(() => {
+        held = true;
+        if (route() === key) scrollTo({ top: 0, behavior: "smooth" });
+        else location.hash = `#${key}`;
+      }, 550);
+    }, { passive: true });
+    for (const type of ["pointerup", "pointercancel", "pointerleave"] as const) a.addEventListener(type, clear);
+    a.addEventListener("click", (event) => {
+      if (!held) return;
+      event.preventDefault();
+      held = false;
+    });
+    a.addEventListener("contextmenu", (event) => event.preventDefault());
+    return a;
+  }));
+}
+
+type Start = { x: number; y: number; time: number; id: number; horizontal: boolean };
+
+export function enableTabSwipes(app: HTMLElement, tabs: HTMLElement, route: () => string): void {
+  let start: Start | null = null;
+  let lastMove = 0;
+  const blocked = "button, a, input, select, textarea, summary, dialog, canvas, .deck, .fan, .scan-view, .strip, .toc";
+  const hint = (key: TabKey, direction: "left" | "right") => {
+    const link = tabs.querySelector<HTMLAnchorElement>(`a[href="#${key}"]`);
+    if (!link) return;
+    link.classList.remove("swipe-left", "swipe-right");
+    void link.offsetWidth;
+    link.classList.add(`swipe-${direction}`);
+    window.setTimeout(() => link.classList.remove("swipe-left", "swipe-right"), 320);
+  };
+  app.addEventListener("touchstart", (event) => {
+    const touch = event.touches[0];
+    if (event.touches.length !== 1 || !touch || (event.target as Element).closest(blocked) || Date.now() - lastMove < 420)
+      return void (start = null);
+    start = { x: touch.clientX, y: touch.clientY, time: Date.now(), id: touch.identifier, horizontal: false };
+  }, { passive: true });
+  app.addEventListener("touchmove", (event) => {
+    if (!start || event.touches.length !== 1) return;
+    const touch = [...event.touches].find((item) => item.identifier === start!.id);
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (!start.horizontal && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) start.horizontal = true;
+    if (start.horizontal) event.preventDefault();
+  }, { passive: false });
+  const finish = (event: TouchEvent) => {
+    if (!start) return;
+    const touch = [...event.changedTouches].find((item) => item.identifier === start!.id);
+    if (!touch && event.type !== "touchcancel") return;
+    const from = start;
+    start = null;
+    if (event.type === "touchcancel" || !from.horizontal || Date.now() - from.time > 1200 || !touch) return;
+    const dx = touch.clientX - from.x;
+    const dy = touch.clientY - from.y;
+    if (Math.abs(dx) < threshold() || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (tabs.hidden || document.querySelector("dialog[open]")) return;
+    const currentKey = route() === "calendar" ? "reading" : route();
+    const current = TAB_ITEMS.findIndex(([key]) => key === currentKey);
+    if (current < 0) return;
+    const next = TAB_ITEMS[current + (dx < 0 ? 1 : -1)]?.[0];
+    if (!next) return;
+    lastMove = Date.now();
+    location.hash = `#${next}`;
+    window.setTimeout(() => hint(next, dx < 0 ? "left" : "right"), 30);
+  };
+  app.addEventListener("touchend", finish, { passive: true });
+  app.addEventListener("touchcancel", finish, { passive: true });
+}
+
+export function recordTabVisit(key: TabKey): void {
+  state.tabVisits[key] = (state.tabVisits[key] ?? 0) + 1;
+  save();
+}
+
+export function recommendedTab(): { key: TabKey; label: string } | null {
+  const [key, count] = (Object.entries(state.tabVisits) as [TabKey, number][])
+    .filter(([id]) => id !== "today" && TAB_ITEMS.some(([item]) => item === id))
+    .sort((a, b) => b[1] - a[1])[0] ?? [];
+  return key && count > 0 ? { key, label: tabName(key) } : null;
+}

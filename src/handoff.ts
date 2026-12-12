@@ -24,8 +24,8 @@ const decode = (text: string) =>
 
 function packed(): string {
   if (!state.profiles.length) return "";
-  const { profiles, anniversaries, diary, discoveries, activeId, textSize, speechRate, focus, theme, depth, lastBackup, backupDismissed } = state;
-  const data = { app: "harubit", profiles, anniversaries, diary, discoveries, activeId, settings: { textSize, speechRate, focus, theme, depth, lastBackup, backupDismissed } };
+  const { profiles, anniversaries, diary, discoveries, activeId, textSize, speechRate, swipeSensitivity, tabVisits, focus, theme, depth, lastBackup, backupDismissed } = state;
+  const data = { app: "harubit", profiles, anniversaries, diary, discoveries, activeId, settings: { textSize, speechRate, swipeSensitivity, tabVisits, focus, theme, depth, lastBackup, backupDismissed } };
   const full = encode(data);
   return MOVE + (full.length <= MAX ? full : encode({ ...data, diary: {}, discoveries: {}, noDiary: true }));
 }
@@ -72,6 +72,11 @@ export async function receive(): Promise<void> {
     pick("focus", ["", "health", "money", "family", "love", "friend"]);
     pick("theme", ["light", "dark", "auto"]);
     pick("depth", ["full", "short"]);
+    if (["roomy", "normal", "quick"].includes(settings?.swipeSensitivity)) state.swipeSensitivity = settings.swipeSensitivity;
+    if (settings?.tabVisits && typeof settings.tabVisits === "object")
+      state.tabVisits = Object.fromEntries(
+        Object.entries(settings.tabVisits).filter((entry): entry is [string, number] =>
+          typeof entry[1] === "number" && Number.isFinite(entry[1]) && entry[1] >= 0 && entry[1] <= 1000000));
     const rate = settings?.speechRate;
     if (typeof rate === "number" && rate >= 0.5 && rate <= 2) state.speechRate = rate;
     if (typeof settings?.lastBackup === "string" && /^\d{4}-\d{2}-\d{2}$/.test(settings.lastBackup)) state.lastBackup = settings.lastBackup;

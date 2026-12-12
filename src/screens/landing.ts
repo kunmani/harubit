@@ -4,6 +4,7 @@ import { chromeButton } from "../chrome";
 import { leaveButton } from "../handoff";
 import { icon } from "../icons";
 import { installBox } from "../install";
+import { recommendedTab } from "../navigation";
 import { activeProfile, state } from "../store";
 import { brandMark, button, h } from "../ui";
 
@@ -49,9 +50,14 @@ export function landing(onStart: () => void, auto = false): HTMLElement {
   const element = cached && (ELEMENTS as string[]).includes(cached) ? (cached as ElementKey) : null;
   const hero = profile && element ? returningHero(profile.name, element) : firstHero();
   const install = installBox(true);
+  const recommended = profile ? recommendedTab() : null;
   const screen = h("section", { class: "landing" },
     hero,
     button("시작하기", start, "btn big start"),
+    recommended ? button(`자주 본 「${recommended.label}」 바로 열기`, () => {
+      location.hash = `#${recommended.key}`;
+      start();
+    }, "btn link recommended-tab") : null,
     install ? h("div", { class: "more" }, install) : null,
     leaveButton("btn link to-chrome") ?? chromeButton("btn link to-chrome"),
     h("p", { class: "privacy" }, icon("lock"), "입력한 정보는 이 휴대폰에만 저장됩니다."));

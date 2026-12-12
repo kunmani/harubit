@@ -168,6 +168,10 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           save();
           applyAppearance();
         }, h("p", { class: "note" }, "「밝게」인데도 어둡게 보이면 인터넷 앱이 색을 바꾸는 거예요. 삼성 인터넷은 메뉴(≡) → 설정에서 「다크 모드」를 꺼 주세요."), chromeButton("btn big secondary")),
+        pickRow<typeof state.swipeSensitivity>("손짓 움직임", "손짓 민감도", [["roomy", "넉넉하게"], ["normal", "보통"], ["quick", "빠르게"]], state.swipeSensitivity, (v) => {
+          state.swipeSensitivity = v;
+          save();
+        }, h("p", { class: "note" }, "좌우로 밀어 탭을 바꿀 때 필요한 움직임 거리를 고릅니다. 위아래 스크롤은 그대로예요.")),
         pickRow<typeof state.focus>("관심 분야", "관심 분야", FOCUS, state.focus, (v) => {
           state.focus = v;
           save();

@@ -39,6 +39,8 @@ export type State = {
   anniversaries: Anniversary[];
   textSize: "normal" | "large" | "xlarge";
   speechRate: number;
+  swipeSensitivity: "roomy" | "normal" | "quick";
+  tabVisits: Partial<Record<string, number>>;
   /** 먼저 보고 싶은 분야. 비어 있으면 점수순 */
   focus: "" | "health" | "money" | "family" | "love" | "friend";
   /** 화면 색: 밝게 / 어둡게 / 휴대폰 설정 따라 */
@@ -76,6 +78,8 @@ const DEFAULTS: State = {
   anniversaries: [],
   textSize: "large",
   speechRate: 0.85,
+  swipeSensitivity: "normal",
+  tabVisits: {},
   focus: "",
   theme: "light",
   depth: "short",
@@ -129,6 +133,7 @@ const freshState = (): State => ({
   streak: { count: 0, last: "" },
   mascotCache: {},
   discoveries: {},
+  tabVisits: {},
 });
 
 function recover(saved: unknown): State {
@@ -151,6 +156,12 @@ function recover(saved: unknown): State {
   else storageRecovered = true;
   if (saved.speechRate === undefined) next.speechRate = DEFAULTS.speechRate;
   else if (typeof saved.speechRate === "number" && saved.speechRate >= 0.5 && saved.speechRate <= 2) next.speechRate = saved.speechRate;
+  else storageRecovered = true;
+  if (saved.swipeSensitivity === undefined) next.swipeSensitivity = DEFAULTS.swipeSensitivity;
+  else if (["roomy", "normal", "quick"].includes(String(saved.swipeSensitivity))) next.swipeSensitivity = saved.swipeSensitivity as State["swipeSensitivity"];
+  else storageRecovered = true;
+  if (saved.tabVisits === undefined) next.tabVisits = {};
+  else if (record(saved.tabVisits) && Object.values(saved.tabVisits).every((v) => integer(v, 0, 1000000))) next.tabVisits = saved.tabVisits as State["tabVisits"];
   else storageRecovered = true;
   if (saved.focus === undefined) next.focus = DEFAULTS.focus;
   else if (["", "health", "money", "family", "love", "friend"].includes(String(saved.focus))) next.focus = saved.focus as State["focus"];

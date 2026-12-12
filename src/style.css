@@ -349,6 +349,14 @@ button.row.add { justify-content: center; color: var(--brand); }
 #tabs .icon { width: 1.35rem; height: 1.35rem; }
 #tabs a[aria-current] { color: var(--brand); }
 #tabs a[aria-current] .tab-icon { background: var(--brand-soft); }
+#tabs a { position: relative; }
+#tabs a.swipe-left::after, #tabs a.swipe-right::after {
+  content: ""; position: absolute; inset: 0.2rem; border-radius: 1.4rem; pointer-events: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 45%, transparent);
+  animation: tab-ripple 0.32s ease-out forwards;
+}
+@keyframes tab-ripple { from { opacity: 1; scale: 0.82; } to { opacity: 0; scale: 1.08; } }
+.landing .recommended-tab { margin: -0.1rem 0 0.1rem; }
 
 #toast { position: fixed; left: 1rem; right: 1rem; bottom: 6.5rem; z-index: 7; max-width: 30rem; margin: 0 auto; background: var(--text); color: var(--bg); border-radius: 1.1rem; padding: 0.85rem 1rem; text-align: center; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 #toast.show { opacity: 1; }
