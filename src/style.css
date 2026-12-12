@@ -382,16 +382,17 @@ button.row.add { justify-content: center; color: var(--brand); }
 .landing > * { flex: none; width: 100%; max-width: 24rem; }
 .landing .landing-main { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .landing .logo { width: min(7rem, 18svh); }
+.landing .landing-hero-img { width: min(7rem, 18svh); aspect-ratio: 1; object-fit: contain; border-radius: 30%; background: var(--card); box-shadow: 0 16px 40px rgb(106 76 240 / 0.35); }
+.landing .landing-chars { display: flex; justify-content: center; gap: 0.5rem; margin: 0.9rem 0 0.1rem; }
+.landing .landing-char { width: min(2.5rem, 7svh); aspect-ratio: 1; object-fit: contain; }
 .landing .brand { margin: 0.9rem 0 0; font-weight: 800; color: var(--brand); font-size: min(1.05rem, 5vw); }
 .landing h1 { font-size: min(2.1rem, 5.6svh, 9.4vw); line-height: 1.3; margin: 0.5rem 0; }
 .landing .sub { color: var(--sub); font-weight: 600; margin: 0; font-size: min(1rem, 4.4vw); }
 .landing .btn.start { min-height: max(52px, min(3.2rem, 9svh)); font-size: min(1.2rem, 3.6svh, 6vw); border-radius: 99px; box-shadow: 0 12px 28px color-mix(in srgb, var(--brand) 35%, transparent); }
 .landing .more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.5rem; margin-top: min(1.4rem, 3svh); }
 .landing .install { display: contents; }
-.mini-tile { flex: 1 1 0; min-width: 0; min-height: 60px; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; background: none; border: 0; padding: 0; cursor: pointer; font-weight: 700; font-size: min(0.82rem, 4vw); color: var(--sub); }
+.mini-tile { flex: 1 1 0; min-width: 0; max-width: 9rem; min-height: 60px; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; background: none; border: 0; padding: 0; cursor: pointer; font-weight: 700; font-size: min(0.82rem, 4vw); color: var(--sub); }
 .tile-picture { display: grid; place-items: center; width: min(3.2rem, 9svh); aspect-ratio: 1; border-radius: 35%; background: var(--card); box-shadow: var(--shadow); color: var(--brand); font-size: min(1.4rem, 4.4svh); }
-.kakao-tile .tile-picture { background: #fee500; color: #191600; }
-.kakao-tile .tile-picture .icon { fill: currentColor; }
 .landing .install-status { flex-basis: 100%; font-size: min(0.76rem, 3.8vw); color: var(--sub); margin: 0.4rem 0 0; }
 .landing .install-guide { flex-basis: 100%; }
 .install-guide { text-align: left; background: var(--card); border-radius: 1rem; padding: 0.7rem 0.9rem; margin-top: 0.5rem; }
@@ -566,3 +567,35 @@ select.who { font-size: min(0.88rem, 4.2vw); }
 @keyframes pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cookie-picture, .cookie-line.fresh { animation: none; } }
 .btn.to-chrome { display: block; margin: 0.4rem auto 0; font-size: min(0.85rem, 3.8vw); }
+
+/* 오늘 화면 압축 — 캐릭터 말풍선 · 연속 출석 · 하이라이트 캐러셀 · 더 보기 띠 · 나는 OO상 */
+.mascot-row { display: flex; align-items: flex-start; gap: 0.55rem; margin-top: 0.6rem; }
+.mascot-img { width: 2.6rem; height: 2.6rem; flex: none; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); object-fit: contain; padding: 0.25rem; }
+.mascot-bubble { position: relative; margin: 0; background: var(--card); border-radius: 1.1rem; padding: 0.55rem 0.85rem; font-size: 0.92rem; color: var(--sub); font-weight: 500; flex: 1; line-height: 1.5; }
+.mascot-bubble b { color: var(--text); font-weight: 800; }
+
+.streak-pill { display: inline-flex; align-items: center; gap: 0.4rem; border: 0; border-radius: 99px; padding: 0.4rem 0.9rem; margin: 0 0 0.7rem; background: var(--stop-bg); color: var(--stop); font-weight: 800; font-size: 0.85rem; cursor: pointer; }
+.streak-pill .icon { width: 1.05rem; height: 1.05rem; }
+
+.carousel-track { display: flex; gap: 0.7rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -0.2rem; padding: 0.1rem 0.2rem; }
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-item { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+.carousel-dots { display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.6rem; }
+.carousel-dots .dot { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--line); transition: width 0.2s, background-color 0.2s; }
+.carousel-dots .dot.on { background: var(--brand); width: 1.1rem; border-radius: 99px; }
+.panel-body { min-width: 0; }
+.panel-kicker { margin: 0 0 0.5rem; font-weight: 800; font-size: 0.95rem; color: var(--sub); }
+.panel-kicker-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.panel-kicker-row .panel-kicker { margin: 0; }
+
+.nav-strip { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin: 0.1rem -0.1rem 0.9rem; padding: 0.15rem 0.1rem; }
+.nav-strip::-webkit-scrollbar { display: none; }
+.nav-chip { flex: none; display: flex; align-items: center; gap: 0.4rem; background: var(--card); box-shadow: var(--shadow); border-radius: 99px; padding: 0.55rem 1rem; font-weight: 700; font-size: 0.88rem; white-space: nowrap; }
+.nav-chip .icon { color: var(--brand); width: 1.15rem; height: 1.15rem; }
+.nav-emoji { font-size: 1.1rem; line-height: 1; }
+
+.mytype { text-align: center; }
+.mytype-head { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.mytype-img { width: 4.6rem; height: 4.6rem; object-fit: contain; }
+.mytype-title { margin: 0; font-size: 1.35rem; color: var(--brand); }
+

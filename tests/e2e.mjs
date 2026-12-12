@@ -37,32 +37,6 @@ try {
   await must("시작하기");
   await page.getByRole("img", { name: "하루빛 로고" }).waitFor();
   await shot("0-landing");
-  const preview = await page.evaluate(async () => {
-    const image = new Image();
-    const loaded = new Promise((done) => {
-      image.onload = () => done({ width: image.naturalWidth, height: image.naturalHeight });
-      image.onerror = () => done({ width: 0, height: 0 });
-    });
-    image.src = "./share-v2.png";
-    window.Kakao = {
-      init() {},
-      isInitialized: () => true,
-      Share: { sendDefault: (sent) => { window.__kakaoSent = sent; } },
-    };
-    return loaded;
-  });
-  if (preview.width !== 800 || preview.height !== 400) errors.push(`카카오 미리보기 그림 크기 ${preview.width}×${preview.height}`);
-  await page.getByRole("button", { name: "카카오톡으로 보내기" }).click();
-  const kakao = await page.evaluate(() => window.__kakaoSent);
-  if (kakao?.content?.imageUrl !== new URL("./share-v2.png", url).href || kakao?.content?.imageWidth !== 800 || kakao?.content?.imageHeight !== 400)
-    errors.push("카카오 미리보기 그림 주소나 크기가 다름");
-  const iconOk = await page.evaluate(() => new Promise((done) => {
-    const image = new Image();
-    image.onload = () => done(image.naturalWidth > 0);
-    image.onerror = () => done(false);
-    image.src = "./icon.svg";
-  }));
-  if (!iconOk) errors.push("icon.svg를 열 수 없음");
   await page.getByRole("button", { name: "시작하기" }).click();
   await shot("1-first");
   const year = await page.getByLabel("태어난 해").inputValue();
@@ -77,7 +51,26 @@ try {
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`첫 계산까지 ${Date.now() - t}ms`);
   await shot("2-today");
-  // 포춘쿠키: 누르면 한마디가 나오고 그림으로 보낼 수 있다.
+
+  // 압축형 기본 화면: 캐릭터 말풍선, 연속 출석, 오늘의 나는 OO상, 하이라이트 캐러셀, 더 보기 띠
+  await page.locator(".mascot-img").waitFor();
+  await must("1일째");
+  await must("오늘의 순자님은");
+  await must("다섯 가지 운");
+  await must("시간대별 운세");
+  await must("나에게 힘이 되는 것");
+  await must("어제부터 일주일");
+  if ((await page.locator(".carousel-item").count()) !== 4) errors.push("하이라이트 캐러셀 칸이 4개가 아님");
+  await must("가족 정보 한 번 저장해 둘까요?");
+  await page.getByRole("button", { name: "다음 달에 보기" }).click();
+  await page.getByText("가족 정보 한 번 저장해 둘까요?").waitFor({ state: "detached" });
+  await page.screenshot({ path: `${shots}/2-today-full.png`, fullPage: true });
+  const total = (await page.locator(".today-hero .ring strong").innerText()).replace(/\D/g, "");
+  const inWeek = await page.locator(".day.today .points").innerText();
+  if (total !== inWeek) errors.push(`오늘 점수(${total})와 일주일의 오늘(${inWeek})이 다름`);
+
+  // 포춘쿠키: 더 보기 띠에서 열어 한마디를 보고 그림으로 보낼 수 있다.
+  await page.locator(".nav-strip").getByRole("button", { name: "포춘쿠키" }).click();
   await page.getByRole("button", { name: "톡 눌러 열어 보세요" }).click();
   await page.locator(".cookie-line").waitFor();
   const [cookie] = await Promise.all([
@@ -86,43 +79,27 @@ try {
       .then(() => page.getByRole("button", { name: "이 한마디 보내기" }).click()),
   ]);
   await cookie.saveAs(`${shots}/cookie-card.png`);
-  await page.locator(".cookie").scrollIntoViewIfNeeded();
   await shot("2-cookie");
-  // 기본은 자세히: 시간대별, 분야별 긴 풀이, 행운
-  await must("시간대별 운세");
-  await must("오늘의 총운");
-  await must("쉽게 풀면");
-  await must("나에게 힘이 되는 것");
-  await must("앞으로 30일 좋은 날 3일");
-  await must("가족 정보 한 번 저장해 둘까요?");
-  await page.getByRole("button", { name: "다음 달에 보기" }).click();
-  await page.getByText("가족 정보 한 번 저장해 둘까요?").waitFor({ state: "detached" });
-  await must("시간대별 운세");
-  await page.waitForFunction(() => !document.querySelector(".loading"));
-  if ((await page.locator(".card.area").count()) !== 5) errors.push("자세한 화면에 영역 풀이 5개가 없음");
-  if ((await page.locator(".hours li").count()) !== 9) errors.push("시간대별 운세 칸 수가 9가 아님");
-  if (await page.locator(".fold[open]").count()) errors.push("분야 풀이가 처음부터 펼쳐져 있음");
-  await page.locator(".tile", { hasText: "금전" }).click();
-  await page.locator(".fold.area-money[open] .advice").waitFor();
-  await page.locator(".toc").getByRole("button", { name: "시간" }).click();
-  await shot("2-today-hours");
-  const total = (await page.locator(".today-hero .ring strong").innerText()).replace(/\D/g, "");
-  const inWeek = await page.locator(".day.today .points").innerText();
-  if (total !== inWeek) errors.push(`오늘 점수(${total})와 일주일의 오늘(${inWeek})이 다름`);
-  await page.screenshot({ path: `${shots}/2-today-full.png`, fullPage: true });
-  await page.getByRole("button", { name: "간단히 보기" }).click();
-  await page.getByRole("button", { name: "자세히 보기" }).waitFor();
-  if (await page.locator(".card.area").count()) errors.push("간단히 화면에 영역 상세가 보임");
-  await page.screenshot({ path: `${shots}/2-today-simple-full.png`, fullPage: true });
+  await page.getByRole("button", { name: "닫기" }).click();
+
+  // 다섯 영역 타일은 늘 시트로 자세한 풀이를 보여준다.
   await page.locator(".tile", { hasText: "금전" }).click();
   await page.locator(".sheet .advice").waitFor();
   await shot("2-area-sheet");
   await page.getByRole("button", { name: "닫기" }).click();
-  await page.getByRole("button", { name: "자세히 보기" }).click();
-  await must("시간대별 운세");
-  await page.locator(".quick").getByRole("button", { name: "내 사주" }).click();
+
+  // 더 보기 띠에서 다른 화면으로 바로 간다.
+  await page.locator(".nav-strip").getByRole("button", { name: "내 사주" }).click();
   await must("내 사주 네 기둥");
   await tab("오늘");
+
+  // 더 자세히 보기 → 총운·시간대 전체·분야별 풀이·왜 이 점수·일기 등
+  await page.getByRole("button", { name: "더 자세히 보기" }).click();
+  await must("오늘의 총운");
+  await must("쉽게 풀면");
+  if ((await page.locator(".sheet .card.area").count()) !== 5) errors.push("자세한 풀이에 영역 5개가 없음");
+  if ((await page.locator(".sheet .hours li").count()) !== 9) errors.push("시간대별 운세 칸 수가 9가 아님");
+  await must("앞으로 30일 좋은 날 3일");
   await page.getByText("점일까요?").click();
   await must("누구나 시작하는 점수");
   await page.getByRole("button", { name: "일기 저장" }).click();
@@ -131,6 +108,7 @@ try {
   await page.getByLabel("한 줄 메모").fill("산책했다");
   await page.getByRole("button", { name: "일기 저장" }).click();
   await must("지난 기록 1일");
+  await page.getByRole("button", { name: "닫기" }).click();
   await noSideScroll("영역 바로가기");
 
   await tab("운세");
@@ -171,7 +149,7 @@ try {
   const events = readFileSync(`${shots}/days.ics`, "utf8").split("BEGIN:VEVENT").length - 1;
   if (events !== 10) errors.push(`달력 파일 일정 수 ${events}`);
   await tab("오늘");
-  const newYear = page.getByRole("button", { name: /신년 운세 보기/ });
+  const newYear = page.locator(".nav-strip").getByRole("button", { name: "신년운세" });
   if (await newYear.count()) {
     await newYear.click();
     await must("달마다 자세히");
@@ -260,10 +238,40 @@ try {
   await page.locator(".sheet").getByRole("button", { name: "친구" }).click();
   await page.getByRole("button", { name: "관심: 친구" }).waitFor();
   if (!(await page.locator(".tile.best").innerText()).includes("친구")) errors.push("관심 분야가 맨 앞이 아님");
-  if (!(await page.locator(".card.area").first().innerText()).includes("친구")) errors.push("관심 분야 풀이가 맨 앞이 아님");
+  await page.getByRole("button", { name: "더 자세히 보기" }).click();
+  if (!(await page.locator(".sheet .card.area").first().innerText()).includes("친구")) errors.push("관심 분야 풀이가 맨 앞이 아님");
+  await page.getByRole("button", { name: "닫기" }).click();
 
   // 아침 알림
   await tab("설정");
+  // 카카오 공유 미리보기 그림 확인 (앱 알려주기 → 카카오톡으로 보내기)
+  await page.locator("details.row", { hasText: "앱 알려주기" }).locator("summary").click();
+  const preview = await page.evaluate(async () => {
+    const image = new Image();
+    const loaded = new Promise((done) => {
+      image.onload = () => done({ width: image.naturalWidth, height: image.naturalHeight });
+      image.onerror = () => done({ width: 0, height: 0 });
+    });
+    image.src = "./share-v2.png";
+    window.Kakao = {
+      init() {},
+      isInitialized: () => true,
+      Share: { sendDefault: (sent) => { window.__kakaoSent = sent; } },
+    };
+    return loaded;
+  });
+  if (preview.width !== 800 || preview.height !== 400) errors.push(`카카오 미리보기 그림 크기 ${preview.width}×${preview.height}`);
+  await page.getByRole("button", { name: "카카오톡으로 보내기" }).click();
+  const kakao = await page.evaluate(() => window.__kakaoSent);
+  if (kakao?.content?.imageUrl !== new URL("./share-v2.png", url).href || kakao?.content?.imageWidth !== 800 || kakao?.content?.imageHeight !== 400)
+    errors.push("카카오 미리보기 그림 주소나 크기가 다름");
+  const iconOk = await page.evaluate(() => new Promise((done) => {
+    const image = new Image();
+    image.onload = () => done(image.naturalWidth > 0);
+    image.onerror = () => done(false);
+    image.src = "./icon.svg";
+  }));
+  if (!iconOk) errors.push("icon.svg를 열 수 없음");
   await page.getByRole("button", { name: "매일 아침 알림 받기" }).click();
   await shot("13-reminder");
   const daily = await saveImage("휴대폰 달력에 넣기", "daily.ics");
@@ -286,13 +294,15 @@ try {
   await tab("오늘");
   await page.getByLabel("누구의 운세").selectOption({ label: "순자님" });
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
+  await page.getByRole("button", { name: "더 자세히 보기" }).click();
   await must("가족 한눈에");
   await must("오늘 안부 보내기");
+  await page.getByRole("button", { name: "닫기" }).click();
   const [image] = await Promise.all([
     page.waitForEvent("download"),
     page.evaluate(() => { navigator.canShare = () => false; })
       .then(() => page.getByRole("button", { name: "보내기", exact: true }).click())
-      .then(() => page.getByRole("button", { name: "그림으로 보내기" }).click()),
+      .then(() => page.getByRole("button", { name: "그림으로 보내기", exact: true }).click()),
   ]);
   await image.saveAs(`${shots}/card.png`);
 
@@ -314,9 +324,22 @@ try {
 
   await tab("설정");
   await page.getByRole("button", { name: "처음 화면 보기" }).click();
-  await page.locator(".landing").getByRole("button", { name: "문자로 보내기" }).waitFor();
+  // 한 번 써 본 사람이면 저장해 둔 캐릭터와 이름으로 바로 인사한다.
+  await page.locator(".landing img.landing-hero-img").waitFor();
+  await must("어서 오세요");
   await page.getByRole("button", { name: "시작하기" }).click();
   await page.locator(".today-hero").waitFor();
+
+  await tab("설정");
+  await page.locator("details.row", { hasText: "오늘 화면" }).locator("summary").click();
+  await page.getByRole("button", { name: "자세히", exact: true }).click();
+  await tab("오늘");
+  await must("오늘의 총운");
+  if (await page.getByRole("button", { name: "더 자세히 보기" }).count()) errors.push("자세히 설정인데도 더 보기 버튼이 남아 있음");
+  await page.screenshot({ path: `${shots}/2-today-simple-full.png`, fullPage: true });
+  await tab("설정");
+  await page.locator("details.row", { hasText: "오늘 화면" }).locator("summary").click();
+  await page.getByRole("button", { name: "간단히", exact: true }).click();
 
   await tab("설정");
   await page.getByRole("button", { name: "아주 크게" }).click();
@@ -340,8 +363,8 @@ try {
   t = Date.now();
   await page.goto(url + "#today");
   await page.reload();
-  // 다시 열면 늘 로고 화면부터 나온다.
-  await page.getByRole("img", { name: "하루빛 로고" }).waitFor();
+  // 다시 열면 늘 시작 화면부터 나온다 (써 본 적 있으면 캐릭터와 이름으로 인사).
+  await page.locator(".landing .btn.start").waitFor();
   await page.getByRole("button", { name: "시작하기" }).click();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`오프라인 다시 열기 ${Date.now() - t}ms`);

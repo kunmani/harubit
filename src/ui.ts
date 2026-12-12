@@ -83,6 +83,28 @@ export function segmented<T extends string | number>(label: string, options: [T,
   return group;
 }
 
+/** 가로로 넘겨 보는 카드 묶음 — 스냅 스크롤과 아래 점으로 몇 번째인지 보여준다. */
+export function carousel(panels: HTMLElement[]): HTMLElement {
+  for (const p of panels) p.classList.add("carousel-item");
+  const track = h("div", { class: "carousel-track" }, ...panels);
+  const dots = panels.map((_, n) => h("span", { class: n === 0 ? "dot on" : "dot" }));
+  if (panels.length > 1) {
+    let ticking = false;
+    track.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const at = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        dots.forEach((d, k) => d.classList.toggle("on", k === at));
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+  const dotRow = h("div", { class: "carousel-dots" }, ...dots);
+  dotRow.setAttribute("aria-hidden", "true");
+  return h("div", { class: "carousel" }, track, panels.length > 1 ? dotRow : null);
+}
+
 /** 화면 오른쪽 위의 설정 버튼 */
 export const settingsLink = (): HTMLAnchorElement => h("a", { href: "#settings", class: "gear" }, icon("settings"), "설정");
 

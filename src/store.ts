@@ -33,7 +33,7 @@ export type State = {
   focus: "" | "health" | "money" | "family" | "love" | "friend";
   /** 화면 색: 밝게 / 어둡게 / 휴대폰 설정 따라 */
   theme: "light" | "dark" | "auto";
-  /** 오늘 화면: 자세히(기본) / 간단히 */
+  /** 오늘 화면: 간단히(기본, 눌러서 더 보기) / 자세히(모두 펼쳐 보기) */
   depth: "full" | "short";
   /** 오늘 뽑은 타로: "장수:주제" → 카드 */
   draws: { date: string; byKey: Record<string, TarotCard[]> };
@@ -44,6 +44,10 @@ export type State = {
   lastBackup: string;
   /** 백업 안내를 나중에 보기로 한 날 */
   backupDismissed: string;
+  /** 오늘 화면을 연 연속 날짜 수 */
+  streak: { count: number; last: string };
+  /** 시작 화면에 바로 보여주려고 저장해 둔 캐릭터: 사람 id → 오행 */
+  mascotCache: Record<string, string>;
 };
 
 const KEY = "fortune.state.v1";
@@ -55,12 +59,14 @@ const DEFAULTS: State = {
   speechRate: 0.85,
   focus: "",
   theme: "light",
-  depth: "full",
+  depth: "short",
   draws: { date: "", byKey: {} },
   diary: {},
   cookies: {},
   lastBackup: "",
   backupDismissed: "",
+  streak: { count: 0, last: "" },
+  mascotCache: {},
 };
 
 function load(): State {

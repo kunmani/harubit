@@ -4,7 +4,7 @@
  */
 import { withIcon } from "./icons";
 import { share } from "./share";
-import { button, h, tile } from "./ui";
+import { button, h } from "./ui";
 
 /** Kakao Developers의 JavaScript 키. 웹에 공개되는 값이며 등록한 도메인에서만 동작한다. REST·Admin 키는 넣지 않는다. */
 const KEY: string = import.meta.env.VITE_KAKAO_KEY || "215d6d99784ccae11b482c81ddbc65f7";
@@ -70,10 +70,3 @@ export function kakaoShare(message: () => KakaoMessage, note = true): HTMLElemen
 const appMessage = (): KakaoMessage => ({ title: "하루빛 · 당신의 하루를 밝혀 드려요", description: "사주 · 운세 · 좋은 날 · 타로" });
 
 export const kakaoApp = () => kakaoShare(appMessage, false);
-
-/** 시작 화면의 작은 카카오톡 버튼 */
-export function kakaoTile(): HTMLElement | null {
-  if (!KEY) return null;
-  load();
-  return tile("chat", "카카오톡", "카카오톡으로 보내기", () => send(appMessage()), "kakao-tile");
-}

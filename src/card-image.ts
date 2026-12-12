@@ -295,3 +295,26 @@ export const sendLifeCard = (d: LifeData) => deliver(async () => {
   text("내 인생 그래프도 볼까? · 하루빛", 1230, 38, "#ffffffcc", 600);
   return toBlob(canvas);
 }, "하루빛-인생그래프.png");
+
+export type TypeData = { profileName: string; title: string; text: string; mascotImage: string };
+
+/** 그림 공유에 쓸 그림을 불러온다. 캐릭터 그림은 앱과 같은 곳에서 오므로 캔버스에 그려도 안전하다. */
+async function loadImage(src: string): Promise<HTMLImageElement> {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  return img;
+}
+
+export const sendTypeCard = (d: TypeData) => deliver(async () => {
+  const { canvas, ctx, text, paragraph } = await poster();
+  text(`오늘의 ${d.profileName}님은`, 150, 48, "#ffe3a3");
+  text(d.title, 250, 76);
+  const mascot = await loadImage(d.mascotImage);
+  const size = 340;
+  ctx.drawImage(mascot, 540 - size / 2, 330, size, size);
+  paragraph(d.text, 740, 46);
+  text("나는 무슨 상일까? · 하루빛", 1290, 34, "#ffffffcc", 600);
+  return toBlob(canvas);
+}, "하루빛-오늘의나.png");
+

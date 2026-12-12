@@ -6,6 +6,7 @@ const files = [
   "src/text-more.ts",
   "src/detail-text.ts",
   "src/headline.ts",
+  "src/mytype.ts",
   "py/fortune_core/saju_fortune_text.py",
 ];
 const seen = new Map();
