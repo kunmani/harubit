@@ -28,6 +28,7 @@ const ROUTES = {
   settings: { icon: "settings" as const, label: "설정", title: "설정", render: renderSettings },
 };
 type Route = keyof typeof ROUTES;
+const TABS = ["today", "reading", "me", "fun", "family"] as const;
 
 const app = document.getElementById("app")!;
 const tabs = document.getElementById("tabs")!;
@@ -41,6 +42,41 @@ const route = (): Route => {
   const key = location.hash.slice(1);
   return key in ROUTES ? (key as Route) : "today";
 };
+
+function enableTabSwipes(): void {
+  let start: { x: number; y: number; time: number; id: number } | null = null;
+  const blocked = "button, a, input, select, textarea, summary, dialog, canvas, svg, .deck, .fan, .scan-view, .strip, .toc";
+  app.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch" || event.isPrimary === false || (event.target as Element).closest(blocked)) {
+      start = null;
+      return;
+    }
+    start = { x: event.clientX, y: event.clientY, time: Date.now(), id: event.pointerId };
+  }, { passive: true });
+  app.addEventListener("touchmove", (event) => {
+    if (!start || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const dx = Math.abs(touch.clientX - start.x);
+    const dy = Math.abs(touch.clientY - start.y);
+    // 브라우저의 좌우 넘기기를 막아 이 손짓을 탭 이동에 쓴다. 위아래 스크롤은 그대로 둔다.
+    if (dx > 12 && dx > dy * 1.6) event.preventDefault();
+  }, { passive: false });
+  app.addEventListener("pointercancel", () => (start = null), { passive: true });
+  app.addEventListener("pointerup", (event) => {
+    if (!start || event.pointerId !== start.id) return;
+    const from = start;
+    start = null;
+    const dx = event.clientX - from.x;
+    const dy = event.clientY - from.y;
+    if (Date.now() - from.time > 900 || Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    if (tabs.hidden || document.querySelector("dialog[open]")) return;
+    const key = route() === "calendar" ? "reading" : route();
+    const current = TABS.indexOf(key as (typeof TABS)[number]);
+    if (current < 0) return;
+    const next = TABS[current + (dx < 0 ? 1 : -1)];
+    if (next) location.hash = `#${next}`;
+  }, { passive: true });
+}
 
 const skeleton = () => {
   const box = h("div", { class: "loading", role: "status" },
@@ -131,6 +167,7 @@ async function show(): Promise<void> {
 
 async function start(): Promise<void> {
   watchErrors();
+  enableTabSwipes();
   if (recoveredStorage()) toast("손상되거나 예전 자료 일부를 읽지 못해 기본값으로 복구했어요. 설정에서 가족 정보를 확인해 주세요.");
   // 시작 화면과 생일을 넣는 동안 계산 도구를 미리 받아 둔다.
   const warm = call("seasons", { today: localDate() }).catch(() => {});

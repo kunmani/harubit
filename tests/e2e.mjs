@@ -77,6 +77,18 @@ try {
   const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
   if (menuColumns !== 3) errors.push(`바로 가기 메뉴가 세 칸이 아님: ${menuColumns}`);
   if ((await page.locator(".nav-strip button").count()) !== 3) errors.push("바로 가기 메뉴가 세 칸이 아님");
+  const swipe = async (dx) => page.locator("#app").evaluate((node, distance) => {
+    const fire = (type, x) => node.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true,
+      clientX: x, clientY: 260,
+    }));
+    fire("pointerdown", distance < 0 ? 300 : 80);
+    fire("pointerup", distance < 0 ? 300 + distance : 80 + distance);
+  }, dx);
+  await swipe(-150);
+  await must("이번 주 흐름");
+  await swipe(150);
+  await page.locator(".today-hero").waitFor();
   await must("가족 정보 파일로 저장");
   await page.getByRole("button", { name: "다음 달에 보기" }).click();
   await page.getByText("가족 정보 파일로 저장").waitFor({ state: "detached" });
