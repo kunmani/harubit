@@ -154,5 +154,10 @@ export async function renderReading(): Promise<HTMLElement[]> {
     stopSpeaking();
     draw();
   });
-  return [picker, content];
+  return [
+    picker,
+    h("div", { class: "reading-shortcuts" },
+      button("좋은 날 보기", () => (location.hash = "#calendar"), "btn secondary")),
+    content,
+  ];
 }

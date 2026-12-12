@@ -8,7 +8,7 @@ import { save, state } from "./store";
 import { button, toast } from "./ui";
 
 const MOVE = "#move=";
-/** 주소가 너무 길면 넘어가지 않는 휴대폰이 있어, 넘치면 일기를 뺀다. */
+/** 주소가 너무 길면 넘어가지 않는 휴대폰이 있어, 넘치면 일기와 관상·손금 기록을 뺀다. */
 const MAX = 8000;
 const TRIED = "harubit2.left";
 
@@ -24,10 +24,10 @@ const decode = (text: string) =>
 
 function packed(): string {
   if (!state.profiles.length) return "";
-  const { profiles, anniversaries, diary, activeId, textSize, speechRate, focus, theme, depth, lastBackup, backupDismissed } = state;
-  const data = { app: "harubit", profiles, anniversaries, diary, activeId, settings: { textSize, speechRate, focus, theme, depth, lastBackup, backupDismissed } };
+  const { profiles, anniversaries, diary, discoveries, activeId, textSize, speechRate, focus, theme, depth, lastBackup, backupDismissed } = state;
+  const data = { app: "harubit", profiles, anniversaries, diary, discoveries, activeId, settings: { textSize, speechRate, focus, theme, depth, lastBackup, backupDismissed } };
   const full = encode(data);
-  return MOVE + (full.length <= MAX ? full : encode({ ...data, diary: {}, noDiary: true }));
+  return MOVE + (full.length <= MAX ? full : encode({ ...data, diary: {}, discoveries: {}, noDiary: true }));
 }
 
 /** 카카오톡 안의 화면이고 휴대폰일 때만 true */
@@ -79,7 +79,7 @@ export async function receive(): Promise<void> {
     if (typeof settings?.lastBackup === "string" && /^\d{4}-\d{2}-\d{2}$/.test(settings.lastBackup)) state.lastBackup = settings.lastBackup;
     if (typeof settings?.backupDismissed === "string" && /^\d{4}-\d{2}-\d{2}$/.test(settings.backupDismissed)) state.backupDismissed = settings.backupDismissed;
     save();
-    toast(noDiary ? "가족 정보를 가져왔어요. 일기는 양이 많아 옮기지 못했어요." : "넣어 두었던 정보를 가져왔어요.");
+    toast(noDiary ? "가족 정보를 가져왔어요. 일기와 관상·손금 기록은 양이 많아 옮기지 못했어요." : "넣어 두었던 정보를 가져왔어요.");
   } catch {
     toast("정보를 가져오지 못했어요.");
   }

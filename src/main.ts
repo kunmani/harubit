@@ -7,19 +7,22 @@ import { renderCalendar } from "./screens/calendar";
 import { renderFamily } from "./screens/family";
 import { profileForm } from "./screens/profile";
 import { renderReading } from "./screens/reading";
+import { renderMe } from "./screens/me";
 import { applyAppearance, backupPicker, renderSettings } from "./screens/settings";
 import { renderFun } from "./screens/fun";
 import { landing } from "./screens/landing";
 import { renderToday } from "./screens/today";
 import { activeProfile, localDate, save, state } from "./store";
+import { recordError, track, watchErrors } from "./usage";
 import { brandMark, button, card, h, segmented, settingsLink, stopSpeaking, whoPicker } from "./ui";
 
 const ROUTES = {
   today: { icon: "today" as const, label: "오늘", title: "오늘의 운세", render: renderToday },
-  family: { icon: "friend" as const, label: "가족", title: "우리 가족", render: renderFamily },
   reading: { icon: "reading" as const, label: "운세", title: "운세 풀이", render: renderReading },
   calendar: { icon: "calendar" as const, label: "좋은 날", title: "좋은 날", render: renderCalendar },
+  me: { icon: "scan" as const, label: "나", title: "나 알아보기", render: renderMe },
   fun: { icon: "tarot" as const, label: "재미", title: "재미 운세", render: renderFun },
+  family: { icon: "friend" as const, label: "가족", title: "우리 가족", render: renderFamily },
   settings: { icon: "settings" as const, label: "설정", title: "설정", render: renderSettings },
 };
 type Route = keyof typeof ROUTES;
@@ -102,9 +105,10 @@ async function show(): Promise<void> {
       key === "settings" ? null : h("div", { class: "appbar-tools" }, key === "family" ? null : whoPicker(), settingsLink()));
   tabs.hidden = false;
   // 설정은 아래 메뉴 대신 화면 오른쪽 위에 둔다.
-  tabs.replaceChildren(...(Object.keys(ROUTES) as Route[]).filter((k) => k !== "settings").map((k) => {
+  tabs.replaceChildren(...(Object.keys(ROUTES) as Route[]).filter((k) => k !== "settings" && k !== "calendar").map((k) => {
     const a = h("a", { href: `#${k}` }, h("span", { class: "tab-icon" }, icon(ROUTES[k].icon)), ROUTES[k].label);
-    if (k === key) a.setAttribute("aria-current", "page");
+    // 좋은 날은 운세에서 이어지는 화면이라 「운세」를 켜 둔다.
+    if (k === (key === "calendar" ? "reading" : key)) a.setAttribute("aria-current", "page");
     return a;
   }));
   app.replaceChildren(heading, skeleton());
@@ -114,14 +118,17 @@ async function show(): Promise<void> {
     app.dataset.route = key;
     app.replaceChildren(heading, ...nodes);
     scrollTo(0, 0);
+    track(ROUTES[key].label);
   } catch (error) {
     if (mine !== turn) return;
+    recordError(ROUTES[key].label, error);
     app.replaceChildren(heading, h("p", { class: "error" }, (error as Error).message), button("다시 해 보기", () => void show(), "btn big"),
       button("설정에서 정보 고치기", () => (location.hash = "#settings"), "btn big secondary"));
   }
 }
 
 async function start(): Promise<void> {
+  watchErrors();
   await receive();
   applyAppearance();
   void show();

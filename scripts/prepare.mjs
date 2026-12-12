@@ -3,6 +3,10 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFi
 import { join } from "node:path";
 
 mkdirSync("public/pyodide", { recursive: true });
+mkdirSync("public/vision/wasm", { recursive: true });
+for (const f of readdirSync("node_modules/@mediapipe/tasks-vision/wasm")) {
+  copyFileSync(join("node_modules/@mediapipe/tasks-vision/wasm", f), join("public/vision/wasm", f));
+}
 for (const f of ["pyodide.asm.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]) {
   const src = join("node_modules/pyodide", f);
   if (existsSync(src)) copyFileSync(src, join("public/pyodide", f));

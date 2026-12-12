@@ -14,7 +14,9 @@ const errors = [];
 // 탭 아이콘 요청은 화면을 옮길 때 브라우저가 스스로 취소하기도 한다. 아이콘이 열리는지는 아래에서 따로 확인한다.
 page.on("requestfailed", (r) => r.url().endsWith("/icon.svg") && r.failure()?.errorText === "net::ERR_ABORTED" || errors.push(`요청 실패 ${r.url()} ${r.failure()?.errorText}`));
 page.on("pageerror", (e) => errors.push(e.message));
-page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+page.on("console", (m) => {
+  if (m.type() === "error" && !m.text().startsWith("INFO: Created TensorFlow Lite")) errors.push(m.text());
+});
 page.on("dialog", (d) => d.accept());
 
 const must = async (text) => page.getByText(text).first().waitFor({ timeout: 60000 });
@@ -27,6 +29,7 @@ const shot = async (name) => {
   await page.screenshot({ path: `${shots}/${name}.png` });
 };
 const tab = async (name) => {
+  if (name === "좋은 날") return page.goto(url + "#calendar");
   if (name !== "설정") return page.locator("#tabs a", { hasText: name }).click();
   if (!page.url().endsWith("#settings")) await page.locator("a.gear").click();
 };
@@ -52,21 +55,32 @@ try {
   console.log(`첫 계산까지 ${Date.now() - t}ms`);
   await shot("2-today");
 
-  // 압축형 기본 화면: 캐릭터 말풍선, 연속 출석, 오늘의 나는 OO상, 하이라이트 캐러셀, 더 보기 띠
+  // 압축형 기본 화면: 캐릭터 말풍선, 연속 출석, 다섯 가지 운, 바로 가기 네 칸, 별명 한 줄
   await page.locator(".mascot-img").waitFor();
   await must("1일째");
   await must("오늘의 순자님은");
   await must("다섯 가지 운");
-  await must("시간대별 운세");
-  await must("나에게 힘이 되는 것");
-  await must("어제부터 일주일");
-  if ((await page.locator(".carousel-item").count()) !== 4) errors.push("하이라이트 캐러셀 칸이 4개가 아님");
+  if ((await page.locator(".area-row").count()) !== 5) errors.push("다섯 가지 운이 5줄이 아님");
+  const height = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+  console.log(`간단히 오늘 화면 길이: 화면 ${height.toFixed(1)}장`);
+  const tabLabels = await page.locator("#tabs a").allTextContents();
+  if (tabLabels.join("|") !== "오늘|운세|나|재미|가족") errors.push(`하단 탭 순서가 다름: ${tabLabels.join(",")}`);
+  const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
+  if (menuColumns !== 2) errors.push(`바로 가기 메뉴가 두 칸이 아님: ${menuColumns}`);
+  if ((await page.locator(".nav-strip button").count()) !== 4) errors.push("바로 가기 메뉴가 네 칸이 아님");
   await must("가족 정보 한 번 저장해 둘까요?");
   await page.getByRole("button", { name: "다음 달에 보기" }).click();
   await page.getByText("가족 정보 한 번 저장해 둘까요?").waitFor({ state: "detached" });
   await page.screenshot({ path: `${shots}/2-today-full.png`, fullPage: true });
   const total = (await page.locator(".today-hero .ring strong").innerText()).replace(/\D/g, "");
+  await page.locator(".type-row").click();
+  await page.locator(".sheet .mytype").waitFor();
+  await page.getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("button", { name: "더 자세히 보기" }).click();
+  await must("어제부터 일주일");
+  await must("나에게 힘이 되는 것");
   const inWeek = await page.locator(".day.today .points").innerText();
+  await page.getByRole("button", { name: "닫기" }).click();
   if (total !== inWeek) errors.push(`오늘 점수(${total})와 일주일의 오늘(${inWeek})이 다름`);
 
   // 포춘쿠키: 더 보기 띠에서 열어 한마디를 보고 그림으로 보낼 수 있다.
@@ -83,14 +97,14 @@ try {
   await page.getByRole("button", { name: "닫기" }).click();
 
   // 다섯 영역 타일은 늘 시트로 자세한 풀이를 보여준다.
-  await page.locator(".tile", { hasText: "금전" }).click();
+  await page.locator(".area-row", { hasText: "금전" }).click();
   await page.locator(".sheet .advice").waitFor();
   await shot("2-area-sheet");
   await page.getByRole("button", { name: "닫기" }).click();
 
-  // 더 보기 띠에서 다른 화면으로 바로 간다.
-  await page.locator(".nav-strip").getByRole("button", { name: "내 사주" }).click();
-  await must("내 사주 네 기둥");
+  // 바로 가기에서 다른 화면으로 간다.
+  await page.locator(".nav-strip").getByRole("button", { name: "이번 달" }).click();
+  await must("점수 흐름");
   await tab("오늘");
 
   // 더 자세히 보기 → 총운·시간대 전체·분야별 풀이·왜 이 점수·일기 등
@@ -109,6 +123,47 @@ try {
   await page.getByRole("button", { name: "일기 저장" }).click();
   await must("지난 기록 1일");
   await page.getByRole("button", { name: "닫기" }).click();
+
+  // 사진 없이도 관상·손금 메뉴를 체험할 수 있고 결과는 문장만 저장된다.
+  await tab("나");
+  await must("순자님의 캐릭터");
+  await page.getByRole("button", { name: "얼굴로 알아보기" }).click();
+  const blank = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nV0AAAAASUVORK5CYII=", "base64");
+  await page.locator('input[type="file"][accept="image/*"]').last().setInputFiles({ name: "blank.png", mimeType: "image/png", buffer: blank });
+  await must("얼굴을 찾지 못했어요");
+  await page.getByRole("button", { name: "다른 사진 고르기" }).click();
+  // 분석 파일은 한 번 받으면 저장해 두고 다시 받지 않는다.
+  const kept = await page.evaluate(async () => {
+    const name = (await caches.keys()).find((k) => k.startsWith("harubit2-vision-"));
+    return name ? (await (await caches.open(name)).keys()).length : 0;
+  });
+  if (kept < 3) errors.push(`사진 인식 파일이 저장되지 않음: ${kept}`);
+  await page.getByRole("button", { name: "처음으로" }).click();
+  await page.getByRole("button", { name: "손금으로 알아보기" }).click();
+  await page.locator('input[type="file"][accept="image/*"]').last().setInputFiles({ name: "blank.png", mimeType: "image/png", buffer: blank });
+  await must("손을 찾지 못했어요");
+  await page.getByRole("button", { name: "다른 사진 고르기" }).click();
+  await page.getByRole("button", { name: "처음으로" }).click();
+  await page.getByRole("button", { name: "사진 없이 알아보기" }).click();
+  await page.getByRole("button", { name: "내 모습 풀어 보기" }).click();
+  await must("세 가지를 모두 골라 주세요");
+  await page.getByRole("button", { name: "먼저 크게 살펴보고 시작해요" }).click();
+  await page.getByRole("button", { name: "말을 먼저 건네는 편이에요" }).click();
+  await page.getByRole("button", { name: "다른 길도 다시 살펴봐요" }).click();
+  await page.getByRole("button", { name: "내 모습 풀어 보기" }).click();
+  await must("따뜻하게 이어 주는 모습");
+  await must("기운이 돋보여요");
+  const [discoveryImage] = await Promise.all([
+    page.waitForEvent("download"),
+    page.evaluate(() => { navigator.canShare = () => false; })
+      .then(() => page.getByRole("button", { name: "그림으로 보내기", exact: true }).click()),
+  ]);
+  await discoveryImage.saveAs(`${shots}/discovery-card.png`);
+  await page.getByRole("button", { name: "처음으로" }).click();
+  await must("이전 결과");
+  await page.getByRole("button", { name: "내 사주 보기" }).click();
+  await must("내 사주 네 기둥");
+  await tab("나");
   await noSideScroll("영역 바로가기");
 
   await tab("운세");
@@ -237,13 +292,23 @@ try {
   await page.getByRole("button", { name: "관심 분야 고르기" }).click();
   await page.locator(".sheet").getByRole("button", { name: "친구" }).click();
   await page.getByRole("button", { name: "관심: 친구" }).waitFor();
-  if (!(await page.locator(".tile.best").innerText()).includes("친구")) errors.push("관심 분야가 맨 앞이 아님");
+  if (!(await page.locator(".area-row").first().innerText()).includes("친구")) errors.push("관심 분야가 맨 앞이 아님");
   await page.getByRole("button", { name: "더 자세히 보기" }).click();
   if (!(await page.locator(".sheet .card.area").first().innerText()).includes("친구")) errors.push("관심 분야 풀이가 맨 앞이 아님");
   await page.getByRole("button", { name: "닫기" }).click();
 
   // 아침 알림
   await tab("설정");
+  // 약관·개인정보와 사용 기록
+  await page.locator("details.row", { hasText: "앱 정보·개인정보" }).locator("summary").click();
+  await page.getByRole("button", { name: "개인정보 처리방침" }).click();
+  await must("무엇을 어디에 저장하나요");
+  await page.getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("button", { name: "이용약관·오픈소스" }).click();
+  await must("참고용 안내");
+  await page.getByRole("button", { name: "닫기" }).click();
+  await page.locator("details.row", { hasText: "앱 사용 기록" }).locator("summary").click();
+  await must("많이 본 화면: 오늘");
   // 카카오 공유 미리보기 그림 확인 (앱 알려주기 → 카카오톡으로 보내기)
   await page.locator("details.row", { hasText: "앱 알려주기" }).locator("summary").click();
   const preview = await page.evaluate(async () => {
@@ -346,7 +411,7 @@ try {
   await page.getByText("화면 색").click();
   await page.getByRole("button", { name: "어둡게" }).click();
   await shot("6-settings");
-  for (const name of ["오늘", "운세", "좋은 날", "재미"]) {
+  for (const name of ["오늘", "운세", "나", "재미"]) {
     await tab(name);
     await page.waitForFunction(() => !document.querySelector(".loading"));
     await noSideScroll(`아주 크게 ${name}`);

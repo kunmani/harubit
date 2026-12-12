@@ -20,7 +20,7 @@ import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
 import { openFun } from "./fun";
 import { openReading } from "./reading";
-import { button, card, carousel, choices, FOCUS, h, settingsLink, sheet, speakButton, whoPicker } from "../ui";
+import { button, card, choices, FOCUS, h, settingsLink, sheet, speakButton, whoPicker } from "../ui";
 
 /** 이름 뒤에 받침에 맞는 조사: 영순이가 / 순자가 */
 const subject = (name: string): string => {
@@ -93,17 +93,14 @@ async function around(profile: Profile, today: string): Promise<{ days: DayRow[]
   return { days, moons: months.flatMap((x) => x.moons), i: days.findIndex((d) => d.date === today) };
 }
 
-/** 캐러셀 한 칸의 작은 제목 */
-const panelKicker = (text: string): HTMLElement => h("p", { class: "panel-kicker" }, text);
-
-/** 다섯 영역 — 가장 좋은 것을 크게. 누르면 그 영역의 풀이가 시트로 열린다. */
-function areaPanel(areas: Area[], scores: Scores): HTMLElement {
+/** 다섯 영역을 한 줄씩. 누르면 그 영역의 풀이가 시트로 열린다. */
+function areaCard(areas: Area[], scores: Scores): HTMLElement {
   const rows = homeAreas(areas)
     .map((a) => ({ a, score: scoreOf(scores, a.key) }))
     .sort((x, y) => Number(y.a.key === state.focus) - Number(x.a.key === state.focus) || y.score - x.score);
   const pickFocus = () => {
     const close = sheet("어떤 운이 가장 궁금하세요?",
-      h("p", {}, "고른 분야를 맨 위에 크게 보여 드려요."),
+      h("p", {}, "고른 분야를 맨 위에 보여 드려요."),
       choices("관심 분야", FOCUS, state.focus, (v) => {
         state.focus = v;
         save();
@@ -111,33 +108,19 @@ function areaPanel(areas: Area[], scores: Scores): HTMLElement {
         dispatchEvent(new Event("redraw"));
       }));
   };
-  const tiles = rows.map(({ a, score }, n) => {
-    const tile = button("", () => sheet(`${a.label} · ${score}점 ${softLevel(score)}`, ...readingParts(a, score)),
-      `tile area-${a.key} ${band(score)}${n === 0 ? " best" : ""}`);
+  const list = rows.map(({ a, score }) => {
+    const row = button("", () => sheet(`${a.label} · ${score}점 ${softLevel(score)}`, ...readingParts(a, score)),
+      `area-row area-${a.key} ${band(score)}`);
     const meter = h("span", { class: "meter" }, h("i", {}));
     (meter.firstChild as HTMLElement).style.width = `${score}%`;
-    tile.append(
-      h("span", { class: "tile-head" }, h("span", { class: "badge" }, icon(a.key as IconName)), h("strong", {}, a.label)),
-      h("span", { class: "tile-score" }, h("b", {}, String(score)), h("small", {}, softLevel(score))),
-      meter,
-      ...(n === 0 ? [h("span", { class: "tile-tip" }, a.advice)] : []));
-    return tile;
+    row.append(h("span", { class: "badge" }, icon(a.key as IconName)), h("strong", {}, a.label), meter,
+      h("span", { class: "area-row-score" }, h("b", {}, String(score)), h("small", {}, softLevel(score))));
+    return row;
   });
-  return h("div", { class: "panel-body" },
-    h("div", { class: "panel-kicker-row" }, panelKicker("다섯 가지 운"),
+  return h("section", { class: "card" },
+    h("div", { class: "card-head" }, h("h2", {}, "다섯 가지 운"),
       button(state.focus ? `관심: ${FOCUS.find(([k]) => k === state.focus)![1]}` : "관심 분야 고르기", pickFocus, "btn secondary small")),
-    h("div", { class: "bento" }, ...tiles));
-}
-
-/** 캐러셀의 시간대 요약 — 가장 좋은 때와 쉬어 갈 때만 */
-function hoursPanel(hours: Chart["hours"]): HTMLElement {
-  const sorted = hours.filter((x) => x.start >= "07:30" && x.start < "19:00").sort((a, b) => b.score - a.score);
-  const [best, low] = [sorted[0], sorted[sorted.length - 1]];
-  const range = (x: Chart["hours"][number]) => `${x.start}~${x.end}`;
-  return h("div", { class: "panel-body" },
-    panelKicker("시간대별 운세"),
-    h("div", { class: "facts" }, fact("가장 좋은 때", range(best), `${best.score}점`, true), fact("천천히 갈 때", range(low), `${low.score}점`)),
-    h("p", { class: "note" }, "중요한 연락이나 약속은 낮 시간 중 점수가 높을 때 잡아 보세요."));
+    h("div", { class: "area-list" }, ...list));
 }
 
 /** 시간대별 운세(자세히) — 아홉 시진을 모두 보여준다. */
@@ -156,21 +139,19 @@ function hoursCard(hours: Chart["hours"]): HTMLElement {
     h("p", { class: "note" }, "중요한 연락이나 약속은 낮 시간 중 점수가 높을 때 잡아 보세요."));
 }
 
-/** 캐러셀의 행운 요약 */
-function luckyPanel(element: string): HTMLElement | null {
+function luckyCard(element: string): HTMLElement | null {
   const l = luckyOf(element);
   if (!l) return null;
   const dot = h("span", { class: "color-dot" }, swatch(l.swatch));
   const color = fact("행운의 색", l.color);
   color.prepend(dot);
-  return h("div", { class: "panel-body" },
-    panelKicker("나에게 힘이 되는 것"),
+  return card("나에게 힘이 되는 것",
     h("div", { class: "lucky" }, color, fact("행운의 숫자", l.numbers), fact("좋은 방향", l.direction), fact("좋은 음식", l.food)),
     advice(`${l.habit}도 좋아요.`));
 }
 
-/** 캐러셀의 일주일 — 날짜를 누르면 그날 한 줄이 바뀐다. */
-function weekPanel(days: DayRow[], i: number): HTMLElement {
+/** 어제부터 일주일 — 날짜를 누르면 그날 한 줄이 바뀐다. */
+function weekCard(days: DayRow[], i: number): HTMLElement {
   const first = Math.max(0, i - 1);
   const line = h("p", { class: "week-line" });
   line.setAttribute("aria-live", "polite");
@@ -189,7 +170,7 @@ function weekPanel(days: DayRow[], i: number): HTMLElement {
     picks.push(b);
   });
   select(i);
-  return h("div", { class: "panel-body" }, panelKicker("어제부터 일주일"), h("div", { class: "strip" }, ...picks), line);
+  return card("어제부터 일주일", h("div", { class: "strip" }, ...picks), line);
 }
 
 /** 더 자세히 보기에서만: 오늘의 달력, 앞으로의 좋은 날, 가족 */
@@ -243,38 +224,38 @@ function streakBadge(count: number): HTMLElement {
   }, icon("flame"), h("b", {}, `${count}일째`));
 }
 
-/** 「오늘의 나는 OO 상」 — 가볍게 공유하는 재미용 별명 카드 */
-function typeCard(image: string, profileName: string, type: TypeEntry): HTMLElement {
-  const img = h("img", { src: image, alt: "", class: "mytype-img" });
-  img.setAttribute("aria-hidden", "true");
-  return h("section", { class: "card mytype" },
-    h("p", { class: "label" }, `오늘의 ${profileName}님은`),
-    h("div", { class: "mytype-head" }, img, h("h2", { class: "mytype-title" }, type.title)),
-    h("p", {}, type.text),
+/** 「오늘의 나는 OO 상」 — 한 줄만 보여 주고 누르면 펼친다. */
+function typeRow(image: string, profileName: string, type: TypeEntry): HTMLElement {
+  const picture = (cls: string) => {
+    const img = h("img", { src: image, alt: "", class: cls });
+    img.setAttribute("aria-hidden", "true");
+    return img;
+  };
+  const open = () => void sheet(`오늘의 ${profileName}님은`,
+    h("div", { class: "mytype" }, picture("mytype-img"), h("p", { class: "mytype-title" }, type.title), h("p", {}, type.text)),
     withIcon(button("이 결과 그림으로 보내기", () => void sendTypeCard({
       profileName, title: type.title, text: type.text, mascotImage: image,
     }), "btn big secondary"), "spark"),
     h("p", { class: "note" }, "오늘의 오행과 기운을 재미있게 풀어 본 별명이에요."));
+  const row = button("", open, "type-row");
+  row.append(picture("type-row-img"), h("span", {}, h("small", {}, `오늘의 ${profileName}님은`), h("b", {}, type.title)), icon("go"));
+  return row;
 }
 
 type Chip = { label: string; go: () => void; icon?: IconName; emoji?: string };
 
-/** 「더 보기」 — 가족·이번 달·신년운세 등 다른 화면으로 가는 길을 한 줄로 모은다. */
-function navStrip(profile: Profile): HTMLElement {
+/** 아래 메뉴로 한 번에 가기 어려운 것만 네 칸으로 모은다. */
+function shortcuts(profile: Profile): HTMLElement {
   const month = new Date().getMonth();
   const chips: Chip[] = [
     { label: "포춘쿠키", emoji: "🥠", go: () => sheet(`${profile.name}님의 포춘쿠키`, cookieCard(profile)) },
-    { label: "가족", icon: "friend", go: () => (location.hash = "#family") },
+    { label: "좋은 날", icon: "check", go: () => (location.hash = "#calendar") },
     { label: "이번 달", icon: "calendar", go: () => openReading("month") },
-    ...(month < 2 || month >= 9 ? [{ label: "신년운세", icon: "newyear", go: () => openFun("newyear") }] as Chip[] : []),
-    { label: "인생그래프", icon: "graph", go: () => openReading("life") },
-    { label: "내 사주", icon: "spark", go: () => openReading("saju") },
-    { label: "타로", icon: "tarot", go: () => openFun("tarot") },
-    { label: "궁합", icon: "match", go: () => openFun("match") },
-    { label: "띠·삼재", icon: "zodiac", go: () => openFun("zodiac") },
-    { label: "꿈해몽", icon: "dream", go: () => openFun("dream") },
+    month < 2 || month >= 9
+      ? { label: "신년운세", icon: "newyear", go: () => openFun("newyear") }
+      : { label: "인생그래프", icon: "graph", go: () => openReading("life") },
   ];
-  return h("nav", { class: "nav-strip", ariaLabel: "더 보기" }, ...chips.map((c) => {
+  return h("nav", { class: "nav-strip", ariaLabel: "바로 가기 메뉴" }, ...chips.map((c) => {
     const b = button("", c.go, "nav-chip");
     const mark = c.emoji ? h("span", { class: "nav-emoji" }, c.emoji) : icon(c.icon!);
     if (c.emoji) mark.setAttribute("aria-hidden", "true");
@@ -338,7 +319,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
   const hero = h("section", { class: `today-hero ${band(score)}` },
     h("div", { class: "hero-score" },
       scoreRing(score),
-      h("p", {}, h("small", {}, `${profile.name}님의 오늘`), h("b", {}, t.advanced.level))),
+      h("p", {}, h("small", {}, `${profile.name}님의 오늘`), h("b", {}, t.advanced.level)),
+      streakBadge(streakCount)),
     h("h2", {}, say.title),
     mascotBubble(mascot.image, mascot.name, say.why));
 
@@ -348,13 +330,6 @@ export async function renderToday(): Promise<HTMLElement[]> {
       guideRow("stop", "warn", "조심하세요", say.avoid),
       guideRow("talk", "chat", "가족에게 한마디", say.talk)),
     h("div", { class: "actions" }, speakButton(text), withIcon(button("보내기", send, "btn"), "share")));
-
-  const highlights = card("오늘의 하이라이트", carousel([
-    areaPanel(t.areas, t.advanced.areas),
-    hoursPanel(chart.hours),
-    luckyPanel(chart.yong) ?? h("div", { class: "panel-body" }, panelKicker("나에게 힘이 되는 것"), h("p", {}, "오늘은 특별한 행운 정보가 없어요.")),
-    weekPanel(days, i),
-  ]));
 
   const backup = backupDue() ? card("가족 정보 한 번 저장해 둘까요?",
     h("p", {}, "휴대폰을 바꾸거나 브라우저를 지울 때 정보가 함께 없어질 수 있어요."),
@@ -379,7 +354,9 @@ export async function renderToday(): Promise<HTMLElement[]> {
       h("p", { class: "lead" }, t.insight.tone_text),
       t.insight.branch_text ? h("p", {}, t.insight.branch_text) : null,
       h("p", { class: "note" }, "점수와 오늘 들어온 기운을 함께 풀어 설명한 내용입니다.")),
+    weekCard(days, i),
     hoursCard(chart.hours),
+    ...[luckyCard(chart.yong)].filter((n): n is HTMLElement => !!n),
     ...areaCards(t.areas, t.advanced.areas),
     whyScore(t.advanced.factors, score),
     card("오늘 이런 일은 어때요?", purposeFacts(days[i],
@@ -409,11 +386,10 @@ export async function renderToday(): Promise<HTMLElement[]> {
   return [
     head,
     hero,
-    streakBadge(streakCount),
     guide,
-    typeCard(mascot.image, profile.name, selfType),
-    highlights,
-    navStrip(profile),
+    areaCard(t.areas, t.advanced.areas),
+    shortcuts(profile),
+    typeRow(mascot.image, profile.name, selfType),
     backup,
     ...detailNodes,
     detailButton,

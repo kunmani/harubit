@@ -3,10 +3,11 @@ import { chromeButton } from "../chrome";
 import { icon, withIcon } from "../icons";
 import { kakaoApp } from "../kakao";
 import { installBox } from "../install";
-import { shareApp, smsApp } from "../share";
+import { share, shareApp, smsApp } from "../share";
 import { activeProfile, save, state } from "../store";
 import { openReminder } from "../reminder";
-import { button, choices, FOCUS, h, segmented, speakButton, toast } from "../ui";
+import { button, choices, FOCUS, h, segmented, sheet, speakButton, toast } from "../ui";
+import { clearUsage, readUsage, usageReport } from "../usage";
 import { profileForm } from "./profile";
 
 export function applyAppearance(): void {
@@ -44,22 +45,54 @@ export function backupPicker(done: () => void): HTMLInputElement {
 function backupBody(done: () => void): HTMLElement[] {
   const file = backupPicker(done);
   return [
-    h("p", {}, "휴대폰을 바꾸기 전에 저장해 두세요. 파일에는 가족의 생년월일이 들어 있으니 조심해서 보관하세요."),
+    h("p", {}, "휴대폰을 바꾸기 전에 저장해 두세요. 파일에는 가족의 생년월일·일기·관상·손금 풀이가 들어 있으니 조심해서 보관하세요."),
     h("div", { class: "actions" },
       button("파일로 저장", exportBackup, "btn secondary"),
       button("파일에서 가져오기", () => file.click(), "btn secondary")),
     file];
 }
 
+/** 약관 파일의 본문을 그대로 창에 보여 준다. 한 번 연 앱은 인터넷 없이도 열린다. */
+async function openDocument(file: string, title: string): Promise<void> {
+  try {
+    const response = await fetch(new URL(`./${file}`, document.baseURI));
+    if (!response.ok) throw new Error();
+    const main = new DOMParser().parseFromString(await response.text(), "text/html").querySelector("main")!;
+    sheet(title, ...Array.from(main.children));
+  } catch {
+    toast("내용을 열지 못했어요. 인터넷을 확인해 주세요.");
+  }
+}
+
+/** 화면 사용 횟수와 오류 기록. 누르기 전에는 아무 데도 보내지 않는다. */
+function usageBody(): HTMLElement[] {
+  const box = h("div", {});
+  const draw = () => {
+    const usage = readUsage();
+    const top = Object.entries(usage.counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    box.replaceChildren(
+      h("p", {}, `${usage.since}부터 이 휴대폰에만 적어 둔 기록이에요. 이름·생일·일기는 들어가지 않아요.`),
+      h("p", {}, top.length ? `많이 본 화면: ${top.map(([name, n]) => `${name} ${n}번`).join(", ")}` : "아직 기록이 없어요."),
+      h("p", {}, `오류 ${usage.errors.length}건`),
+      h("div", { class: "actions" },
+        button("만든 사람에게 보내기", () => void share(usageReport(VERSION)), "btn secondary"),
+        button("기록 지우기", () => { clearUsage(); draw(); }, "btn ghost")));
+  };
+  draw();
+  return [box];
+}
+
 const about = (): HTMLElement[] => [
   h("h3", {}, "개인정보"),
-  h("p", {}, "입력한 생년월일과 일기는 이 휴대폰에만 저장하며, 하루빛 서버로 보내지 않습니다."),
+  h("p", {}, "입력한 생년월일과 일기는 이 휴대폰에만 저장하며, 하루빛 서버로 보내지 않습니다. 관상·손금 사진은 저장하지 않고 풀이 글만 남깁니다."),
   h("p", {}, "「보내기」를 누르면 보내는 내용이 고른 앱으로 전달됩니다. 카카오톡 버튼이 있는 화면에서는 카카오의 프로그램을 불러옵니다."),
   h("p", {}, "가족을 지우거나 브라우저의 사이트 데이터를 삭제하면 기록이 지워집니다."),
   h("h3", {}, "이용 안내"),
   h("p", {}, "만세력·명리 규칙을 단순하게 옮긴 참고용입니다. 전문가의 상담, 의료·법률·투자 판단을 대신하지 않습니다."),
-  h("h3", {}, "사용한 공개 소프트웨어"),
-  h("p", {}, "korean-saju, Pyodide, Pretendard, Lucide"),
+  h("h3", {}, "약관과 개인정보"),
+  h("div", { class: "actions" },
+    button("개인정보 처리방침", () => void openDocument("privacy.html", "개인정보 처리방침"), "btn secondary"),
+    button("이용약관·오픈소스", () => void openDocument("terms.html", "이용약관"), "btn secondary")),
 ];
 
 /** 목록의 한 줄 — 누르면 아래에 펼쳐진다. */
@@ -100,6 +133,8 @@ export async function renderSettings(): Promise<HTMLElement[]> {
             state.profiles = state.profiles.filter((x) => x.id !== p.id);
             delete state.diary[p.id];
             delete state.cookies[p.id];
+            delete state.discoveries[p.id];
+            delete state.mascotCache[p.id];
             if (state.activeId === p.id) state.activeId = state.profiles[0]?.id ?? null;
             save();
             if (state.profiles.length) dispatchEvent(new Event("redraw"));
@@ -148,6 +183,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           withIcon(button("문자로 보내기", smsApp, "btn big secondary"), "share"),
           button("다른 방법으로 공유", () => void shareApp(), "btn big secondary")),
         button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "row"),
+        row("앱 사용 기록", "", ...usageBody()),
         row("앱 정보·개인정보", `버전 ${VERSION}`, ...about())));
   };
   const edit = (id: string | null) => {

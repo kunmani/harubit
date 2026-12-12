@@ -80,7 +80,7 @@ async function monthCard(): Promise<HTMLElement> {
   const grid = h("div", { class: "grid" }, ...["일", "월", "화", "수", "목", "금", "토"].map((w) => h("span", { class: "week" }, w)));
   for (let i = 0; i < new Date(year, month - 1, 1).getDay(); i++) grid.append(h("span", {}));
   days.forEach((d, i) => {
-    const good = marked(d, lunar[i]);
+    const good = d.date >= today && marked(d, lunar[i]); // 지난 날은 추천 표시를 하지 않는다.
     const cell: HTMLButtonElement = button("", () => {
       picked = d.date;
       grid.querySelector("[aria-current]")?.removeAttribute("aria-current");

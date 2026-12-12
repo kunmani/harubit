@@ -22,6 +22,7 @@ export type TarotCard = { position: string; id: number; name: string; keyword: s
 export type Mood = "good" | "soso" | "hard";
 export type DiaryEntry = { mood: Mood; memo: string; score: number };
 export type Diary = Record<string, Record<string, DiaryEntry>>; // 사람 id → 날짜 → 기록
+export type Discovery = { id: string; kind: "face" | "hand" | "quiz"; title: string; text: string; date: string; element?: "목" | "화" | "토" | "금" | "수" };
 
 export type State = {
   profiles: Profile[];
@@ -48,6 +49,8 @@ export type State = {
   streak: { count: number; last: string };
   /** 시작 화면에 바로 보여주려고 저장해 둔 캐릭터: 사람 id → 오행 */
   mascotCache: Record<string, string>;
+  /** 관상·손금 결과. 사진은 저장하지 않고 풀이 문장만 둔다. */
+  discoveries: Record<string, Discovery[]>;
 };
 
 const KEY = "fortune.state.v1";
@@ -67,6 +70,7 @@ const DEFAULTS: State = {
   backupDismissed: "",
   streak: { count: 0, last: "" },
   mascotCache: {},
+  discoveries: {},
 };
 
 function load(): State {

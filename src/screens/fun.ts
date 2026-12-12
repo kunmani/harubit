@@ -63,6 +63,11 @@ const RELATION: Record<string, string> = {
   six: "올해의 띠와 짝이 잘 맞아 도움을 받기 좋아요.", trine: "올해의 띠와 뜻이 맞아 일이 부드럽게 풀려요.",
   same: "내 띠의 해라 새 마음으로 시작하기 좋아요.", clash: "변화가 많을 수 있으니 서두르지 마세요.",
 };
+const SAMJAE: Record<string, string> = {
+  들삼재: "새로운 일을 시작하기 전에 건강 검진과 중요한 약속을 먼저 챙겨 보세요. 큰 계약이나 이사는 서두르지 말고 한 번 더 확인하는 해예요.",
+  눌삼재: "지출과 약속을 한꺼번에 늘리지 말고, 익숙한 일부터 차근차근 지키는 해예요. 길이나 운전할 때는 평소보다 여유 있게 움직여 보세요.",
+  날삼재: "지나간 일을 정리하고 다음 흐름을 준비하기 좋은 마지막 삼재예요. 끝내기 전에는 건강 신호와 가족의 안부를 먼저 살펴보세요.",
+};
 
 async function zodiacView(): Promise<HTMLElement[]> {
   const profile = activeProfile()!;
@@ -71,7 +76,7 @@ async function zodiacView(): Promise<HTMLElement[]> {
   const lines = rows.map((r) => ({
     title: `${r.year}년 ${r.year_animal}의 해`,
     flow: r.relation ? RELATION[r.relation] : "무난하게 내 흐름을 지키기 좋아요.",
-    samjae: r.samjae ? `${r.samjae}에 해당해요. 옛 풍습에서 조심하자던 해이니 건강과 안전을 한 번 더 살피세요.` : `삼재가 아니에요. 다음 삼재는 ${r.next_samjae}년부터예요.`,
+    samjae: r.samjae ? `${r.samjae}에 해당해요. ${SAMJAE[r.samjae]}` : `삼재가 아니에요. 다음 삼재는 ${r.next_samjae}년부터예요. 평소처럼 생활하고, 중요한 일은 사실을 확인해 천천히 진행하세요.`,
   }));
   const text = () => [`${profile.name}님은 ${rows[0].animal}띠.`, ...lines.map((l) => `${l.title}. ${l.flow} ${l.samjae}`)].join("\n");
   return [

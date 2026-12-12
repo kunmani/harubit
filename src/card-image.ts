@@ -306,15 +306,40 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
   return img;
 }
 
+/** 캐릭터 그림의 네모난 바탕이 보이지 않게 동그랗게 잘라 그린다. */
+function drawRound(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, size: number): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.drawImage(img, x, y, size, size);
+  ctx.restore();
+}
+
 export const sendTypeCard = (d: TypeData) => deliver(async () => {
   const { canvas, ctx, text, paragraph } = await poster();
   text(`오늘의 ${d.profileName}님은`, 150, 48, "#ffe3a3");
   text(d.title, 250, 76);
   const mascot = await loadImage(d.mascotImage);
   const size = 340;
-  ctx.drawImage(mascot, 540 - size / 2, 330, size, size);
+  drawRound(ctx, mascot, 540 - size / 2, 330, size);
   paragraph(d.text, 740, 46);
   text("나는 무슨 상일까? · 하루빛", 1290, 34, "#ffffffcc", 600);
   return toBlob(canvas);
 }, "하루빛-오늘의나.png");
+
+export type DiscoveryData = { profileName: string; title: string; text: string; mascotImage: string; mascotName: string; label: string };
+
+export const sendDiscoveryCard = (d: DiscoveryData) => deliver(async () => {
+  const { canvas, ctx, text, paragraph } = await poster();
+  text(`${d.profileName}님의 ${d.label}`, 145, 48, "#ffe3a3");
+  text(d.title, 235, 70);
+  const mascot = await loadImage(d.mascotImage);
+  drawRound(ctx, mascot, 365, 340, 350);
+  text(d.mascotName, 755, 38, "#fff");
+  let y = 850;
+  for (const line of d.text.split("\n").slice(0, 3)) y = paragraph(line, y, 38) + 14;
+  text("재미로 살펴본 나의 모습 · 하루빛", 1285, 32, "#ffffffcc", 600);
+  return toBlob(canvas);
+}, "하루빛-나알아보기.png");
 

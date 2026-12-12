@@ -1,6 +1,7 @@
 node_modules/
 dist/
 public/pyodide/
+public/vision/wasm/
 public/py.json
 public/korean_saju.whl
 __pycache__/
