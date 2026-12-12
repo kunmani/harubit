@@ -34,7 +34,7 @@ body {
   line-height: 1.6; letter-spacing: -0.012em; word-break: keep-all; overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent;
 }
-#app { max-width: 32rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 1rem) 0.9rem calc(env(safe-area-inset-bottom) + 7.5rem); }
+#app { max-width: 32rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 1rem) 0.9rem calc(env(safe-area-inset-bottom) + 7.5rem); touch-action: pan-y; }
 h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; margin: 0; }
 h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 0.7rem; }
 h3 { font-size: 1rem; margin: 0.8rem 0 0.3rem; }

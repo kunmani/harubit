@@ -8,6 +8,7 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 let installEvent: InstallEvent | null = null;
 /** 설치한 적이 있는지. 안드로이드는 설치한 앱과 브라우저가 저장소를 함께 써서 알 수 있다. */
 const MARK = "harubit2.installed";
+const UPDATED = "harubit2.updated";
 const mark = (on: boolean) => (on ? localStorage.setItem(MARK, "1") : localStorage.removeItem(MARK));
 const marked = () => localStorage.getItem(MARK) === "1";
 let refresh = () => {};
@@ -76,11 +77,14 @@ export function installBox(compact = false): HTMLElement {
           os === "ios" ? "「Safari로 열기」를 누르세요." : "「다른 브라우저로 열기」를 누르세요."));
     }
     if (marked() || installed()) {
-      status.textContent = "최신 화면과 저장 파일을 확인하는 중이에요…";
+      status.textContent = "최신 화면을 확인하는 중이에요. 잠시만 기다려 주세요…";
       try {
         const reg = await navigator.serviceWorker?.getRegistration();
         await reg?.update();
-        location.reload();
+        sessionStorage.setItem(UPDATED, "1");
+        const url = new URL(appUrl());
+        url.searchParams.set("updated", String(Date.now()));
+        location.replace(url);
       } catch {
         status.textContent = "지금은 최신 화면을 확인하지 못했어요. 인터넷 연결을 살핀 뒤 다시 눌러 주세요.";
       }
@@ -108,10 +112,13 @@ export function installBox(compact = false): HTMLElement {
 
   refresh = () => {
     const known = marked() || installed();
+    const updated = sessionStorage.getItem(UPDATED) === "1";
     const label = known ? (os === "ios" ? "최신 화면 열기" : "업데이트하기") : "설치하기";
     main.lastChild!.textContent = known ? label : compact ? "설치하기" : "휴대폰에 설치하기";
     main.setAttribute("aria-label", known ? label : "휴대폰에 설치하기");
-    status.textContent = known ? (os === "ios"
+    status.hidden = compact && !updated;
+    status.textContent = updated ? "업데이트를 확인했어요. 지금 보이는 화면이 최신입니다. 가족 정보도 그대로 남아 있어요."
+      : known ? (os === "ios"
       ? "이미 설치한 하루빛이에요. 눌러도 가족 정보는 지워지지 않아요."
       : "이미 설치한 하루빛이에요. 홈 화면 아이콘과 가족 정보는 그대로 두고 최신 화면으로 엽니다.")
       : !isSecureContext ? "지금 주소(http)에서는 설치할 수 없어요."

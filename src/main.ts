@@ -75,7 +75,7 @@ function tabLink(key: Exclude<Route, "calendar" | "settings">, active: boolean):
 
 function enableTabSwipes(): void {
   let start: { x: number; y: number; time: number; id: number } | null = null;
-  const blocked = "button, a, input, select, textarea, summary, dialog, canvas, svg, .deck, .fan, .scan-view, .strip, .toc";
+  const blocked = "button, a, input, select, textarea, summary, dialog, canvas, .deck, .fan, .scan-view, .strip, .toc";
   app.addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "touch" || event.isPrimary === false || (event.target as Element).closest(blocked)) {
       start = null;

@@ -41,6 +41,13 @@ try {
   await page.goto(url);
   await must("시작하기");
   await page.getByRole("button", { name: "업데이트하기" }).waitFor();
+  if (await page.locator("#app").evaluate((node) => getComputedStyle(node).touchAction) !== "pan-y")
+    errors.push("좌우 쓸기를 받는 화면 설정이 없음");
+  await Promise.all([
+    page.waitForURL(/\?updated=\d+/),
+    page.getByRole("button", { name: "업데이트하기" }).click(),
+  ]);
+  await must("지금 보이는 화면이 최신입니다");
   await page.getByRole("img", { name: "하루빛 로고" }).waitFor();
   await shot("0-landing");
   await page.getByRole("button", { name: "시작하기" }).click();
