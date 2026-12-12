@@ -86,10 +86,24 @@ const TABLE: Record<string, Entry> = {
   },
 };
 
+const OTHER_TITLE: Record<string, Record<Band, string>> = {
+  비견: { good: "내 힘으로 한 걸음 나아갈 때예요", mid: "내 페이스를 지키면 든든한 날이에요", care: "혼자 다 짊어지기보다 나눌 날이에요" },
+  겁재: { good: "만남은 반갑고 씀씀이만 살필 날이에요", mid: "사람 사이에서 균형을 잡을 날이에요", care: "부탁과 돈 문제는 천천히 볼 날이에요" },
+  식신: { good: "밥·휴식·즐거움에 힘이 붙는 하루예요", mid: "쉬는 데도 작은 기준을 둘 날이에요", care: "끼니와 잠부터 챙기면 좋은 날이에요" },
+  상관: { good: "새 생각과 솔직한 표현이 빛나는 날이에요", mid: "말과 표정을 부드럽게 할 날이에요", care: "하고 싶은 말을 한 번 고를 날이에요" },
+  편재: { good: "밖의 소식에서 작은 기회를 찾을 날이에요", mid: "새 소식은 듣고 계획은 천천히 세울 날이에요", care: "달콤한 제안은 숫자부터 볼 날이에요" },
+  정재: { good: "차곡차곡 정리하면 결과가 남는 날이에요", mid: "평소처럼 챙기면 마음이 놓이는 날이에요", care: "통장과 필요한 지출부터 살필 날이에요" },
+  편관: { good: "어려운 일 하나를 끝내기 알맞은 날이에요", mid: "급한 일부터 순서를 정할 날이에요", care: "완성보다 몸과 안전을 먼저 둘 날이에요" },
+  정관: { good: "약속과 서류가 신뢰를 만드는 날이에요", mid: "정해 둔 순서가 길을 열어 주는 날이에요", care: "서명과 약속은 두 번 확인할 날이에요" },
+  편인: { good: "궁금한 것을 배우고 정리하기 좋은 날이에요", mid: "조용한 시간이 생각을 맑게 하는 날이에요", care: "생각은 내려놓고 말로 나눌 날이에요" },
+  정인: { good: "배움과 도움으로 기운이 붙는 날이에요", mid: "주위의 도움을 받아도 좋은 날이에요", care: "혼자 견디기보다 기대도 되는 날이에요" },
+};
+
 export type Headline = { title: string; why: string; todo: string; avoid: string; talk: string };
 
-export function headline(shipsin: string, score: number): Headline {
+export function headline(shipsin: string, score: number, date = ""): Headline {
   const e = TABLE[shipsin] ?? TABLE["정인"];
   const band = bandOf(score);
-  return { title: e.title[band], why: e.why, todo: e.todo[band === "care" ? 1 : 0], avoid: e.avoid, talk: `“${e.talk}”` };
+  const day = date ? Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400000) : 0;
+  return { title: day % 2 ? OTHER_TITLE[shipsin]?.[band] ?? e.title[band] : e.title[band], why: e.why, todo: e.todo[band === "care" ? 1 : 0], avoid: e.avoid, talk: `“${e.talk}”` };
 }

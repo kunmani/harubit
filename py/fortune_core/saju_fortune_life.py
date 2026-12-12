@@ -121,7 +121,7 @@ def build_week_fortune(days: list[dict[str, Any]]) -> dict[str, Any]:
         if relation == "hap":
             focus = f"만남과 협업에 유리한 흐름입니다. {focus}"
         elif relation == "chung":
-            focus = f"변동 변수가 생길 수 있습니다. {focus}"
+            focus = f"생각보다 움직이는 일이 생길 수 있습니다. {focus}"
         both = plain_stem if plain_stem == plain_branch else f"{plain_stem}·{plain_branch}"
         out.append(
             {
@@ -130,7 +130,7 @@ def build_week_fortune(days: list[dict[str, Any]]) -> dict[str, Any]:
                 "summary": {
                     "good": f"{both} 흐름이 맞아 실행하기 좋은 날",
                     "neutral": f"{plain_stem} 흐름 안에서 균형을 잡아야 하는 날",
-                    "caution": f"{plain_branch} 관련 압박과 변수를 줄여야 하는 날",
+                    "caution": f"{plain_branch}와 관련한 부담을 줄여야 하는 날",
                 }[tone],
                 "focus": focus,
             }
@@ -147,7 +147,7 @@ def build_week_fortune(days: list[dict[str, Any]]) -> dict[str, Any]:
     elif caution:
         summary = f"이번 주는 {caution[0]['weekday']}요일의 변동을 염두에 두고 여유 시간을 확보하세요."
     else:
-        summary = "이번 주는 큰 기복보다 꾸준한 실행이 유리합니다. 중요한 일은 평소 리듬대로 진행하세요."
+        summary = "이번 주는 큰 오르내림보다 꾸준히 하는 편이 유리합니다. 중요한 일은 평소 순서대로 진행하세요."
     return {
         "days": out,
         "summary": summary,

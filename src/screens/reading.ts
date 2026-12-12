@@ -24,6 +24,9 @@ function periodView(title: string, period: Period, extra: HTMLElement[] = []): H
   const text = () => readingText(title, `${score}점, ${level}.`, period.areas);
   return [
     scoreHero(title, score, level),
+    card("쉽게 풀면",
+      h("p", { class: "lead" }, period.insight.tone_text),
+      period.insight.branch_text ? h("p", {}, period.insight.branch_text) : null),
     h("div", { class: "actions" }, speakButton(text), shareButton(text)),
     ...extra,
     whyScore(period.advanced.factors, score),

@@ -71,12 +71,12 @@ def _josa(word: str, with_final: str, without_final: str) -> str:
 
 
 def _with_particle_summary(stem_plain: str, branch_plain: str) -> str:
-    """「A와 B가 주요 변수입니다.」 — 두 말이 같으면 한 번만 쓴다."""
+    """두 가지 힘이 크게 작용한다는 문장 — 같은 말은 한 번만 쓴다."""
     if stem_plain == branch_plain:
-        return f"{stem_plain}{_josa(stem_plain, '이', '가')} 주요 변수입니다."
+        return f"{stem_plain}{_josa(stem_plain, '이', '가')} 크게 작용합니다."
     return (
         f"{stem_plain}{_josa(stem_plain, '과', '와')} "
-        f"{branch_plain}{_josa(branch_plain, '이', '가')} 주요 변수입니다."
+        f"{branch_plain}{_josa(branch_plain, '이', '가')} 크게 작용합니다."
     )
 
 

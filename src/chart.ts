@@ -4,7 +4,18 @@ import { localDate, state, type Profile } from "./store";
 
 export type Area = { key: string; label: string; shipsin: string; summary: string; advice: string; caution: string };
 export type Factor = { label: string; impact: number };
-export type Period = { areas: Area[]; advanced: { score: number; level: string; factors: Factor[]; areas: { key: string; score: number }[] } };
+export type Insight = {
+  tone: "good" | "neutral" | "caution";
+  tone_label: string;
+  tone_text: string;
+  branch_relation: "chung" | "hap" | null;
+  branch_text: string | null;
+};
+export type Period = {
+  areas: Area[];
+  insight: Insight;
+  advanced: { score: number; level: string; factors: Factor[]; areas: { key: string; score: number }[] };
+};
 type Rating = { grade: string; tone_label: string; score: number };
 export type DayRow = Rating & { date: string; weekday: string; summary: string; purposes: Record<string, Rating> };
 export type Chart = {
