@@ -86,8 +86,45 @@ def _anniversaries(p: dict) -> list[dict]:
     return sorted(rows, key=lambda r: r["dday"])
 
 
+def _validate_backup(p: dict) -> list[str]:
+    """가져오기 전에 없는 생일·기념일을 계산 방식까지 포함해 확인한다."""
+    errors = []
+    for item in p.get("profiles", []):
+        try:
+            compute_saju(
+                year=item["year"], month=item["month"], day=item["day"],
+                hour=item.get("hour"), minute=item.get("minute", 0),
+                gender=item["gender"], city=item["city"], calendar=item["calendar"],
+                lunar_leap=item.get("leap", False),
+                traditional_hour=item.get("sijin", item.get("minute", 0) == 0 and (item.get("hour") or 0) % 2 == 0),
+            )
+        except (KeyError, TypeError, ValueError) as e:
+            errors.append(f"{item.get('name', '가족')}님의 정보를 확인해 주세요. {e}")
+    lunar, _ = _bundled()
+    for item in p.get("anniversaries", []):
+        if item["calendar"] == "solar":
+            try:
+                date(2024, item["month"], item["day"])
+            except ValueError:
+                errors.append(f"'{item['title']}'의 양력 날짜가 없습니다.")
+            continue
+        # 19년 주기의 어느 해든 그 음력 날짜가 있으면 유효한 날짜로 본다.
+        valid = False
+        for year in range(1900, 1919):
+            try:
+                solar_from_lunar(lunar, year, item["month"], item["day"], False)
+                valid = True
+                break
+            except ValueError:
+                pass
+        if not valid:
+            errors.append(f"'{item['title']}'의 음력 날짜가 없습니다.")
+    return errors
+
+
 _HANDLERS = {"chart": _chart, "tarot": _tarot, "month": _month, "anniversaries": _anniversaries,
-    "match": lambda p: extras.match(p["a"], p["b"]), "zodiac": extras.zodiac, "seasons": extras.seasons}
+    "match": lambda p: extras.match(p["a"], p["b"]), "zodiac": extras.zodiac, "seasons": extras.seasons,
+    "validate_backup": _validate_backup}
 
 
 def call(name: str, payload: str) -> str:

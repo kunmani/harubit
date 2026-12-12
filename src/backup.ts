@@ -1,10 +1,14 @@
 /** 가족 정보·기념일을 파일로 내보내고 가져온다. */
 import { download } from "./card-image";
+import { call } from "./engine";
 import { localDate, save, state, type Anniversary, type Diary, type Profile } from "./store";
 
 export function exportBackup(): void {
   const data = { app: "harubit", version: 1, profiles: state.profiles, anniversaries: state.anniversaries, diary: state.diary };
   download(new Blob([JSON.stringify(data)], { type: "application/json" }), `하루빛-백업-${localDate()}.json`);
+  state.lastBackup = localDate();
+  state.backupDismissed = "";
+  save();
 }
 
 const int = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
@@ -23,7 +27,7 @@ const isDiary = (d: any): d is Diary =>
     /^\d{4}-\d{2}-\d{2}$/.test(date) && ["good", "soso", "hard"].includes(v?.mood) && typeof v.memo === "string" && v.memo.length <= 60 && int(v.score, 0, 100)));
 
 /** 같은 id는 파일의 내용으로 바꾸고, 나머지는 지우지 않고 더한다. */
-export function importBackup(json: string): { profiles: number; anniversaries: number } {
+export async function importBackup(json: string): Promise<{ profiles: number; anniversaries: number }> {
   let data: any;
   try {
     data = JSON.parse(json);
@@ -34,11 +38,25 @@ export function importBackup(json: string): { profiles: number; anniversaries: n
       !data.profiles.every(isProfile) || !data.anniversaries.every(isAnniversary) ||
       (data.diary !== undefined && !isDiary(data.diary)))
     throw new Error("하루빛에서 만든 백업 파일이 아닙니다.");
+  const errors = await call<string[]>("validate_backup", { profiles: data.profiles, anniversaries: data.anniversaries });
+  if (errors.length) throw new Error(errors[0]);
   const merge = <T extends { id: string }>(old: T[], next: T[]) => [...new Map([...old, ...next].map((x) => [x.id, x])).values()];
   state.profiles = merge(state.profiles, data.profiles);
   state.anniversaries = merge(state.anniversaries, data.anniversaries);
   for (const [id, book] of Object.entries((data.diary ?? {}) as Diary)) state.diary[id] = { ...state.diary[id], ...book };
   state.activeId ??= state.profiles[0]?.id ?? null;
+  state.lastBackup = localDate();
+  state.backupDismissed = "";
   save();
   return { profiles: data.profiles.length, anniversaries: data.anniversaries.length };
+}
+
+export function backupDue(): boolean {
+  if (!state.profiles.length) return false;
+  const day = 86400000;
+  const now = Date.parse(`${localDate()}T00:00:00Z`);
+  const saved = state.lastBackup ? Date.parse(`${state.lastBackup}T00:00:00Z`) : 0;
+  const dismissed = state.backupDismissed ? Date.parse(`${state.backupDismissed}T00:00:00Z`) : 0;
+  if (dismissed && now - dismissed < day * 30) return false;
+  return !saved || now - saved >= day * 30;
 }

@@ -21,7 +21,7 @@ function start(): Worker {
   return w;
 }
 
-export function call<T>(name: "chart" | "tarot" | "month" | "anniversaries" | "match" | "zodiac" | "seasons", payload: unknown): Promise<T> {
+export function call<T>(name: "chart" | "tarot" | "month" | "anniversaries" | "match" | "zodiac" | "seasons" | "validate_backup", payload: unknown): Promise<T> {
   worker ??= start();
   const id = ++seq;
   return new Promise<T>((resolve, reject) => {
