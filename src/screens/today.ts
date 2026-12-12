@@ -19,7 +19,7 @@ import { share } from "../share";
 import { bumpStreak, streakLine } from "../streak";
 import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
-import { openFun } from "./fun";
+import { reportYear } from "./newyear";
 import { openReading } from "./reading";
 import { button, card, choices, FOCUS, h, settingsLink, sheet, speakButton, toast, whoPicker } from "../ui";
 
@@ -364,7 +364,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     tileButton("오늘의 나", selfType.title, "spark", () => openType(mascot.image, profile.name, selfType, say.why, mascot.name, streakCount)),
     tileButton("좋은 날", nextGood ? `다음 ${monthDay(nextGood.date)}` : "날짜 고르기", "check", () => (location.hash = "#calendar")),
     month < 2 || month >= 9
-      ? tileButton("신년운세", "새해 미리 보기", "newyear", () => openFun("newyear"))
+      ? tileButton("신년운세", "새해 미리 보기", "newyear", () => openReading("year", reportYear()))
       : tileButton("이번 달", "흐름 살펴보기", "calendar", () => openReading("month")));
   const detail = async () => [others(), ...(await buildDetail()), h("p", { class: "note" }, chart.disclaimer)];
   const detailNodes = full ? await detail() : [];

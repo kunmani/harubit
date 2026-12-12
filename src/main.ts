@@ -38,6 +38,9 @@ let revisit = false;
 let shownDate = localDate();
 let lastPage: TabKey | null = null;
 let pendingUpdate = false;
+let shownRoute: Route | null = null;
+/** 「좋은 날」에서 돌아갈 화면 */
+let calendarFrom: Route = "reading";
 
 function usingScreen(): boolean {
   const active = document.activeElement;
@@ -115,6 +118,8 @@ async function show(): Promise<void> {
     return;
   }
   const key = route();
+  if (key === "calendar" && shownRoute && shownRoute !== "calendar" && shownRoute !== "settings") calendarFrom = shownRoute;
+  shownRoute = key;
   const page = key === "calendar" ? "reading" : key;
   const nextPage = TAB_ITEMS.map(([item]) => item).find((item) => item === page);
   const entered = !!nextPage && nextPage !== lastPage;
@@ -139,7 +144,9 @@ async function show(): Promise<void> {
     const nodes = await render();
     if (mine !== turn) return;
     app.dataset.route = key;
-    app.replaceChildren(heading, ...nodes);
+    const back = key !== "calendar" ? null
+      : button(`← ${ROUTES[calendarFrom].label} 화면으로 돌아가기`, () => (location.hash = `#${calendarFrom}`), "btn ghost back");
+    app.replaceChildren(heading, ...(back ? [back] : []), ...nodes);
     if (nextPage && entered) recordTabVisit(nextPage);
     if (slide) app.dataset.slide = slide;
     if (applyPendingUpdate()) return;

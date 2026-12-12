@@ -1,4 +1,4 @@
-/** 신년 운세 리포트 — 총평, 분야별 좋은 달, 열두 달(분야별 풀이 포함), 한 번에 저장·공유. */
+/** 연도별 운세(신년 리포트) — 총평, 분야별 좋은 달, 열두 달(분야별 풀이 포함), 한 번에 저장·공유. */
 import { sendYearCard } from "../card-image";
 import { chartFor, homeAreas } from "../chart";
 import { longReading } from "../detail-text";
@@ -8,7 +8,7 @@ import { icon, withIcon, type IconName } from "../icons";
 import { activeProfile } from "../store";
 import { bandOf, homeReading, softLevel } from "../text";
 import { button, card, h, shareButton, speakButton } from "../ui";
-import { advice, areaCards, scoreHero } from "./today";
+import { advice, areaCards, scoreHero, whyScore } from "./today";
 
 /** 가을부터는 다음 해를, 그 전에는 올해를 보여준다. */
 export const reportYear = (today = new Date()): number => today.getFullYear() + (today.getMonth() >= 9 ? 1 : 0);
@@ -23,9 +23,9 @@ function printReport(): void {
   print();
 }
 
-export async function newYearView(): Promise<HTMLElement[]> {
+export async function yearView(year: number): Promise<HTMLElement[]> {
   const profile = activeProfile()!;
-  const year = reportYear();
+  const today = new Date();
   const charts = await Promise.all(Array.from({ length: 12 }, (_, i) => chartFor(profile, year, i + 1)));
   const chart = charts[0];
   const y = chart.year_un;
@@ -68,7 +68,10 @@ export async function newYearView(): Promise<HTMLElement[]> {
   return [
     scoreHero(`${profile.name}님의 ${year}년`, y.advanced.score, y.advanced.level),
     h("div", { class: "actions" }, speakButton(text), shareButton(text)),
-    card("올해의 총평", h("p", { class: "lead" }, overall.summary),
+    card("쉽게 풀면",
+      h("p", { class: "lead" }, y.insight.tone_text),
+      y.insight.branch_text ? h("p", {}, y.insight.branch_text) : null),
+    card(`${year}년 총평`, h("p", { class: "lead" }, overall.summary),
       ...longReading("overall", overall.shipsin, bandOf(y.advanced.score)).map((t) => h("p", {}, t)), advice(overall.advice),
       h("p", { class: "careful" }, h("b", {}, "조심 "), overall.caution)),
     card("분야별 좋은 달",
@@ -78,9 +81,10 @@ export async function newYearView(): Promise<HTMLElement[]> {
         h("span", { class: "peak-good" }, h("small", {}, "좋은 달"), p.best),
         h("span", { class: "peak-care" }, h("small", {}, "조심"), `${p.low}월`))))),
     card("열두 달 한눈에",
-      barChart(months.map((m) => ({ label: String(m.month), value: m.score, current: false, text: `${m.month}월 ${m.score}점 ${m.level}`, detail: [m.reading.summary, m.reading.advice] }))),
+      barChart(months.map((m) => ({ label: String(m.month), value: m.score, current: year === today.getFullYear() && m.month === today.getMonth() + 1, text: `${m.month}월 ${m.score}점 ${m.level}`, detail: [m.reading.summary, m.reading.advice] }))),
       h("p", {}, h("b", {}, "힘이 실리는 달: "), list(y.highlights.best_months)),
-      h("p", {}, h("b", {}, "천천히 갈 달: "), list(y.highlights.caution_months))),
+      h("p", {}, h("b", {}, "천천히 갈 달: "), list(y.highlights.caution_months)),
+      h("p", { class: "note" }, "열두 달 점수는 사주 규칙상 5년마다 같은 모양으로 돌아와요. 해끼리는 한 해 총점으로 견줘 보세요.")),
     card("상반기와 하반기",
       h("p", {}, h("b", {}, "1~6월: "), `${half(0)}점 · ${softLevel(half(0))}`),
       h("p", {}, h("b", {}, "7~12월: "), `${half(6)}점 · ${softLevel(half(6))}`)),
@@ -96,6 +100,7 @@ export async function newYearView(): Promise<HTMLElement[]> {
             h("span", { class: `area-score ${band(a.score)}` }, `${a.score}점`)),
           ...longReading(a.key, a.shipsin, null).map((t) => h("p", {}, t)),
           h("p", { class: "tip-line" }, h("b", {}, "해 보세요 "), a.reading.advice)))))),
+    whyScore(y.advanced.factors, y.advanced.score),
     ...areaCards(y.areas, y.advanced.areas),
     h("section", { class: "card keep" },
       h("h2", {}, "리포트 간직하기"),

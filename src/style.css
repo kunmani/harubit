@@ -74,11 +74,11 @@ button { min-height: max(44px, 2.4rem); }
 .seg .choice[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgb(0 0 0 / 0.14); }
 .choices[aria-label="목적"], .choices[aria-label="타로 주제"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
 .choices[aria-label="목적"] .choice, .choices[aria-label="타로 주제"] .choice { padding: 0.3rem 0.2rem; font-size: min(0.95rem, 4vw); word-break: keep-all; }
-.choices[aria-label="재미 메뉴"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; }
+.choices[aria-label="재미 메뉴"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
 .choices[aria-label="재미 메뉴"] .choice { flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.3rem; padding: 0.6rem 0.1rem; border-radius: 1.1rem; font-size: min(0.85rem, 3.6vw); line-height: 1.25; text-align: center; word-break: keep-all; background: var(--card); box-shadow: var(--shadow); }
 .choices[aria-label="재미 메뉴"] .choice[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
 .choices[aria-label="재미 메뉴"] .icon { width: 1.6rem; height: 1.6rem; }
-:root[data-size="xlarge"] .choices[aria-label="재미 메뉴"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:root[data-size="xlarge"] .choices[aria-label="재미 메뉴"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .field { display: block; margin: 0.8rem 0; }
 .field > span, .label { display: block; font-weight: 700; font-size: 0.9rem; margin: 0.7rem 0 0.3rem; }
@@ -118,7 +118,8 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 }
 .today-hero.s5 { --c: #12b878; } .today-hero.s4 { --c: #4c7dff; } .today-hero.s3 { --c: #f0a500; } .today-hero.s2 { --c: #f97a2b; } .today-hero.s1 { --c: #ee4f6b; }
 .hero-score { display: flex; align-items: center; gap: 0.8rem; }
-.hero-score p { margin: 0; line-height: 1.35; }
+.hero-score p { margin: 0; line-height: 1.35; flex: 1; word-break: keep-all; overflow-wrap: break-word; }
+.hero-score { flex-wrap: wrap; }
 .hero-score small { display: block; color: var(--sub); font-size: 0.8rem; font-weight: 600; }
 .hero-score b { font-size: 1.15rem; }
 .today-hero h2 { font-size: min(1.3rem, 6.2vw); line-height: 1.32; letter-spacing: -0.045em; margin: 0.45rem 0 0; text-wrap: balance; word-break: keep-all; }
@@ -189,6 +190,10 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 .hero { display: flex; align-items: center; justify-content: center; gap: 1.1rem; border-radius: 1.8rem; padding: 1.3rem 1rem; margin-bottom: 0.8rem; background: linear-gradient(150deg, var(--brand-soft), var(--card)); box-shadow: var(--shadow); }
 .hero p { margin: 0; }
 .hero .ring { width: 6.2rem; }
+/* 글자를 크게 해도 이름과 등급이 한 글자씩 꺾이지 않게 아래 줄로 넘긴다. */
+.hero { flex-wrap: wrap; }
+.hero > div:not(.ring) { flex: 1 1 5em; min-width: 0; }
+:root[data-size="xlarge"] .hero { text-align: center; }
 .hero .ring strong { font-size: 2.1rem; }
 .hero-title { font-weight: 700; color: var(--sub); }
 .hero-level { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.04em; color: var(--brand); }
@@ -449,7 +454,7 @@ button.row.add { justify-content: center; color: var(--brand); }
 .area-score { margin-left: auto; font-size: 0.82rem; font-weight: 800; white-space: nowrap; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
 :root[data-size="xlarge"] .area h2 { flex-wrap: wrap; }
 
-/* 신년 리포트 */
+/* 연도별 운세(신년 리포트) */
 .peaks { list-style: none; margin: 0; padding: 0; }
 .peaks li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 0.7rem; padding: 0.55rem 0; border-top: 1px solid var(--line); }
 .peaks li:first-child { border-top: 0; }
@@ -689,7 +694,7 @@ img[src*="/mascots/"] { border-radius: 50%; }
 
 .today-hero .total { margin: 0.35rem 0 0; font-size: 0.94rem; line-height: 1.45; word-break: keep-all; }
 .today-hero .total b { color: var(--brand); }
-.total-more { padding: 0.2rem 0.1rem; border: 0; background: none; font-weight: 700; color: var(--sub); text-decoration: underline; cursor: pointer; }
+.total-more { margin-block: -0.7rem; padding: 0.2rem 0.1rem; border: 0; background: none; font-weight: 700; color: var(--sub); text-decoration: underline; cursor: pointer; }
 .today-hero .total ~ .guide { margin-top: 0.45rem; }
 .today-hero .total ~ .guide li { padding-block: 0.25rem; }
 .today-hero .total ~ .guide .actions { margin-top: 0.45rem; }
@@ -750,3 +755,16 @@ section.tarot { overflow: hidden; }
 .scan-view .balloon text { fill: #fff; stroke: none; }
 @keyframes draw-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes balloon-in { from { opacity: 0; } }
+
+/* 「아주 크게」에서는 점수 동그라미와 캐릭터를 줄여 글자 자리를 남긴다. */
+:root[data-size="xlarge"] .hero-score { gap: 0.4rem; }
+:root[data-size="xlarge"] .today-hero .ring { width: 3rem; }
+:root[data-size="xlarge"] .hero-score .mascot-img { width: 44px; height: 44px; }
+
+/* 두 해 비교 */
+.vs, .vs-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.vs .card { display: flex; flex-direction: column; align-items: center; padding: 0.9rem 0.4rem; text-align: center; }
+.vs h2 { margin: 0 0 0.5rem; }
+.vs-level { margin: 0.5rem 0 0; font-weight: 800; color: var(--brand); word-break: keep-all; }
+.vs-pick select { width: 100%; min-width: 0; padding-inline: 0.5rem 0; }
+span.map-cell { display: flex; align-items: center; justify-content: center; cursor: default; }

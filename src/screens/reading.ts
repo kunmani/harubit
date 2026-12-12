@@ -2,20 +2,29 @@ import { chartFor, type Chart, type Period } from "../chart";
 import { activeProfile, localDate, type Profile } from "../store";
 import { band, fact, monthDay } from "../facts";
 import { button, card, h, segmented, shareButton, speakButton, stopSpeaking } from "../ui";
-import { barChart, chartNote } from "../graphics";
+import { chartNote } from "../graphics";
 import { BAND_COLOR, swatch } from "../paint";
-import { homeReading, softLevel } from "../text";
+import { softLevel } from "../text";
 import { lifeGraphCard } from "./life-graph";
+import { reportYear, yearView } from "./newyear";
 import { sajuView } from "./saju";
+import { compareView } from "./year-compare";
 import { advice, areaCards, readingText, scoreHero, skyIcon, whyScore } from "./today";
 
 export type ReadingTab = "week" | "month" | "year" | "life" | "saju";
 type Tab = ReadingTab;
 let tab: Tab = "week";
 
+/** 「연도별」에서 보고 있는 해. 고르기 전에는 가을부터 다음 해를 보여준다. */
+let year: number | null = null;
+const YEARS_BACK = 3;
+const YEARS_AHEAD = 5;
+let comparing = false;
+
 /** 다른 화면에서 원하는 기간으로 바로 간다. */
-export function openReading(next: ReadingTab): void {
+export function openReading(next: ReadingTab, at?: number): void {
   tab = next;
+  if (at) [year, comparing] = [at, false];
   location.hash = "#reading";
 }
 
@@ -35,7 +44,7 @@ function periodView(title: string, period: Period, extra: HTMLElement[] = []): H
 }
 
 /** 이번 주: 한 줄 요약과 막대, 날마다 다른 설명 */
-function weekView(c: Chart): HTMLElement[] {
+function weekView(c: Chart, who: string): HTMLElement[] {
   const days = c.week_un.days;
   // 지난 날은 추천하지 않는다.
   const ahead = days.filter((d) => d.date >= localDate());
@@ -57,16 +66,63 @@ function weekView(c: Chart): HTMLElement[] {
     skyIcon(d.score),
     h("p", {}, d.summary, h("small", {}, softLevel(d.score))),
     h("span", { class: "points" }, String(d.score))));
+  const text = () => [`${who}의 이번 주 운세`, summary,
+    ...days.map((d) => `${Number(d.date.slice(8))}일(${d.weekday}) ${d.score}점, ${softLevel(d.score)}. ${d.summary}.`)].join("\n");
   return [
     card("이번 주 흐름", h("p", { class: "lead" }, summary), columns),
+    h("div", { class: "actions" }, speakButton(text), shareButton(text)),
     h("section", { class: "card" }, h("ul", { class: "weeklist" }, ...rows)),
   ];
+}
+
+/** 연도별: 한 해씩 보거나 두 해를 나란히 견준다. */
+function yearsView(): HTMLElement[] {
+  const now = new Date().getFullYear();
+  const body = h("div", {});
+  const draw = () => body.replaceChildren(...(comparing ? compareView(now - YEARS_BACK, now + YEARS_AHEAD) : oneYear(now)));
+  draw();
+  return [segmented("보는 방법", [["one", "한 해씩"], ["two", "두 해 비교"]], comparing ? "two" : "one", (v) => {
+    comparing = v === "two";
+    stopSpeaking();
+    draw();
+  }), body];
+}
+
+/** ◀▶로 해를 넘긴다. */
+function oneYear(now: number): HTMLElement[] {
+  const box = h("div", {});
+  const label = h("strong", {});
+  label.setAttribute("aria-live", "polite");
+  let turn = 0;
+  const show = async () => {
+    const mine = ++turn;
+    const picked = (year ??= reportYear());
+    label.textContent = `${picked}년${picked === now ? " (올해)" : ""}`;
+    prev.disabled = picked <= now - YEARS_BACK;
+    next.disabled = picked >= now + YEARS_AHEAD;
+    box.replaceChildren(h("p", { class: "loading" }, "잠시만 기다려 주세요…"));
+    try {
+      const nodes = await yearView(picked);
+      if (mine === turn) box.replaceChildren(...nodes);
+    } catch (error) {
+      if (mine === turn) box.replaceChildren(h("p", { class: "error" }, (error as Error).message));
+    }
+  };
+  const step = (by: number) => () => {
+    year = year! + by;
+    stopSpeaking();
+    void show();
+  };
+  const prev = button("◀ 이전 해", step(-1), "btn secondary");
+  const next = button("다음 해 ▶", step(1), "btn secondary");
+  void show();
+  return [h("div", { class: "month-nav" }, prev, label, next), box];
 }
 
 function body(profile: Profile, c: Chart): HTMLElement[] {
   const who = `${profile.name}님`;
   if (tab === "week") {
-    return weekView(c);
+    return weekView(c, who);
   }
   if (tab === "month") {
     const flow = h("div", {});
@@ -75,20 +131,7 @@ function body(profile: Profile, c: Chart): HTMLElement[] {
       (error: Error) => flow.replaceChildren(h("p", { class: "error" }, error.message)));
     return periodView(`${who}의 이번 달`, c.month_un, [flow]);
   }
-  if (tab === "year") {
-    const months = (list: number[]) => list.map((m) => `${m}월`).join(", ") || "없음";
-    const { year, highlights } = c.year_un;
-    return periodView(`${who}의 ${year}년`, c.year_un, [
-      card("올해 열두 달",
-        barChart(c.year_un.months.map((m) => ({
-          label: String(m.month), value: m.score, current: m.month === new Date().getMonth() + 1 && year === new Date().getFullYear(),
-          text: `${m.month}월 ${m.score}점 ${m.level}`,
-          detail: ((r) => [r.summary, r.advice])(homeReading("overall", m.stem_shipsin.hangul, m.score, year + m.month)),
-        }))),
-        h("p", {}, `힘이 실리는 달: ${months(highlights.best_months)}`),
-        h("p", {}, `조심할 달: ${months(highlights.caution_months)}`)),
-    ]);
-  }
+  if (tab === "year") return yearsView();
   if (tab === "life") {
     const text = () => readingText(`${who}의 평생 운세`, c.life_un.intro, c.life_un.areas);
     return [
@@ -96,11 +139,16 @@ function body(profile: Profile, c: Chart): HTMLElement[] {
       card("타고난 성향", h("p", {}, c.life_un.intro)),
       h("div", { class: "actions" }, speakButton(text), shareButton(text)),
       ...areaCards(c.life_un.areas),
-      card("10년마다 바뀌는 흐름", ...c.life_un.daewoon_story.map((s) =>
-        h("details", {},
-          h("summary", {}, `${s.age_label}부터`),
+      card("10년마다 바뀌는 흐름", ...c.life_un.daewoon_story.map((s, i) => {
+        const { age, score } = c.life_graph[i];
+        const myAge = new Date().getFullYear() - Number(c.input.solar.slice(0, 4));
+        const now = myAge >= age && myAge < age + 10;
+        // 지금 지나는 시기는 펼쳐 둔다.
+        return h("details", { open: now },
+          h("summary", {}, `${s.age_label} · ${softLevel(score)}${now ? " (지금)" : ""}`),
           h("p", {}, s.summary),
-          advice(s.advice)))),
+          advice(s.advice));
+      })),
     ];
   }
   return sajuView(c);
@@ -147,9 +195,10 @@ export async function renderReading(): Promise<HTMLElement[]> {
   const profile = activeProfile()!;
   const chart = await chartFor(profile);
   const content = h("div", {});
-  const draw = () => content.replaceChildren(...body(profile, chart), h("p", { class: "note" }, chart.disclaimer));
+  // 연도별 화면은 안내 문구를 스스로 붙인다.
+  const draw = () => content.replaceChildren(...body(profile, chart), ...(tab === "year" ? [] : [h("p", { class: "note" }, chart.disclaimer)]));
   draw();
-  const picker = segmented<Tab>("기간", [["week", "주간"], ["month", "이번 달"], ["year", "올해"], ["life", "평생"], ["saju", "내 사주"]], tab, (v) => {
+  const picker = segmented<Tab>("기간", [["week", "주간"], ["month", "이번 달"], ["year", "연도별"], ["life", "평생"], ["saju", "내 사주"]], tab, (v) => {
     tab = v;
     stopSpeaking();
     draw();

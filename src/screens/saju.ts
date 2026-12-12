@@ -2,12 +2,47 @@
 import type { Chart } from "../chart";
 import { GROUPS } from "../glossary";
 import { elementBars } from "../graphics";
+import { luckyOf } from "../lucky";
 import { card, h } from "../ui";
 
 const HAPCHUNG: Record<string, string> = {
   천간합: "겉으로 드러나는 기운이 서로 손잡는 자리예요.", 합: "서로 끌려 어울리는 자리예요.", 반합: "절반쯤 뜻이 모이는 자리예요.", 육합: "짝처럼 잘 어울리는 자리예요.", 삼합: "셋이 힘을 모으는 자리예요.",
   충: "마주 보며 움직임과 변화가 생기기 쉬운 자리예요.", 형: "서로 맞춰 가는 조정이 필요한 자리예요.", 파: "한 번 더 살피면 좋은 자리예요.", 해: "서운함이 생기기 쉬워 말을 아끼면 좋은 자리예요.",
 };
+
+/** 태어난 날의 첫 글자(일간)로 본 타고난 모습 */
+const NATURE: Record<string, string> = {
+  갑: "큰 나무처럼 곧고, 앞장서서 시작하는 사람이에요.",
+  을: "풀꽃처럼 부드럽고, 어디서든 잘 적응하는 사람이에요.",
+  병: "해처럼 밝고, 마음을 시원하게 드러내는 사람이에요.",
+  정: "촛불처럼 따뜻하고, 곁을 세심하게 살피는 사람이에요.",
+  무: "큰 산처럼 듬직하고, 쉽게 흔들리지 않는 사람이에요.",
+  기: "밭처럼 품이 넓고, 알뜰하게 가꾸는 사람이에요.",
+  경: "무쇠처럼 굳세고, 맺고 끊음이 분명한 사람이에요.",
+  신: "보석처럼 섬세하고, 깔끔한 것을 좋아하는 사람이에요.",
+  임: "큰 강처럼 생각이 넓고, 흐름을 잘 읽는 사람이에요.",
+  계: "봄비처럼 차분하고, 눈치와 지혜가 밝은 사람이에요.",
+};
+/** 다섯 기운 중 가장 많은 것이 드러나는 모습 */
+const PLENTY: Record<string, string> = {
+  목: "새로 배우고 키우는 일에 힘이 나요.",
+  화: "표현이 시원하고 활기가 있어요.",
+  토: "믿음직하고 중심을 잘 잡아요.",
+  금: "정리하고 결정하는 힘이 있어요.",
+  수: "깊이 생각하고 유연하게 움직여요.",
+};
+
+/** 어려운 말 없이 세 줄로 */
+function summaryCard(c: Chart): HTMLElement {
+  const most = Math.max(...c.ohaeng_balance.items.map((i) => i.count));
+  const strong = c.ohaeng_balance.items.filter((i) => i.count === most).map((i) => i.element);
+  const lucky = luckyOf(c.yong);
+  const line = (title: string, text: string) => h("p", {}, h("b", {}, `${title} `), text);
+  return card("세 줄로 보는 나",
+    line("타고난 모습:", NATURE[c.pillars.day!.hangul[0]] ?? ""),
+    line(`많은 기운(${strong.join("·")}):`, strong.map((e) => PLENTY[e]).join(" ")),
+    lucky ? line(`힘이 되는 기운(${c.yong}):`, `색은 ${lucky.color}, 방향은 ${lucky.direction}. ${lucky.habit}도 좋아요.`) : null);
+}
 
 export function sajuView(c: Chart): HTMLElement[] {
   const pillars = ([["hour", "시"], ["day", "일"], ["month", "월"], ["year", "연"]] as const).map(([key, label]) => {
@@ -19,10 +54,12 @@ export function sajuView(c: Chart): HTMLElement[] {
   });
   const relations = [...c.hapchung.hap, ...c.hapchung.chung_hyung];
   return [
+    summaryCard(c),
     card("내 사주 네 기둥",
       h("div", { class: "pillars" }, ...pillars),
       h("p", { class: "note" }, `양력 ${c.input.solar.slice(0, 10)} · 음력 ${c.input.lunar}`)),
-    card("나는 어떤 사람", h("p", {}, c.readings.ilgan)),
+    card("나는 어떤 사람",
+      h("details", {}, h("summary", {}, "옛 사주 말로 자세히 보기"), h("p", {}, c.readings.ilgan))),
     card("기둥마다의 뜻", ...c.readings.pillar_notes.map((p) =>
       h("details", {},
         h("summary", {}, `${p.title} · ${p.meaning}`),

@@ -314,15 +314,17 @@ try {
   await tab("운세");
   await page.getByRole("button", { name: "주간", exact: true }).click();
   await must("이번 주 흐름");
+  if (!(await page.getByRole("button", { name: "읽어 주기" }).count())) errors.push("주간에 읽어 주기가 없음");
   await page.getByRole("button", { name: "이번 달", exact: true }).click();
   await must("점수 흐름");
   await must("쉽게 풀면");
   await shot("3-reading");
-  for (const name of ["주간", "이번 달", "올해", "평생", "내 사주"]) {
+  for (const name of ["주간", "이번 달", "연도별", "평생", "내 사주"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await noSideScroll(name);
   }
   await must("용어 풀이");
+  await must("세 줄로 보는 나");
   await page.getByText("사주의 틀").click();
   await must("태어난 연·월·일·시의 네 기둥");
   await shot("3-saju");
@@ -391,8 +393,15 @@ try {
   await shot("5-tarot-three");
   await page.getByRole("button", { name: "띠·삼재" }).click();
   await must("쥐띠");
-  await page.getByRole("button", { name: "신년운세", exact: true }).click();
+  await tab("운세");
+  await page.getByRole("button", { name: "연도별", exact: true }).click();
   await must("달마다 자세히");
+  // 해를 넘기면 그 해의 총평이 나온다.
+  const shownYear = Number((await page.locator(".month-nav strong").innerText()).slice(0, 4));
+  await page.getByRole("button", { name: "◀ 이전 해" }).click();
+  await must(`${shownYear - 1}년 총평`);
+  await page.getByRole("button", { name: "다음 해 ▶" }).click();
+  await must(`${shownYear}년 총평`);
   await page.getByText(/^1월 ·/).click();
   await must("분야별 좋은 달");
   if ((await page.locator(".month-report[open] .month-area").count()) !== 5) errors.push("1월에 분야별 풀이 5개가 없음");
@@ -407,7 +416,16 @@ try {
   await page.emulateMedia({ media: "print" });
   await page.pdf({ path: `${shots}/year-report.pdf`, format: "A4", printBackground: true });
   await page.emulateMedia({ media: "screen" });
-  await noSideScroll("신년운세");
+  await noSideScroll("연도별");
+  await page.getByRole("button", { name: "두 해 비교" }).click();
+  await must("달마다 점수");
+  if ((await page.locator(".vs .card").count()) !== 2) errors.push("두 해가 나란히 나오지 않음");
+  await noSideScroll("두 해 비교");
+  await shot("9-year-compare");
+  await page.getByLabel("두 번째 해").selectOption(await page.getByLabel("첫 번째 해").inputValue());
+  await must("서로 다른 두 해를 골라 주세요");
+  await page.getByRole("button", { name: "한 해씩" }).click();
+  await tab("재미");
   await page.getByRole("button", { name: "궁합", exact: true }).click();
   await must("가족을 한 분 더");
 

@@ -1,5 +1,5 @@
 import { call } from "./engine";
-import { dayLine, homeReading, softLevel } from "./text";
+import { dayLine, decadeReading, homeReading, softLevel } from "./text";
 import { localDate, state, type Profile } from "./store";
 
 export type Area = { key: string; label: string; shipsin: string; summary: string; advice: string; caution: string };
@@ -51,7 +51,8 @@ function homely(chart: Chart): Chart {
     }
   }
   for (const area of chart.life_un.areas) Object.assign(area, homeReading(area.key, area.shipsin, null, seed));
-  for (const stage of chart.life_un.daewoon_story) Object.assign(stage, homeReading("overall", stage.shipsin, null, seed));
+  // 「10년마다 바뀌는 흐름」은 인생 그래프와 같은 시기·같은 기운으로 풀이한다.
+  chart.life_un.daewoon_story = chart.life_graph.map((d) => ({ age_label: `${d.age}~${d.age + 9}세`, shipsin: d.shipsin, ...decadeReading(d.shipsin) }));
   for (const day of [...chart.week_un.days, ...chart.month_calendar.days]) {
     day.summary = dayLine(day.score, day.date);
     for (const rating of [day, ...Object.values(day.purposes ?? {})]) {
@@ -59,7 +60,7 @@ function homely(chart: Chart): Chart {
     }
   }
   // 엔진 문장 앞의 이모지는 앱의 선 아이콘과 어울리지 않아 뺀다.
-  chart.ohaeng_balance.tips = chart.ohaeng_balance.tips.map((t) => t.replace(/^[^가-힣A-Za-z0-9]+/, ""));
+  chart.ohaeng_balance.tips = chart.ohaeng_balance.tips.map((t) => t.replace(/^[^가-힣A-Za-z0-9]+/, "").replace("원국에", "타고난 사주에"));
   for (const month of chart.year_un.months) month.level = softLevel(month.score);
   return chart;
 }
