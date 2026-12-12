@@ -135,7 +135,8 @@ export function speakButton(text: () => string): HTMLElement | null {
   return withIcon(button("읽어 주기", () => {
     if (speechSynthesis.speaking) return stopSpeaking();
     // 긴 글은 중간에 끊기는 휴대폰이 있어 문장 단위로 나눠 읽는다.
-    for (const sentence of text().split(/(?<=[.!?])\s+|\n+/).filter(Boolean)) {
+    // 예전 아이폰은 (?<=…) 식을 몰라 앱이 아예 안 열리므로 쓰지 않는다.
+    for (const sentence of text().split(/\n+/).flatMap((line) => line.match(/.+?(?:[.!?](?=\s|$)|$)/g) ?? []).map((s) => s.trim()).filter(Boolean)) {
       const u = new SpeechSynthesisUtterance(sentence);
       u.lang = "ko-KR";
       u.rate = state.speechRate;

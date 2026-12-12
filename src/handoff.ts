@@ -12,15 +12,20 @@ const MOVE = "#move=";
 const MAX = 8000;
 const TRIED = "harubit2.left";
 
-const encode = (data: unknown) =>
-  btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+/** 인자를 한꺼번에 펼치면 긴 일기에서 터지므로 나눠서 글자로 바꾼다. */
+const encode = (data: unknown) => {
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 4096) binary += String.fromCharCode(...bytes.subarray(i, i + 4096));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
 const decode = (text: string) =>
   new TextDecoder().decode(Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
 
 function packed(): string {
   if (!state.profiles.length) return "";
-  const { profiles, anniversaries, diary, activeId, textSize, speechRate, focus, theme, depth } = state;
-  const data = { app: "harubit", profiles, anniversaries, diary, activeId, settings: { textSize, speechRate, focus, theme, depth } };
+  const { profiles, anniversaries, diary, activeId, textSize, speechRate, focus, theme, depth, lastBackup, backupDismissed } = state;
+  const data = { app: "harubit", profiles, anniversaries, diary, activeId, settings: { textSize, speechRate, focus, theme, depth, lastBackup, backupDismissed } };
   const full = encode(data);
   return MOVE + (full.length <= MAX ? full : encode({ ...data, diary: {}, noDiary: true }));
 }
@@ -52,14 +57,14 @@ export const leaveButton = (cls: string): HTMLButtonElement | null =>
   inKakao() ? button(device().os === "android" ? "크롬으로 열기" : "Safari로 열기", leaveKakao, cls) : null;
 
 /** 넘겨받은 정보를 저장한다. 이미 넣어 둔 가족이 있으면 덮어쓰지 않는다. */
-export function receive(): void {
+export async function receive(): Promise<void> {
   if (!location.hash.startsWith(MOVE)) return;
   const text = location.hash.slice(MOVE.length);
   history.replaceState(null, "", location.pathname + location.search);
   if (state.profiles.length) return;
   try {
     const json = decode(text);
-    importBackup(json);
+    await importBackup(json);
     const { activeId, settings, noDiary } = JSON.parse(json);
     if (state.profiles.some((p) => p.id === activeId)) state.activeId = activeId;
     const pick = <K extends "textSize" | "focus" | "theme" | "depth">(key: K, allowed: (typeof state)[K][]) => {
@@ -71,6 +76,8 @@ export function receive(): void {
     pick("depth", ["full", "short"]);
     const rate = settings?.speechRate;
     if (typeof rate === "number" && rate >= 0.5 && rate <= 2) state.speechRate = rate;
+    if (typeof settings?.lastBackup === "string" && /^\d{4}-\d{2}-\d{2}$/.test(settings.lastBackup)) state.lastBackup = settings.lastBackup;
+    if (typeof settings?.backupDismissed === "string" && /^\d{4}-\d{2}-\d{2}$/.test(settings.backupDismissed)) state.backupDismissed = settings.backupDismissed;
     save();
     toast(noDiary ? "가족 정보를 가져왔어요. 일기는 양이 많아 옮기지 못했어요." : "넣어 두었던 정보를 가져왔어요.");
   } catch {

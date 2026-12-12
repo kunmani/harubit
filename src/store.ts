@@ -40,6 +40,10 @@ export type State = {
   diary: Diary;
   /** 포춘쿠키를 연 날: 사람 id → 날짜 */
   cookies: Record<string, string>;
+  /** 마지막으로 백업 파일을 저장하거나 가져온 날 */
+  lastBackup: string;
+  /** 백업 안내를 나중에 보기로 한 날 */
+  backupDismissed: string;
 };
 
 const KEY = "fortune.state.v1";
@@ -55,6 +59,8 @@ const DEFAULTS: State = {
   draws: { date: "", byKey: {} },
   diary: {},
   cookies: {},
+  lastBackup: "",
+  backupDismissed: "",
 };
 
 function load(): State {

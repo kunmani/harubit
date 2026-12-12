@@ -23,7 +23,7 @@ ${new URL("./", document.baseURI).href}`;
   const { os } = device();
   // 문자를 보낼 수 없는 기기에서는 복사한다.
   if (os === "other") {
-    void navigator.clipboard.writeText(text).then(() => toast("복사했습니다. 휴대폰 문자에 붙여 넣으세요."), () => toast("보내지 못했습니다."));
+    void (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => toast("복사했습니다. 휴대폰 문자에 붙여 넣으세요."), () => toast("보내지 못했습니다."));
     return;
   }
   // 아이폰과 안드로이드는 본문을 붙이는 기호가 다르다.

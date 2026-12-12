@@ -162,7 +162,15 @@ export async function renderFamily(): Promise<HTMLElement[]> {
   const year = reportYear();
   // 지도가 좁아지지 않게 여섯 명까지 보여준다.
   const shown = state.profiles.slice(0, 6);
-  const members = await Promise.all(shown.map((p) => load(p, year)));
+  const loaded = await Promise.all(shown.map((p) => load(p, year).catch(() => null)));
+  const members = loaded.filter((m): m is Member => !!m);
+  if (members.length < 2) {
+    root.append(h("section", { class: "card invite" },
+      h("h2", {}, "계산할 수 없는 가족이 있어요"),
+      h("p", {}, "설정에서 가족의 생년월일을 확인해 고쳐 주세요."),
+      button("설정으로 가기", () => (location.hash = "#settings"), "btn big")));
+    return [root];
+  }
   root.append(careCard(members), togetherCard(members), mapCard(members, year), add,
     ...(state.profiles.length > shown.length ? [h("p", { class: "note" }, "지도에는 먼저 넣은 여섯 분까지 보여요.")] : []));
   return [root];

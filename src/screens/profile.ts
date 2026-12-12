@@ -77,7 +77,7 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
       leapField.hidden = v !== "lunar";
     }),
     leapField,
-    field("태어난 해", select(numbers(new Date().getFullYear(), 1920, "년"), String(p.year), (v) => (p.year = Number(v)))),
+    field("태어난 해", select(numbers(new Date().getFullYear(), Math.min(1920, p.year), "년"), String(p.year), (v) => (p.year = Number(v)))),
     field("월", select(numbers(1, 12, "월"), String(p.month), (v) => (p.month = Number(v)))),
     field("일", select(numbers(1, 31, "일"), String(p.day), (v) => (p.day = Number(v)))),
     field("태어난 시간", select(SIJIN, timeMode, (v) => {

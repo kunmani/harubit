@@ -1,4 +1,5 @@
 import { chartFor, homeAreas, type Area, type Chart, type DayRow, type Factor } from "../chart";
+import { backupDue, exportBackup } from "../backup";
 import { longReading } from "../detail-text";
 import { cookieCard } from "../cookie";
 import { diaryCard } from "../diary";
@@ -241,7 +242,15 @@ async function extraCards(days: DayRow[], moons: Lunar[], i: number, me: Profile
   const picks = card("앞으로 30일 좋은 날 3일", h("div", { class: "facts three" },
     ...best.map((d) => fact(`${d.weekday}요일`, monthDay(d.date), `${d.score}점`))));
   if (state.profiles.length < 2) return [calendar, picks];
-  const family = await Promise.all(state.profiles.map(async (p) => ({ p, score: (await chartFor(p)).today_un.advanced.score })));
+  // 한 분의 정보가 계산되지 않아도 나머지 화면은 보이게 한다.
+  const family = (await Promise.all(state.profiles.map(async (p) => {
+    try {
+      return { p, score: (await chartFor(p)).today_un.advanced.score };
+    } catch {
+      return null;
+    }
+  }))).filter((x): x is { p: Profile; score: number } => !!x);
+  if (family.length < 2) return [calendar, picks];
   const together = card("가족 한눈에", h("div", { class: "facts three" }, ...family.map(({ p, score }) => {
     const box = fact(p.name, `${score}점`, "", p.id === me.id);
     box.prepend(skyIcon(score));
@@ -280,7 +289,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
   const dateText = new Date(`${t.date}T12:00:00`).toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
   const shortDate = `${monthDay(t.date)} (${"일월화수목금토"[new Date(`${t.date}T12:00:00`).getDay()]})`;
   const overall = t.areas.find((a) => a.key === "overall")!;
-  const say = headline(overall.shipsin, score);
+  const say = headline(overall.shipsin, score, t.date);
   const long = longReading("overall", overall.shipsin, bandOf(score));
   const text = () => readingText(
     `${profile.name}님의 ${dateText} 운세`,
@@ -328,6 +337,10 @@ export async function renderToday(): Promise<HTMLElement[]> {
     h("div", { class: "long" }, ...long.map((p) => h("p", {}, p))),
     advice(overall.advice),
     careful(overall.caution)) : null;
+  const plain = full ? card("쉽게 풀면",
+    h("p", { class: "lead" }, t.insight.tone_text),
+    t.insight.branch_text ? h("p", {}, t.insight.branch_text) : null,
+    h("p", { class: "note" }, "점수와 오늘 들어온 기운을 함께 풀어 설명한 내용입니다.")) : null;
   const hours = full ? hoursCard(chart.hours) : null;
   const grid = areaGrid(t.areas, t.advanced.areas, full);
   const areas = full ? areaFolds(t.areas, t.advanced.areas) : [];
@@ -336,6 +349,17 @@ export async function renderToday(): Promise<HTMLElement[]> {
   const good = card("오늘 이런 일은 어때요?", purposeFacts(days[i],
     fact("이사·집수리", moons[i].sonless ? "좋아요" : "보통", moons[i].sonless ? "손 없는 날" : "손 있는 날", moons[i].sonless)));
   const diary = full ? diaryCard(profile, score) : null;
+  const backup = backupDue() ? card("가족 정보 한 번 저장해 둘까요?",
+    h("p", {}, "휴대폰을 바꾸거나 브라우저를 지울 때 정보가 함께 없어질 수 있어요."),
+    withIcon(button("파일로 저장", () => {
+      exportBackup();
+      dispatchEvent(new Event("redraw"));
+    }, "btn big secondary"), "reading"),
+    button("다음 달에 보기", () => {
+      state.backupDismissed = localDate();
+      save();
+      dispatchEvent(new Event("redraw"));
+    }, "btn link")) : null;
 
   const more = button(full ? "간단히 보기" : "자세히 보기", () => {
     state.depth = full ? "short" : "full";
@@ -347,19 +371,21 @@ export async function renderToday(): Promise<HTMLElement[]> {
     head,
     hero,
     guide,
-    cookieCard(profile),
-    familyLink(),
-    quickMenu(),
+    full ? cookieCard(profile) : null,
+    full ? familyLink() : null,
+    full ? quickMenu() : null,
+    backup,
     full ? contents([["총운", total], ["시간", hours], ["분야별", grid], ["행운", lucky], ["이번 주", week], ["일기", diary]]) : null,
     total,
+    plain,
     hours,
     grid,
     ...areas,
     full ? whyScore(t.advanced.factors, score) : null,
     lucky,
-    week,
-    good,
-    newYearLink(),
+    full ? week : null,
+    full ? good : null,
+    full ? newYearLink() : null,
     ...extras,
     diary,
     full ? card("다가오는 절기·명절", h("ul", { class: "days" }, ...seasons.map((s) =>

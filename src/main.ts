@@ -1,3 +1,4 @@
+import "./compat";
 import "pretendard/dist/web/variable/pretendardvariable.css";
 import "./style.css";
 import { autoLeave, receive } from "./handoff";
@@ -115,14 +116,20 @@ async function show(): Promise<void> {
     scrollTo(0, 0);
   } catch (error) {
     if (mine !== turn) return;
-    app.replaceChildren(heading, h("p", { class: "error" }, (error as Error).message), button("다시 해 보기", () => void show(), "btn big"));
+    app.replaceChildren(heading, h("p", { class: "error" }, (error as Error).message), button("다시 해 보기", () => void show(), "btn big"),
+      button("설정에서 정보 고치기", () => (location.hash = "#settings"), "btn big secondary"));
   }
 }
 
-receive();
-applyAppearance();
-addEventListener("hashchange", () => {
-  receive();
+async function start(): Promise<void> {
+  await receive();
+  applyAppearance();
+  void show();
+  autoLeave();
+}
+
+addEventListener("hashchange", async () => {
+  await receive();
   revisit = false;
   void show();
 });
@@ -149,5 +156,4 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     if (!document.hidden) void reg.update().catch(() => {});
   }));
 }
-void show();
-autoLeave();
+void start();

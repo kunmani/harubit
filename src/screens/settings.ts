@@ -29,7 +29,7 @@ export function backupPicker(done: () => void): HTMLInputElement {
     const picked = file.files?.[0];
     if (!picked) return;
     try {
-      const n = importBackup(await picked.text());
+      const n = await importBackup(await picked.text());
       toast(`가족 ${n.profiles}명, 날짜 ${n.anniversaries}개를 가져왔습니다.`);
       done();
     } catch (error) {
@@ -99,6 +99,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
             if (!confirm(`${p.name}님의 정보를 지울까요?`)) return;
             state.profiles = state.profiles.filter((x) => x.id !== p.id);
             delete state.diary[p.id];
+            delete state.cookies[p.id];
             if (state.activeId === p.id) state.activeId = state.profiles[0]?.id ?? null;
             save();
             if (state.profiles.length) dispatchEvent(new Event("redraw"));
@@ -140,7 +141,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
         }, speakButton(() => "이 빠르기로 읽어 드립니다."))),
       ...group("관리",
         button("매일 아침 알림 받기", openReminder, "row"),
-        row("백업·옮기기", "", ...backupBody(() => dispatchEvent(new Event("redraw")))),
+        row("백업·옮기기", state.lastBackup ? `최근: ${state.lastBackup}` : "한 번 저장해 주세요", ...backupBody(() => dispatchEvent(new Event("redraw")))),
         row("휴대폰에 설치하기", "", installBox() ?? h("p", {}, "이미 설치한 앱으로 보고 있어요.")),
         row("앱 알려주기", "",
           kakaoApp(),
