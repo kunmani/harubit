@@ -108,6 +108,19 @@ function enableTabSwipes(): void {
   }, { passive: true });
 }
 
+/** 카카오톡처럼 화면 높이가 달라지는 브라우저에서도 하단 메뉴를 실제 보이는 자리 위에 둔다. */
+function pinBottomTabs(): void {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const place = () => {
+    const hidden = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    document.documentElement.style.setProperty("--browser-bottom", `${hidden}px`);
+  };
+  viewport.addEventListener("resize", place);
+  viewport.addEventListener("scroll", place);
+  place();
+}
+
 const skeleton = () => {
   const box = h("div", { class: "loading", role: "status" },
     h("div", { class: "bone tall" }), h("div", { class: "bone" }), h("div", { class: "bone" }),
@@ -136,6 +149,7 @@ async function show(): Promise<void> {
   shownDate = localDate();
   applyAppearance();
   app.dataset.route = "";
+  if (started) scrollTo(0, 0);
 
   // 앱을 열 때마다 로고가 있는 시작 화면부터 보여준다.
   if (revisit || !started) {
@@ -201,6 +215,7 @@ async function show(): Promise<void> {
 async function start(): Promise<void> {
   watchErrors();
   enableTabSwipes();
+  pinBottomTabs();
   if (recoveredStorage()) toast("손상되거나 예전 자료 일부를 읽지 못해 기본값으로 복구했어요. 설정에서 가족 정보를 확인해 주세요.");
   // 시작 화면과 생일을 넣는 동안 계산 도구를 미리 받아 둔다.
   const warm = call("seasons", { today: localDate() }).catch(() => {});

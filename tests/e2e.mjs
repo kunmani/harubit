@@ -113,6 +113,20 @@ try {
   await page.getByRole("button", { name: "다음 달에 보기" }).click();
   await page.getByText("가족 정보 파일로 저장").waitFor({ state: "detached" });
   await page.screenshot({ path: `${shots}/2-today-full.png`, fullPage: true });
+  const tabPosition = async () => page.locator("#tabs").evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    return { top: Math.round(box.top), bottom: Math.round(box.bottom) };
+  });
+  const fixedTabs = await tabPosition();
+  await tab("재미");
+  await page.waitForTimeout(100);
+  const funTabs = await tabPosition();
+  if (Math.abs(funTabs.bottom - fixedTabs.bottom) > 2) errors.push(`재미 이동 중 하단 메뉴 위치가 변함: ${fixedTabs.bottom} → ${funTabs.bottom}`);
+  await tab("가족");
+  await page.waitForTimeout(500);
+  const familyTabs = await tabPosition();
+  if (Math.abs(familyTabs.bottom - fixedTabs.bottom) > 2) errors.push(`가족 이동 후 하단 메뉴 위치가 변함: ${fixedTabs.bottom} → ${familyTabs.bottom}`);
+  await tab("오늘");
   const total = (await page.locator(".today-hero .ring strong").innerText()).replace(/\D/g, "");
   await page.getByRole("button", { name: "더 보기" }).click();
   await page.locator(".sheet").getByRole("button", { name: "오늘의 나" }).click();
