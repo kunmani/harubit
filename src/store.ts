@@ -56,6 +56,8 @@ export type State = {
   lastBackup: string;
   /** 백업 안내를 나중에 보기로 한 날 */
   backupDismissed: string;
+  /** 덕담을 마지막으로 보여 준 날 */
+  greetingShown: string;
   /** 오늘 화면을 연 연속 날짜 수 */
   streak: { count: number; last: string };
   /** 시작 화면에 바로 보여주려고 저장해 둔 캐릭터: 사람 id → 오행 */
@@ -83,6 +85,7 @@ const DEFAULTS: State = {
   cookies: {},
   lastBackup: "",
   backupDismissed: "",
+  greetingShown: "",
   streak: { count: 0, last: "" },
   mascotCache: {},
   discoveries: {},
@@ -177,6 +180,7 @@ function recover(saved: unknown): State {
   if (saved.backupDismissed === undefined) next.backupDismissed = DEFAULTS.backupDismissed;
   else if (typeof saved.backupDismissed === "string") next.backupDismissed = saved.backupDismissed;
   else storageRecovered = true;
+  if (typeof saved.greetingShown === "string") next.greetingShown = saved.greetingShown;
   if (saved.streak === undefined) next.streak = freshState().streak;
   else if (record(saved.streak) && integer(saved.streak.count, 0, 100000) && typeof saved.streak.last === "string")
     next.streak = saved.streak as State["streak"];

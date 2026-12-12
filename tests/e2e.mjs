@@ -58,6 +58,11 @@ try {
   await page.getByRole("button", { name: "저장하기" }).click();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`첫 계산까지 ${Date.now() - t}ms`);
+  // 앱을 연 첫날에는 덕담이 한 번 올라온다.
+  const wish = page.getByRole("dialog", { name: "오늘의 덕담" });
+  await wish.getByText("순자님").first().waitFor();
+  await shot("2-wish");
+  await wish.getByRole("button", { name: "닫기" }).click();
   await shot("2-today");
 
   // 압축형 기본 화면: 점수·할 일·조심할 일, 눌러서 보는 여섯 칸
@@ -268,13 +273,18 @@ try {
   await page.locator(".deck").waitFor();
   await page.locator(".deck").scrollIntoViewIfNeeded();
   await shot("5-tarot-back");
-  await page.getByRole("button", { name: "카드 뽑기" }).click();
+  const drawCards = async (count) => {
+    await page.getByRole("button", { name: "카드 고르기" }).click();
+    for (let n = 1; n <= count; n++) await page.getByRole("button", { name: `${n}번째 카드`, exact: true }).click();
+  };
+  await drawCards(1);
   await must("카드의 말");
+  if ((await page.locator(".flip .spark-spot").count()) !== 1) errors.push("타로 상징 빛이 없음");
   await page.locator(".flip").first().scrollIntoViewIfNeeded();
   await shot("5-tarot");
   await page.getByRole("button", { name: "건강", exact: true }).click();
   await page.getByRole("button", { name: /세 장/ }).click();
-  await page.getByRole("button", { name: "카드 뽑기" }).click();
+  await drawCards(3);
   await must("미래");
   const spread = page.locator(".tarot-spread");
   if ((await spread.locator(".flip").count()) !== 3) errors.push("세 장 타로 카드가 한꺼번에 세 장 나오지 않음");

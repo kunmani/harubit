@@ -6,6 +6,7 @@ import { cookieCard } from "../cookie";
 import { diaryCard } from "../diary";
 import { band, fact, monthDay, niceDate, purposeFacts } from "../facts";
 import { scoreRing } from "../graphics";
+import { greeting, type Season } from "../greeting";
 import { headline } from "../headline";
 import { icon, withIcon, type IconName } from "../icons";
 import { sendCard, sendTypeCard } from "../card-image";
@@ -75,7 +76,6 @@ export const areaCards = (areas: Area[], scores?: Scores): HTMLElement[] =>
 export const readingText = (title: string, head: string, areas: Area[]): string =>
   [title, head, ...homeAreas(areas).map((a) => `${a.label}. ${a.summary} ${a.advice}${a.caution ? ` 조심할 것은 ${a.caution}.` : ""}`)].join("\n");
 
-type Season = { kind: string; name: string; date: string; dday: number };
 
 type Lunar = { date: string; lunar_month: number; lunar_day: number; sonless: boolean };
 export const skyIcon = (score: number): SVGElement => icon(score >= 70 ? "clear" : score >= 54 ? "cloud" : "rain");
@@ -307,6 +307,20 @@ export async function renderToday(): Promise<HTMLElement[]> {
         guideRow("stop", "warn", "조심하세요", say.avoid)),
       h("div", { class: "actions" }, speakButton(text), withIcon(button("보내기", send, "btn"), "share"))));
 
+  // 덕담은 앱을 연 날 처음 한 번 아래에서 올라온다. 다시 보려면 「더 보기」.
+  const wishes = greeting(profile.name, t.date, seasons, chart.yong);
+  const wishBody = (): HTMLElement[] => [
+    ...wishes.map((line) => h("p", { class: "wish-line" }, line)),
+    speakButton(() => wishes.join("\n")),
+  ].filter((node): node is HTMLElement => !!node);
+  if (state.greetingShown !== localDate()) window.setTimeout(() => {
+    // 그사이 다른 화면으로 갔거나 다른 창이 떠 있으면 다음에 보여 준다.
+    if (!hero.isConnected || state.greetingShown === localDate() || document.querySelector("dialog[open]")) return;
+    state.greetingShown = localDate();
+    save();
+    sheet("오늘의 덕담", ...wishBody());
+  }, 0);
+
   const backup = backupDue() ? h("div", { class: "backup-line" },
     button("가족 정보 파일로 저장", () => {
       exportBackup();
@@ -320,6 +334,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
 
   // 더 자세한 풀이 — 간단히(기본)에서는 눌러야 나오는 시트, 자세히 설정에서는 바로 펼쳐 보인다.
   const buildDetail = async (): Promise<HTMLElement[]> => [
+    card("오늘의 덕담", ...wishBody()),
     card("오늘의 총운", ...totalBody()),
     card("쉽게 풀면",
       h("p", { class: "lead" }, t.insight.tone_text),

@@ -6,6 +6,7 @@ const files = [
   "src/text-more.ts",
   "src/detail-text.ts",
   "src/headline.ts",
+  "src/greeting.ts",
   "src/mytype.ts",
   "src/screens/me.ts",
   "src/discovery-text.ts",

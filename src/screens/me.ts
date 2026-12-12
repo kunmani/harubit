@@ -8,7 +8,7 @@ import {
 } from "../discovery-text";
 import { drawingView } from "../drawing";
 import { icon, withIcon } from "../icons";
-import { smooth, suggest, warmPalm, type LineKey } from "../palm-lines";
+import { LINE_KEYS, smooth, suggest, warmPalm, type LineKey } from "../palm-lines";
 import { activeProfile, DISCOVERY_MAX, localDate, newId, save, state, type Discovery, type Profile } from "../store";
 import { button, card, choices, h, shareButton, toast } from "../ui";
 import { track } from "../usage";
@@ -93,6 +93,10 @@ function showRecord(ctx: Ctx, r: Discovery): void {
   const reading = readingOf(r);
   const kind: Kind | null = r.kind === "quiz" ? null : r.kind;
   const view = r.drawing ? drawingView(r.drawing, photos.get(r.id)) : null;
+  const balloons = r.kind === "hand" && view && reading
+    ? LINE_KEYS.flatMap((key) => reading.traits.filter((t) => t.part === key).map((t) => ({ part: key, text: `${t.label} · ${t.trait}` })))
+    : [];
+  view?.shine(balloons);
   const hint = h("p", { class: "note scan-hint" },
     photos.has(r.id) ? "아래 항목을 누르면 내 사진에서 그 자리를 보여 드려요." : "사진은 저장하지 않아 윤곽 그림만 보여요. 항목을 누르면 자리를 알려 드려요.");
 
@@ -145,6 +149,7 @@ function showRecord(ctx: Ctx, r: Discovery): void {
       h("p", { class: "lead" }, `${titleOf(r)} · ${ELEMENT_WORD[element]} 기운이 돋보여요.`),
       view?.node ?? null,
       view ? hint : null,
+      balloons.length ? button("손금선 다시 그려 보기", () => { view!.light(""); view!.shine(balloons); }, "btn secondary") : null,
       h("p", { class: "answer" }, reading?.tip ?? r.text),
       h("div", { class: "discovery-mascot" },
         h("img", { src: ctx.mine.image, alt: `${ctx.mine.name} 캐릭터` }),
@@ -216,6 +221,25 @@ function pickLines(ctx: Ctx): void {
     privacy());
 }
 
+/** 찍은 직후: 찾은 손금선 세 개를 빛나게 그려 보여 준 뒤 모양을 고르러 간다. */
+function revealLines(ctx: Ctx): void {
+  const id = ctx.profile.id;
+  const { scan, side } = picking.get(id)!;
+  const view = drawingView(scan.drawing, scan.photo);
+  // 선을 못 찾아 어림으로 그린 것은 흐리게 그리고 그렇다고 알려 준다.
+  view.shine(PALM_LINES.map((line) => {
+    const faint = scan.palm.found[line.key] === "guess";
+    return { part: line.key, text: faint ? `${line.label} (어림)` : line.label, faint };
+  }));
+  place(ctx,
+    card("손금선을 그려 봤어요",
+      view.node,
+      h("p", { class: "note" }, "앱이 찾은 자리라 틀릴 수 있어요. 다음 화면에서 손가락으로 맞출 수 있어요."),
+      button("선 모양 고르기", () => pickLines(ctx), "btn big")),
+    button("다시 찍기", () => { picking.delete(id); chooser(ctx, "hand", side); }, "btn big ghost"),
+    privacy());
+}
+
 /** 찍은 사진을 분석한다. 기다리는 동안 다른 화면에 다녀와도 결과는 남는다. */
 function analyze(ctx: Ctx, kind: Kind, source: () => Promise<HTMLCanvasElement>, side: Side): void {
   const loading = card(kind === "face" ? "얼굴을 살펴보는 중" : "손바닥을 살펴보는 중",
@@ -234,7 +258,7 @@ function analyze(ctx: Ctx, kind: Kind, source: () => Promise<HTMLCanvasElement>,
       const scan = await readHand(photo);
       const proceed = () => {
         picking.set(id, { scan, side, picks: [] });
-        pickLines(ctx);
+        revealLines(ctx);
       };
       const back = side === "right" ? scan.turn > 0 : scan.turn < 0;
       if (!loading.isConnected) picking.set(id, { scan, side, picks: [] });

@@ -686,3 +686,54 @@ img[src*="/mascots/"] { border-radius: 50%; }
   .today-hero h2 { margin-top: 0.3rem; }
   .today-hero .total { font-size: 0.9rem; line-height: 1.4; }
 }
+
+/* 오늘의 덕담 */
+.wish-line { margin: 0 0 0.6rem; font-weight: 600; word-break: keep-all; }
+
+/* 타로: 섞기 · 펼쳐 고르기 · 상징 빛내기 */
+.deck { touch-action: pan-y; user-select: none; padding: 1rem 0 1.6rem; }
+section.tarot { overflow: hidden; }
+.deck img { pointer-events: none; }
+.deck .tarot-card { flex: none; width: 4.6rem; height: 7.9rem; margin: 0 -1.6rem; box-shadow: 0 4px 10px rgb(10 5 40 / 0.3); transition: transform 0.22s; }
+.deck .tarot-card:nth-child(1) { transform: rotate(-12deg) translate(-0.4rem, 0.9rem); }
+.deck .tarot-card:nth-child(2) { transform: rotate(-6deg) translateY(0.3rem); z-index: 1; }
+.deck .tarot-card:nth-child(3) { transform: none; z-index: 2; }
+.deck .tarot-card:nth-child(4) { transform: rotate(6deg) translateY(0.3rem); z-index: 1; }
+.deck .tarot-card:nth-child(5) { transform: rotate(12deg) translate(0.4rem, 0.9rem); }
+.deck:hover .tarot-card:nth-child(2) { transform: rotate(-6deg) translateY(0.3rem); }
+.deck.mix-a .tarot-card:nth-child(odd) { transform: translate(0.9rem, -0.5rem) rotate(9deg); }
+.deck.mix-a .tarot-card:nth-child(even) { transform: translate(-0.9rem, 0.4rem) rotate(-9deg); }
+.deck.mix-b .tarot-card:nth-child(odd) { transform: translate(-0.8rem, 0.3rem) rotate(-5deg); }
+.deck.mix-b .tarot-card:nth-child(even) { transform: translate(0.8rem, -0.4rem) rotate(5deg); }
+.fan-guide { margin: 0 0 0.7rem; font-weight: 700; }
+.fan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.6rem; }
+.fan-card { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 0.45rem; animation: rise 0.35s var(--delay) ease backwards; transition: transform 0.2s, box-shadow 0.2s; }
+.fan-card .tarot-card { width: 100%; height: auto; aspect-ratio: 11 / 19; border-radius: 0.45rem; }
+.fan-card .tarot-card { box-shadow: 0 2px 6px rgb(10 5 40 / 0.25); justify-content: center; }
+.fan-card .emblem { width: 2rem; height: 2rem; flex: none; }
+.fan-card .emblem .icon { width: 1.1rem; height: 1.1rem; }
+.fan-card[aria-pressed="true"] { transform: translateY(-0.45rem); box-shadow: 0 0 0 3px #ffd86b, 0 0 1rem #ffd86b; }
+.tarot-card.front { position: relative; }
+.flip > .tarot-card.front { position: absolute; }
+.tarot-card.front img { transform-origin: var(--x, 50%) var(--y, 50%); }
+.flip.turn .front img, .front img.again { animation: symbol-zoom 2.4s ease; }
+.flip.turn .front img { animation-delay: calc(var(--delay) + 0.9s); }
+.spark-spot { position: absolute; left: var(--x); top: var(--y); width: 30%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgb(255 240 170 / 0.7), rgb(255 216 107 / 0.25) 55%, transparent 70%); mix-blend-mode: screen; box-shadow: 0 0 0.7rem 0.1rem rgb(255 216 107 / 0.75); animation: symbol-glow 1.8s ease-in-out infinite alternate; }
+.symbol-name { margin: -0.5rem 0 0.6rem; font-size: 0.82rem; color: var(--sub); }
+@keyframes symbol-zoom { 40%, 65% { transform: scale(1.7); } }
+@keyframes symbol-glow { from { opacity: 0.35; scale: 0.85; } to { opacity: 1; scale: 1.1; } }
+
+/* 손금: 빛나며 그려지는 선과 말풍선 (생명선 초록 · 두뇌선 파랑 · 감정선 금색) */
+.scan-view .part-life { --line: #35e08a; }
+.scan-view .part-head { --line: #4db1ff; }
+.scan-view .part-heart { --line: #ffc83d; }
+.scan-view .stroke.shine polyline { stroke: var(--line); stroke-width: 10px; opacity: 1; stroke-dasharray: 1; filter: drop-shadow(0 0 6px var(--line)) drop-shadow(0 0 14px var(--line)); animation: draw-line 1.1s var(--delay) ease-out backwards; }
+.scan-view .stroke.shine.faint polyline { opacity: 0.45; }
+.scan-view .stroke.shine.on polyline { stroke: var(--line); stroke-width: 18px; }
+.scan-view .balloon { animation: balloon-in 0.4s var(--delay) ease-out backwards; pointer-events: none; }
+.scan-view .balloon line { stroke: var(--line); }
+.scan-view .balloon rect { fill: #14101fd9; stroke: var(--line); }
+.scan-view .balloon text { fill: #fff; stroke: none; }
+@keyframes draw-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes balloon-in { from { opacity: 0; } }
