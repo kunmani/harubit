@@ -46,7 +46,7 @@ type Start = { x: number; y: number; time: number; id: number; horizontal: boole
 export function enableTabSwipes(app: HTMLElement, tabs: HTMLElement, route: () => string): void {
   let start: Start | null = null;
   let lastMove = 0;
-  const blocked = "button, a, input, select, textarea, summary, dialog, canvas, .deck, .fan, .scan-view, .strip, .toc";
+  const blocked = "a, input, select, textarea, summary, dialog, canvas, .deck, .fan, .scan-view.editing, .strip, .toc, [data-no-swipe]";
   const hint = (key: TabKey, direction: "left" | "right") => {
     const link = tabs.querySelector<HTMLAnchorElement>(`a[href="#${key}"]`);
     if (!link) return;
@@ -86,11 +86,12 @@ export function enableTabSwipes(app: HTMLElement, tabs: HTMLElement, route: () =
     if (current < 0) return;
     const next = TAB_ITEMS[current + (dx < 0 ? 1 : -1)]?.[0];
     if (!next) return;
+    event.preventDefault();
     lastMove = Date.now();
     location.hash = `#${next}`;
     window.setTimeout(() => hint(next, dx < 0 ? "left" : "right"), 30);
   };
-  app.addEventListener("touchend", finish, { passive: true });
+  app.addEventListener("touchend", finish, { passive: false });
   app.addEventListener("touchcancel", finish, { passive: true });
 }
 

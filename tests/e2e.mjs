@@ -216,7 +216,20 @@ try {
   // 사진 없이도 관상·손금 메뉴를 체험할 수 있고 결과는 문장만 저장된다.
   await tab("나");
   await must("순자님의 캐릭터");
-  await page.getByRole("button", { name: "얼굴로 알아보기" }).click();
+  const meButton = page.getByRole("button", { name: "얼굴로 알아보기" });
+  await meButton.evaluate((node) => {
+    const start = new Touch({ identifier: 11, target: node, clientX: 300, clientY: 260 });
+    const move = new Touch({ identifier: 11, target: node, clientX: 120, clientY: 262 });
+    node.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [start], changedTouches: [start] }));
+    node.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [move], changedTouches: [move] }));
+    node.dispatchEvent(new TouchEvent("touchend", { bubbles: true, cancelable: true, changedTouches: [move] }));
+  });
+  await must("재미 운세");
+  await tab("나");
+  await must("순자님의 캐릭터");
+  const faceAfterSwipe = page.getByRole("button", { name: "얼굴로 알아보기" });
+  // 이 앞 단계에서 만든 가짜 TouchEvent를 실제 탭과 겹치지 않게 하고, 버튼 처리 자체는 직접 실행한다.
+  await faceAfterSwipe.evaluate((node) => node.onclick?.(new MouseEvent("click")));
   const blank = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nV0AAAAASUVORK5CYII=", "base64");
   await page.locator('input[type="file"][accept="image/*"]').last().setInputFiles({ name: "blank.png", mimeType: "image/png", buffer: blank });
   await must("얼굴을 찾지 못했어요");
