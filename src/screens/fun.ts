@@ -3,7 +3,6 @@ import { birthOf } from "../chart";
 import { call } from "../engine";
 import { scoreRing } from "../graphics";
 import { sendMatchCard } from "../card-image";
-import { dailyQuiz } from "../daily-quiz";
 import { icon, withIcon, type IconName } from "../icons";
 import { dreamView } from "./dream";
 import { activeProfile, state } from "../store";
@@ -110,5 +109,5 @@ export async function renderFun(): Promise<HTMLElement[]> {
   picker.querySelectorAll("button").forEach((b, i) => {
     b.prepend(icon(MENU[i][1]));
   });
-  return [dailyQuiz(), picker, content];
+  return [picker, content];
 }

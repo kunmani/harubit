@@ -241,12 +241,6 @@ try {
   }
 
   await tab("재미");
-  // 하루 한 문제: 고르면 답이 나오고, 다시 열면 접혀 있다.
-  await page.locator(".quiz-options button").first().click();
-  await must("내일 새 문제가 나와요");
-  await page.reload();
-  await page.getByText("오늘은 풀었어요").click();
-  await must("지금까지 1문제");
   await page.getByRole("button", { name: "타로", exact: true }).click();
   await page.locator(".deck").waitFor();
   await page.locator(".deck").scrollIntoViewIfNeeded();

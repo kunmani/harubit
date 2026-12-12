@@ -24,10 +24,11 @@ export function visionEngine(base: string, fileset: () => Promise<Fileset>) {
         minFaceDetectionConfidence: 0.45, minFacePresenceConfidence: 0.45,
       }));
     } else {
-      hand ??= await prepare(async (delegate) => HandLandmarker.createFromOptions(await fileset(), {
-        baseOptions: { modelAssetPath: asset("hand_landmarker.task"), delegate },
+      // 손은 그래픽 가속을 쓰면 가까이 찍은 손을 놓치는 일이 있어 일반 방식만 쓴다.
+      hand ??= await HandLandmarker.createFromOptions(await fileset(), {
+        baseOptions: { modelAssetPath: asset("hand_landmarker.task"), delegate: "CPU" },
         runningMode: "IMAGE", numHands: 1, minHandDetectionConfidence: 0.45, minHandPresenceConfidence: 0.45,
-      }));
+      });
     }
     const made = kind === "face" ? face! : hand!;
     if ((modes[kind] ?? "IMAGE") !== mode) {
