@@ -276,6 +276,20 @@ try {
   await page.getByRole("button", { name: /세 장/ }).click();
   await page.getByRole("button", { name: "카드 뽑기" }).click();
   await must("미래");
+  const spread = page.locator(".tarot-spread");
+  if ((await spread.locator(".flip").count()) !== 3) errors.push("세 장 타로 카드가 한꺼번에 세 장 나오지 않음");
+  const spreadRows = await spread.locator(".flip").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
+  if (new Set(spreadRows).size !== 1) errors.push("세 장 타로 카드가 위에서 나란히 놓이지 않음");
+  if ((await page.locator(".position-detail").count()) !== 3) errors.push("세 장 타로 풀이가 각각 나오지 않음");
+  await spread.locator(".tarot-spread-item").nth(1).click();
+  await page.locator("#tarot-현재").waitFor();
+  try {
+    await page.waitForFunction(() => document.querySelector("#tarot-현재").getBoundingClientRect().top < innerHeight, null, { timeout: 3000 });
+  } catch {
+    errors.push("타로 카드를 눌러 해당 풀이로 이동하지 않음");
+  }
+  await noSideScroll("세 장 타로");
+  await shot("5-tarot-three");
   await page.getByRole("button", { name: "띠·삼재" }).click();
   await must("쥐띠");
   await page.getByRole("button", { name: "신년운세", exact: true }).click();
