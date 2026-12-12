@@ -99,12 +99,12 @@ try {
   if (menuColumns !== 3) errors.push(`바로 가기 메뉴가 세 칸이 아님: ${menuColumns}`);
   if ((await page.locator(".nav-strip button").count()) !== 3) errors.push("바로 가기 메뉴가 세 칸이 아님");
   const swipe = async (dx) => page.locator("#app").evaluate((node, distance) => {
-    const fire = (type, x) => node.dispatchEvent(new PointerEvent(type, {
-      bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true,
-      clientX: x, clientY: 260,
-    }));
-    fire("pointerdown", distance < 0 ? 300 : 80);
-    fire("pointerup", distance < 0 ? 300 + distance : 80 + distance);
+    const start = { identifier: 7, target: node, clientX: distance < 0 ? 300 : 80, clientY: 260 };
+    const move = { identifier: 7, target: node, clientX: start.clientX + distance * 0.55, clientY: 261 };
+    const end = { identifier: 7, target: node, clientX: start.clientX + distance, clientY: 262 };
+    node.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [new Touch(start)], changedTouches: [new Touch(start)] }));
+    node.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [new Touch(move)], changedTouches: [new Touch(move)] }));
+    node.dispatchEvent(new TouchEvent("touchend", { bubbles: true, changedTouches: [new Touch(end)] }));
   }, dx);
   await swipe(-150);
   await must("이번 주 흐름");

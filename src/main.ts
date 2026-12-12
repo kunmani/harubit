@@ -88,50 +88,72 @@ function tabLink(key: Exclude<Route, "calendar" | "settings">, active: boolean):
 }
 
 function enableTabSwipes(): void {
-  let start: { x: number; y: number; time: number; id: number } | null = null;
+  let start: { x: number; y: number; time: number; id: number; dx: number; horizontal: boolean } | null = null;
   const blocked = "button, a, input, select, textarea, summary, dialog, canvas, .deck, .fan, .scan-view, .strip, .toc";
-  app.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch" || event.isPrimary === false || (event.target as Element).closest(blocked)) {
-      start = null;
-      return;
-    }
-    start = { x: event.clientX, y: event.clientY, time: Date.now(), id: event.pointerId };
+  app.addEventListener("touchstart", (event) => {
+    const touch = event.touches[0];
+    if (event.touches.length !== 1 || !touch || (event.target as Element).closest(blocked)) return void (start = null);
+    start = { x: touch.clientX, y: touch.clientY, time: Date.now(), id: touch.identifier, dx: 0, horizontal: false };
   }, { passive: true });
   app.addEventListener("touchmove", (event) => {
     if (!start || event.touches.length !== 1) return;
-    const touch = event.touches[0];
-    const dx = Math.abs(touch.clientX - start.x);
+    const touch = [...event.touches].find((item) => item.identifier === start!.id);
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
     const dy = Math.abs(touch.clientY - start.y);
-    // 브라우저의 좌우 넘기기를 막아 이 손짓을 탭 이동에 쓴다. 위아래 스크롤은 그대로 둔다.
-    if (dx > 12 && dx > dy * 1.6) event.preventDefault();
+    if (!start.horizontal && Math.abs(dx) > 12 && Math.abs(dx) > dy * 1.5) start.horizontal = true;
+    if (!start.horizontal) return;
+    event.preventDefault();
+    start.dx = Math.max(-100, Math.min(100, dx * 0.55));
+    app.style.transform = `translate3d(${start.dx}px, 0, 0)`;
+    app.style.opacity = String(1 - Math.min(Math.abs(start.dx) / 500, 0.12));
   }, { passive: false });
-  app.addEventListener("pointercancel", () => (start = null), { passive: true });
-  app.addEventListener("pointerup", (event) => {
-    if (!start || event.pointerId !== start.id) return;
+  const finish = (event: TouchEvent) => {
+    if (!start) return;
+    const touch = [...event.changedTouches].find((item) => item.identifier === start!.id);
+    if (!touch && event.type !== "touchcancel") return;
     const from = start;
     start = null;
-    const dx = event.clientX - from.x;
-    const dy = event.clientY - from.y;
-    if (Date.now() - from.time > 900 || Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    app.style.removeProperty("transform");
+    app.style.removeProperty("opacity");
+    if (event.type === "touchcancel" || !from.horizontal || Date.now() - from.time > 1200) return;
+    const dx = touch ? touch.clientX - from.x : from.dx;
+    const dy = touch ? touch.clientY - from.y : 0;
+    if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
     if (tabs.hidden || document.querySelector("dialog[open]")) return;
     const key = route() === "calendar" ? "reading" : route();
     const current = TABS.indexOf(key as (typeof TABS)[number]);
     if (current < 0) return;
     const next = TABS[current + (dx < 0 ? 1 : -1)];
     if (next) location.hash = `#${next}`;
-  }, { passive: true });
+  };
+  app.addEventListener("touchend", finish, { passive: true });
+  app.addEventListener("touchcancel", finish, { passive: true });
 }
 
 /** 카카오톡처럼 화면 높이가 달라지는 브라우저에서도 하단 메뉴를 실제 보이는 자리 위에 둔다. */
 function pinBottomTabs(): void {
   const viewport = window.visualViewport;
-  if (!viewport) return;
+  let frame = 0;
   const place = () => {
-    const hidden = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
-    document.documentElement.style.setProperty("--browser-bottom", `${hidden}px`);
+    if (!viewport) {
+      tabs.style.removeProperty("top");
+      tabs.style.removeProperty("bottom");
+      return;
+    }
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const top = viewport.offsetTop + viewport.height - tabs.offsetHeight - 10;
+      tabs.style.bottom = "auto";
+      tabs.style.top = `${Math.round(top)}px`;
+    });
   };
+  if (!viewport) return;
   viewport.addEventListener("resize", place);
   viewport.addEventListener("scroll", place);
+  addEventListener("resize", place);
+  addEventListener("hashchange", place);
+  new ResizeObserver(place).observe(app);
   place();
 }
 
