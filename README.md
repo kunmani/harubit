@@ -56,6 +56,7 @@ npm run e2e        # 브라우저 확인 (build 먼저, Microsoft Edge 필요)
 ## 알아둘 점
 - 개인 정보는 휴대폰 브라우저 저장소에만 있습니다. 브라우저 데이터를 지우면 함께 지워집니다.
 - 관상·손금 사진과 카메라 화면은 저장하지 않습니다. 결과를 다시 보여 주기 위한 윤곽 점·잰 값·풀이만 휴대폰에 남습니다. 손금선은 앱이 찾은 자리를 사용자가 손가락으로 고친 뒤 모양을 고릅니다(`src/palm-lines.ts`). 모델 파일 `public/vision/palm_lines.onnx`가 있으면 모델로, 없으면 어두운 주름을 따라 찾습니다. 모델은 [palm-line-reader](https://github.com/samuelwbarber/palm-line-reader)의 `student_fp16.onnx`를 `scripts/shrink-palm-model.py`로 받는 사진 크기만 384로 줄인 것이며(계산은 `src/palm.worker.ts`), 원본 라이선스는 `public/vision/palm_lines.LICENSE.txt`(MIT)에 있습니다. 다만 원본이 모델 파일의 사용 조건을 따로 적지 않았고 학습에 인터넷 게시판 사진을 써서, 상업용으로 쓰기 전에는 원작자 확인이 필요합니다. 판정 기준은 공개 시험 사진 몇 장으로 잡은 값입니다.
+- 타로 앞면 그림(`public/tarot/00~21.webp`)은 1909년 원조판(그림: Pamela Colman Smith)으로, 보호 기간이 끝난 [위키미디어 공용](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck) 자료를 폭 400px로 줄인 것입니다. 나중에 색을 새로 입힌 판은 권리를 주장하는 회사가 있어 쓰지 않으며, 상품 이름도 앱에 내세우지 않습니다.
 - 관상과 손금은 민속 해석을 재미로 보여 주는 기능이며 건강·성격·수명이나 중요한 결정을 대신하지 않습니다.
 - "태어난 시간"의 12시(자시~해시)는 구간의 가운데 시각으로 계산합니다. 야자시 구분이 필요하면 정확한 시각을 입력합니다.
 - 기념일의 음력 윤달은 아직 고를 수 없습니다(평달 기준).

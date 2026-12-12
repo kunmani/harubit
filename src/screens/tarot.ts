@@ -1,10 +1,9 @@
 import { call } from "../engine";
-import { icon, withIcon, type IconName } from "../icons";
+import { icon, withIcon } from "../icons";
 import { localDate, save, state, type TarotCard } from "../store";
 import { button, card, choices, h, shareButton, speakButton, toast } from "../ui";
 import { advice } from "./today";
 
-const ROMAN = ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"];
 const TOPICS: [string, string][] = [["오늘 하루", "오늘 하루"], ["건강", "건강"], ["금전", "금전"], ["인간관계", "가족·사람"], ["선택·결정", "선택"]];
 let count = 1;
 let topic = "오늘 하루";
@@ -16,13 +15,10 @@ function backFace(): HTMLElement {
   return face;
 }
 
-/** 앞면: 밝은 종이에 카드마다 다른 색과 그림, 이름 */
+/** 앞면: 1909년 원조판 그림(저작권 보호 기간이 끝남) — public/tarot/00~21.webp */
 function frontFace(c: TarotCard, reversed: boolean): HTMLElement {
   const face = h("div", { class: `tarot-card front${reversed ? " reversed" : ""}` },
-    h("span", { class: "roman" }, ROMAN[c.id] ?? ""),
-    h("span", { class: "art" }, icon(`t${c.id}` as IconName)),
-    h("span", { class: "plate" }, c.name));
-  face.style.setProperty("--hue", String((c.id * 47) % 360));
+    h("img", { src: `./tarot/${String(c.id).padStart(2, "0")}.webp`, alt: "" }));
   face.setAttribute("aria-hidden", "true");
   return face;
 }
