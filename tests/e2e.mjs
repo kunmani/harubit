@@ -98,6 +98,7 @@ try {
   const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
   if (menuColumns !== 3) errors.push(`바로 가기 메뉴가 세 칸이 아님: ${menuColumns}`);
   if ((await page.locator(".nav-strip button").count()) !== 3) errors.push("바로 가기 메뉴가 세 칸이 아님");
+  const tabsWidth = await page.locator("#tabs").evaluate((node) => node.getBoundingClientRect().width);
   const swipe = async (dx) => page.locator("#app").evaluate((node, distance) => {
     const start = { identifier: 7, target: node, clientX: distance < 0 ? 300 : 80, clientY: 260 };
     const move = { identifier: 7, target: node, clientX: start.clientX + distance * 0.55, clientY: 261 };
@@ -106,7 +107,20 @@ try {
     node.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [new Touch(move)], changedTouches: [new Touch(move)] }));
     node.dispatchEvent(new TouchEvent("touchend", { bubbles: true, changedTouches: [new Touch(end)] }));
   }, dx);
+  await swipe(-30);
+  if (!page.url().endsWith("#today") && !page.url().endsWith("/")) errors.push("짧은 쓸기로 탭이 바뀜");
+  const cancelSwipe = await page.locator("#app").evaluate((node) => {
+    const start = new Touch({ identifier: 9, target: node, clientX: 280, clientY: 260 });
+    const move = new Touch({ identifier: 9, target: node, clientX: 120, clientY: 261 });
+    node.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [start], changedTouches: [start] }));
+    node.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [move], changedTouches: [move] }));
+    node.dispatchEvent(new TouchEvent("touchcancel", { bubbles: true, changedTouches: [move] }));
+    return node.style.transform;
+  });
+  if (cancelSwipe) errors.push("취소한 쓸기 뒤 화면 이동 값이 남음");
   await swipe(-150);
+  const afterSwipeWidth = await page.locator("#tabs").evaluate((node) => node.getBoundingClientRect().width);
+  if (Math.abs(afterSwipeWidth - tabsWidth) > 1) errors.push(`쓸기 중 하단 메뉴 폭이 변함: ${tabsWidth} → ${afterSwipeWidth}`);
   await must("이번 주 흐름");
   if (await page.locator("#app").getAttribute("data-slide") !== "next") errors.push("다음 탭 움직임 표시가 없음");
   await swipe(150);

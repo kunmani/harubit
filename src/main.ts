@@ -88,12 +88,12 @@ function tabLink(key: Exclude<Route, "calendar" | "settings">, active: boolean):
 }
 
 function enableTabSwipes(): void {
-  let start: { x: number; y: number; time: number; id: number; dx: number; horizontal: boolean } | null = null;
+  let start: { x: number; y: number; time: number; id: number; horizontal: boolean } | null = null;
   const blocked = "button, a, input, select, textarea, summary, dialog, canvas, .deck, .fan, .scan-view, .strip, .toc";
   app.addEventListener("touchstart", (event) => {
     const touch = event.touches[0];
     if (event.touches.length !== 1 || !touch || (event.target as Element).closest(blocked)) return void (start = null);
-    start = { x: touch.clientX, y: touch.clientY, time: Date.now(), id: touch.identifier, dx: 0, horizontal: false };
+    start = { x: touch.clientX, y: touch.clientY, time: Date.now(), id: touch.identifier, horizontal: false };
   }, { passive: true });
   app.addEventListener("touchmove", (event) => {
     if (!start || event.touches.length !== 1) return;
@@ -104,9 +104,6 @@ function enableTabSwipes(): void {
     if (!start.horizontal && Math.abs(dx) > 12 && Math.abs(dx) > dy * 1.5) start.horizontal = true;
     if (!start.horizontal) return;
     event.preventDefault();
-    start.dx = Math.max(-100, Math.min(100, dx * 0.55));
-    app.style.transform = `translate3d(${start.dx}px, 0, 0)`;
-    app.style.opacity = String(1 - Math.min(Math.abs(start.dx) / 500, 0.12));
   }, { passive: false });
   const finish = (event: TouchEvent) => {
     if (!start) return;
@@ -114,10 +111,8 @@ function enableTabSwipes(): void {
     if (!touch && event.type !== "touchcancel") return;
     const from = start;
     start = null;
-    app.style.removeProperty("transform");
-    app.style.removeProperty("opacity");
     if (event.type === "touchcancel" || !from.horizontal || Date.now() - from.time > 1200) return;
-    const dx = touch ? touch.clientX - from.x : from.dx;
+    const dx = touch ? touch.clientX - from.x : 0;
     const dy = touch ? touch.clientY - from.y : 0;
     if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
     if (tabs.hidden || document.querySelector("dialog[open]")) return;
@@ -129,32 +124,6 @@ function enableTabSwipes(): void {
   };
   app.addEventListener("touchend", finish, { passive: true });
   app.addEventListener("touchcancel", finish, { passive: true });
-}
-
-/** 카카오톡처럼 화면 높이가 달라지는 브라우저에서도 하단 메뉴를 실제 보이는 자리 위에 둔다. */
-function pinBottomTabs(): void {
-  const viewport = window.visualViewport;
-  let frame = 0;
-  const place = () => {
-    if (!viewport) {
-      tabs.style.removeProperty("top");
-      tabs.style.removeProperty("bottom");
-      return;
-    }
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const top = viewport.offsetTop + viewport.height - tabs.offsetHeight - 10;
-      tabs.style.bottom = "auto";
-      tabs.style.top = `${Math.round(top)}px`;
-    });
-  };
-  if (!viewport) return;
-  viewport.addEventListener("resize", place);
-  viewport.addEventListener("scroll", place);
-  addEventListener("resize", place);
-  addEventListener("hashchange", place);
-  new ResizeObserver(place).observe(app);
-  place();
 }
 
 const skeleton = () => {
@@ -217,9 +186,10 @@ async function show(): Promise<void> {
   const key = route();
   const page = key === "calendar" ? "reading" : key;
   const nextPage = TABS.find((item) => item === page);
+  let slide = "";
   delete app.dataset.slide;
   if (nextPage && lastPage && nextPage !== lastPage) {
-    app.dataset.slide = TABS.indexOf(nextPage) > TABS.indexOf(lastPage) ? "next" : "previous";
+    slide = TABS.indexOf(nextPage) > TABS.indexOf(lastPage) ? "next" : "previous";
   }
   if (nextPage) lastPage = nextPage;
   const { title, render } = ROUTES[key];
@@ -238,6 +208,7 @@ async function show(): Promise<void> {
     if (mine !== turn) return;
     app.dataset.route = key;
     app.replaceChildren(heading, ...nodes);
+    if (slide) app.dataset.slide = slide;
     if (applyPendingUpdate()) return;
     scrollTo(0, 0);
     track(ROUTES[key].label);
@@ -252,7 +223,6 @@ async function show(): Promise<void> {
 async function start(): Promise<void> {
   watchErrors();
   enableTabSwipes();
-  pinBottomTabs();
   if (recoveredStorage()) toast("손상되거나 예전 자료 일부를 읽지 못해 기본값으로 복구했어요. 설정에서 가족 정보를 확인해 주세요.");
   // 시작 화면과 생일을 넣는 동안 계산 도구를 미리 받아 둔다.
   const warm = call("seasons", { today: localDate() }).catch(() => {});
