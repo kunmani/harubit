@@ -38,6 +38,20 @@ let started = false;
 let revisit = false;
 let shownDate = localDate();
 let lastPage: (typeof TABS)[number] | null = null;
+let pendingUpdate = false;
+
+function usingScreen(): boolean {
+  const active = document.activeElement;
+  return !!document.querySelector("dialog[open], .camera, .profile-form") ||
+    !!active?.matches("input:not([type='hidden']), textarea, select");
+}
+
+function applyPendingUpdate(): boolean {
+  if (!pendingUpdate || usingScreen()) return false;
+  pendingUpdate = false;
+  location.reload();
+  return true;
+}
 
 const route = (): Route => {
   const key = location.hash.slice(1);
@@ -202,6 +216,7 @@ async function show(): Promise<void> {
     if (mine !== turn) return;
     app.dataset.route = key;
     app.replaceChildren(heading, ...nodes);
+    if (applyPendingUpdate()) return;
     scrollTo(0, 0);
     track(ROUTES[key].label);
   } catch (error) {
@@ -229,6 +244,7 @@ async function start(): Promise<void> {
 
 addEventListener("hashchange", async () => {
   await receive();
+  if (applyPendingUpdate()) return;
   revisit = false;
   void show();
 });
@@ -241,7 +257,9 @@ addEventListener("redraw", () => void show());
 addEventListener("profiles-empty", () => void show());
 // 켜 둔 채 날짜가 바뀌면 새 날의 운세로 다시 그린다.
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && state.profiles.length && shownDate !== localDate()) void show();
+  if (document.hidden) return;
+  applyPendingUpdate();
+  if (state.profiles.length && shownDate !== localDate()) void show();
 });
 // 새 파일이 자리를 잡으면 같은 화면에서 자동으로 한 번만 다시 열어 예전 화면을 오래 보여주지 않는다.
 function saveForOffline(): void {
@@ -249,7 +267,12 @@ function saveForOffline(): void {
   const sw = navigator.serviceWorker;
   let had = !!sw.controller;
   sw.addEventListener("controllerchange", () => {
-    if (had) location.reload();
+    if (had) {
+      if (usingScreen()) {
+        pendingUpdate = true;
+        toast("새 화면을 준비했어요. 지금 쓰는 일을 마친 뒤 다른 메뉴로 가면 바꿉니다.");
+      } else location.reload();
+    }
     had = true;
   });
   void sw.register("./sw.js").then((reg) => {

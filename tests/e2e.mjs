@@ -55,6 +55,13 @@ try {
   const year = await page.getByLabel("태어난 해").inputValue();
   if (year !== "1980") errors.push(`태어난 해 기본값 ${year}`);
   await page.getByLabel("이름 또는 별명").fill("순자");
+  await page.waitForTimeout(2500);
+  const updateDuringEdit = await page.evaluate(() => {
+    navigator.serviceWorker.dispatchEvent(new Event("controllerchange"));
+    return new Promise((resolve) => setTimeout(() => resolve(document.querySelector('input[aria-label="이름 또는 별명"]')?.value), 150));
+  });
+  if (updateDuringEdit !== "순자") errors.push("업데이트 때문에 쓰던 이름이 사라짐");
+  await must("새 화면을 준비했어요");
   await page.getByRole("button", { name: "음력" }).click();
   await page.getByLabel("태어난 해").fill("19");
   await page.getByRole("button", { name: "저장하기" }).click();
@@ -64,7 +71,12 @@ try {
   await page.getByLabel("월", { exact: true }).selectOption("3");
   await page.getByLabel("일", { exact: true }).selectOption("15");
   await page.getByLabel("태어난 시간").selectOption("8");
-  await page.getByRole("button", { name: "저장하기" }).click();
+  await Promise.all([
+    page.waitForEvent("framenavigated"),
+    page.getByRole("button", { name: "저장하기" }).click(),
+  ]);
+  await must("시작하기");
+  await page.getByRole("button", { name: "시작하기" }).click();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`첫 계산까지 ${Date.now() - t}ms`);
   // 앱을 연 첫날에는 덕담이 한 번 올라온다.

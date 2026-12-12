@@ -106,7 +106,7 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
     done();
   }, "btn big");
 
-  return card(existing ? "정보 고치기" : "태어난 날을 알려주세요",
+  const form = card(existing ? "정보 고치기" : "태어난 날을 알려주세요",
     field("이름 또는 별명", name),
     h("p", { class: "label" }, "성별"),
     choices<Profile["gender"]>("성별", [["여", "여성"], ["남", "남성"]], p.gender, (v) => (p.gender = v)),
@@ -129,4 +129,6 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
     field("태어난 곳", select([...new Set([...CITIES, p.city])].map((c) => [c, c]), p.city, (v) => (p.city = v))),
     submit,
     h("p", { class: "note" }, icon("lock"), " 입력한 정보는 이 휴대폰에만 저장되고 밖으로 보내지 않습니다."));
+  form.classList.add("profile-form");
+  return form;
 }
