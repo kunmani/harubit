@@ -4,8 +4,8 @@ import type { Drawing, Stroke } from "./drawing";
 import { findLines, LINE_KEYS, smooth, type LineKey, type Palm } from "./palm-lines";
 
 /** 부위마다 0·1·2 세 단계(손 벌림만 0·1). 풀이 문장은 discovery-text.ts가 붙인다. */
-export type FaceShape = { shape: number; eyes: number; gap: number; nose: number; mouth: number; brow: number; smile: boolean; upper: number; middle: number; lower: number };
-export type HandShape = { spread: number; finger: number; palm: number; ring: number };
+export type FaceShape = { shape: number; eyes: number; gap: number; nose: number; mouth: number; brow: number; lips: number; philtrum: number; jaw: number; smile: boolean; upper: number; middle: number; lower: number };
+export type HandShape = { spread: number; finger: number; palm: number; ring: number; thumb: number };
 export type { Kind };
 /** photo는 화면에 잠깐 보여 주는 용도이며 저장하지 않는다. */
 export type Scan<T> = { shape: T; drawing: Drawing; photo: string };
@@ -136,6 +136,7 @@ function faceStrokes(p: Point[]): Stroke[] {
     line("eyes", pick(p, [33, 160, 158, 133, 153, 144, 33])), line("eyes", pick(p, [362, 385, 387, 263, 373, 380, 362])),
     line("nose", pick(p, [168, 6, 197, 195, 5, 4])), line("nose", pick(p, [98, 97, 2, 326, 327])),
     line("mouth", pick(p, [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146, 61])),
+    line("philtrum", pick(p, [2, 0])), line("jaw", pick(p, [172, 136, 150, 149, 176, 148, 152, 377, 400, 378, 379, 365, 397])),
     line("third", across(10)), line("third", across(9), "상정"), line("third", across(2), "중정"), line("third", across(152), "하정"),
   ];
 }
@@ -147,6 +148,7 @@ function handStrokes(p: Point[]): Stroke[] {
   const start = mix(p[5], p[2], 0.45);
   return [
     ...[[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20], [0, 5, 9, 13, 17, 0]].map((ids) => line("outline", pick(p, ids))),
+    line("thumb", pick(p, [1, 2, 3, 4])),
     line("heart", curve(outer(mix(p[17], p[0], 0.22)), mix(p[13], p[0], 0.27), mix(mix(p[5], p[9], 0.5), p[0], 0.13)), "감정선"),
     line("head", curve(mix(p[17], p[0], 0.52), mix(p[9], p[0], 0.42), start), "두뇌선"),
     line("life", curve(start, mix(p[9], p[0], 0.58), mix(p[0], p[1], 0.3)), "생명선"),
@@ -194,6 +196,10 @@ function faceShape(landmarks: NormalizedLandmark[], smiles: number[], size: Size
     nose: level(d(168, 2) / height, 0.27, 0.31),
     mouth: level(d(61, 291) / width, 0.41, 0.5),
     brow: level((d(105, 159) + d(334, 386)) / 2 / height, 0.093, 0.108),
+    // 새 항목의 기준은 공개 시험 사진(얼굴 9장)의 값으로 잡은 1차 값이다.
+    lips: level((d(0, 13) + d(14, 17)) / height, 0.072, 0.092),
+    philtrum: level(d(2, 0) / height, 0.059, 0.075),
+    jaw: level(d(172, 397) / width, 0.8, 0.84),
     smile: smiles.reduce((sum, score) => sum + score, 0) / Math.max(1, smiles.length) > 0.3,
     upper: third(0, 0.21), middle: third(1, 0.38), lower: third(2, 0.41),
   };
@@ -235,6 +241,7 @@ export async function readHand(image: HTMLCanvasElement): Promise<HandScan> {
     finger: level(length(9) / reach, 1.08, 1.22),
     palm: level(d(5, 17) / reach, 0.68, 0.78),
     ring: level(length(13) / Math.max(1, length(5)), 0.97, 1.04),
+    thumb: level(length(1) / reach, 0.98, 1.17),
   };
   // 손목에서 본 검지와 새끼손가락의 도는 방향. 손바닥이면 오른손은 음수, 왼손은 양수다(좌우를 뒤집지 않은 사진 기준).
   const turn = Math.sign((p[5].x - p[0].x) * (p[17].y - p[0].y) - (p[5].y - p[0].y) * (p[17].x - p[0].x));

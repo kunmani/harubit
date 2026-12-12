@@ -38,9 +38,7 @@ export function inKakao(): boolean {
 
 export function leaveKakao(): void {
   const url = new URL("./", document.baseURI).href + packed();
-  location.href = device().os === "android"
-    ? `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=com.android.chrome;end`
-    : `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
+  location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
 }
 
 /** 링크를 열자마자 한 번만 넘긴다. 되돌아온 사람은 그대로 쓸 수 있다. */

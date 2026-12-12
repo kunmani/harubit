@@ -99,8 +99,8 @@ async function monthCard(): Promise<HTMLElement> {
     const mine = ++latest;
     try {
       const next = await monthCard();
-      // 앞선 요청이 이미 바꿔 놓았을 수 있어, 지금 화면에 있는 달력을 찾아 바꾼다.
-      if (mine === latest) document.querySelector(".card.month")?.replaceWith(next);
+      // 다른 화면으로 가서 이 달력이 사라졌으면 늦게 온 결과를 놓지 않는다.
+      if (mine === latest && section.isConnected) section.replaceWith(next);
     } catch (error) {
       toast((error as Error).message);
     }

@@ -3,7 +3,7 @@ import { sendDiscoveryCard } from "../card-image";
 import { mascotFor, type ElementKey, type Mascot } from "../character";
 import { chartFor } from "../chart";
 import {
-  BASICS, compareHands, faceReading, fortunes, handReading, lifeStages, PALM_LINES, SIDES, withMine,
+  BASICS, compareHands, faceReading, fortunes, handReading, lifeStages, overall, PALM_LINES, SIDES, withMine,
   type Reading, type Trait,
 } from "../discovery-text";
 import { drawingView } from "../drawing";
@@ -103,11 +103,12 @@ function showRecord(ctx: Ctx, r: Discovery): void {
       view.node.closest("section")!.scrollIntoView({ block: "start", behavior: "smooth" });
       hint.textContent = `지금 표시한 곳: ${t.label}${kind === "hand" && t.part !== "outline" ? " (앱이 찾은 자리라 틀릴 수 있어요)" : ""}`;
     }, "trait");
-    row.append(h("small", {}, t.label), h("b", {}, t.trait), h("span", {}, t.text));
+    row.append(h("small", {}, t.label), h("b", {}, t.trait), h("span", {}, t.text), ...(t.more ? [h("span", {}, t.more)] : []));
     return row;
   };
 
   const sections: HTMLElement[] = [];
+  if (reading && kind) sections.push(card("총평", ...overall(kind, r.element ?? "토", reading.traits).map((text) => h("p", {}, text))));
   if (r.levels && kind === "face") {
     const stages = lifeStages(r.levels, new Date().getFullYear() - ctx.profile.year);
     const now = stages.find((s) => s.now)!;
@@ -275,7 +276,7 @@ function chooser(ctx: Ctx, kind: Kind, side: Side = "right"): void {
     button("← 처음으로", () => home(ctx), "btn ghost back"),
     card(isFace ? "얼굴로 알아보기" : "손금으로 알아보기",
       h("p", { class: "lead" }, isFace
-        ? "윤곽을 찾아 여섯 곳과 삼정을 재고, 옛 관상 말로 풀어 드려요."
+        ? "윤곽을 찾아 아홉 곳과 삼정을 재고, 옛 관상 말로 풀어 드려요."
         : "손 모양을 재고 손금선 세 개를 찾아 드려요. 선이 다르면 손가락으로 맞춘 뒤 골라 주세요."),
       ...(isFace ? [] : [h("p", { class: "label" }, "어느 손을 볼까요?"),
         choices<Side>("어느 손", [["left", "왼손 · 타고난 것"], ["right", "오른손 · 만들어 가는 것"]], hand, (v) => (hand = v))]),

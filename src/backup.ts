@@ -16,7 +16,8 @@ export function exportBackup(): void {
 const int = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 const text = (v: unknown) => typeof v === "string" && v.length > 0 && v.length <= 40;
 const safeId = (v: unknown): v is string =>
-  typeof v === "string" && text(v) && !["__proto__", "prototype", "constructor"].includes(v);
+  typeof v === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(v) &&
+  !["__proto__", "prototype", "constructor"].includes(v);
 const isCalendar = (v: unknown) => v === "solar" || v === "lunar";
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 

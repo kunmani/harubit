@@ -88,18 +88,125 @@ const DEFAULTS: State = {
   discoveries: {},
 };
 
+const record = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+const integer = (value: unknown, min: number, max: number): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
+const stringMap = (value: unknown): value is Record<string, string> =>
+  record(value) && Object.values(value).every((item) => typeof item === "string");
+const isProfile = (value: unknown): value is Profile => record(value) &&
+  typeof value.id === "string" && typeof value.name === "string" &&
+  (value.calendar === "solar" || value.calendar === "lunar") && typeof value.leap === "boolean" &&
+  integer(value.year, 1900, 2100) && integer(value.month, 1, 12) && integer(value.day, 1, 31) &&
+  (value.hour === null || integer(value.hour, 0, 23)) && integer(value.minute, 0, 59) &&
+  (value.sijin === undefined || typeof value.sijin === "boolean") &&
+  (value.gender === "남" || value.gender === "여") && typeof value.city === "string";
+const isAnniversary = (value: unknown): value is Anniversary => record(value) &&
+  typeof value.id === "string" && typeof value.title === "string" &&
+  (value.calendar === "solar" || value.calendar === "lunar") &&
+  integer(value.month, 1, 12) && integer(value.day, 1, 31);
+const isDiscovery = (value: unknown): value is Discovery => record(value) &&
+  typeof value.id === "string" && ["face", "hand", "quiz"].includes(String(value.kind)) &&
+  typeof value.title === "string" && typeof value.text === "string" && typeof value.date === "string";
+const isDiscoveryMap = (value: unknown): value is Record<string, Discovery[]> => record(value) &&
+  Object.values(value).every((list) => Array.isArray(list) && list.every(isDiscovery));
+const isDiary = (value: unknown): value is Diary => record(value) &&
+  Object.values(value).every((book) => record(book) && Object.values(book).every((entry) =>
+    record(entry) && ["good", "soso", "hard"].includes(String(entry.mood)) &&
+    typeof entry.memo === "string" && typeof entry.score === "number"));
+let storageRecovered = false;
+
+const freshState = (): State => ({
+  ...DEFAULTS,
+  profiles: [],
+  anniversaries: [],
+  draws: { date: "", byKey: {} },
+  diary: {},
+  cookies: {},
+  streak: { count: 0, last: "" },
+  mascotCache: {},
+  discoveries: {},
+});
+
+function recover(saved: unknown): State {
+  if (!record(saved)) {
+    storageRecovered = true;
+    return freshState();
+  }
+  const next = freshState();
+  if (saved.profiles === undefined) next.profiles = [];
+  else if (Array.isArray(saved.profiles)) next.profiles = saved.profiles.filter(isProfile);
+  else storageRecovered = true;
+  if (saved.anniversaries === undefined) next.anniversaries = [];
+  else if (Array.isArray(saved.anniversaries)) next.anniversaries = saved.anniversaries.filter(isAnniversary);
+  else storageRecovered = true;
+  if (saved.activeId === undefined) next.activeId = null;
+  else if (typeof saved.activeId === "string" || saved.activeId === null) next.activeId = saved.activeId;
+  else storageRecovered = true;
+  if (saved.textSize === undefined) next.textSize = DEFAULTS.textSize;
+  else if (["normal", "large", "xlarge"].includes(String(saved.textSize))) next.textSize = saved.textSize as State["textSize"];
+  else storageRecovered = true;
+  if (saved.speechRate === undefined) next.speechRate = DEFAULTS.speechRate;
+  else if (typeof saved.speechRate === "number" && saved.speechRate >= 0.5 && saved.speechRate <= 2) next.speechRate = saved.speechRate;
+  else storageRecovered = true;
+  if (saved.focus === undefined) next.focus = DEFAULTS.focus;
+  else if (["", "health", "money", "family", "love", "friend"].includes(String(saved.focus))) next.focus = saved.focus as State["focus"];
+  else storageRecovered = true;
+  if (saved.theme === undefined) next.theme = DEFAULTS.theme;
+  else if (["light", "dark", "auto"].includes(String(saved.theme))) next.theme = saved.theme as State["theme"];
+  else storageRecovered = true;
+  if (saved.depth === undefined) next.depth = DEFAULTS.depth;
+  else if (["full", "short"].includes(String(saved.depth))) next.depth = saved.depth as State["depth"];
+  else if (saved.depth !== undefined) storageRecovered = true;
+  if (typeof saved.shortToday === "boolean") next.shortToday = saved.shortToday;
+  else if (saved.shortToday === undefined && saved.depth !== undefined) next.depth = DEFAULTS.depth;
+  else if (saved.shortToday !== undefined) storageRecovered = true;
+  if (saved.draws === undefined) next.draws = freshState().draws;
+  else if (record(saved.draws) && typeof saved.draws.date === "string" && record(saved.draws.byKey))
+    next.draws = saved.draws as State["draws"];
+  else storageRecovered = true;
+  if (saved.diary === undefined) next.diary = {};
+  else if (isDiary(saved.diary)) next.diary = saved.diary;
+  else storageRecovered = true;
+  if (saved.cookies === undefined) next.cookies = {};
+  else if (stringMap(saved.cookies)) next.cookies = saved.cookies;
+  else storageRecovered = true;
+  if (saved.lastBackup === undefined) next.lastBackup = DEFAULTS.lastBackup;
+  else if (typeof saved.lastBackup === "string") next.lastBackup = saved.lastBackup;
+  else storageRecovered = true;
+  if (saved.backupDismissed === undefined) next.backupDismissed = DEFAULTS.backupDismissed;
+  else if (typeof saved.backupDismissed === "string") next.backupDismissed = saved.backupDismissed;
+  else storageRecovered = true;
+  if (saved.streak === undefined) next.streak = freshState().streak;
+  else if (record(saved.streak) && integer(saved.streak.count, 0, 100000) && typeof saved.streak.last === "string")
+    next.streak = saved.streak as State["streak"];
+  else storageRecovered = true;
+  if (saved.mascotCache === undefined) next.mascotCache = {};
+  else if (stringMap(saved.mascotCache)) next.mascotCache = saved.mascotCache;
+  else storageRecovered = true;
+  if (saved.discoveries === undefined) next.discoveries = {};
+  else if (isDiscoveryMap(saved.discoveries)) next.discoveries = saved.discoveries;
+  else storageRecovered = true;
+  if (!next.shortToday) next.depth = DEFAULTS.depth;
+  if (Array.isArray(saved.profiles) && next.profiles.length !== saved.profiles.length) storageRecovered = true;
+  if (Array.isArray(saved.anniversaries) && next.anniversaries.length !== saved.anniversaries.length) storageRecovered = true;
+  if (!next.profiles.some((p) => p.id === next.activeId)) next.activeId = next.profiles[0]?.id ?? null;
+  return next;
+}
+
 function load(): State {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    // 예전에는 「자세히」가 기본이라 그대로 저장된 휴대폰은 오늘 화면이 아주 길다. 한 번만 되돌린다.
-    if (!saved.shortToday) delete saved.depth;
-    return { ...DEFAULTS, ...saved };
+    const raw = localStorage.getItem(KEY);
+    return raw ? recover(JSON.parse(raw)) : freshState();
   } catch {
-    return { ...DEFAULTS };
+    storageRecovered = true;
+    return freshState();
   }
 }
 
 export const state = load();
+/** 읽지 못한 저장 칸이 있어 기본값으로 복구했는지. 처음 화면에서 한 번 알린다. */
+export const recoveredStorage = () => storageRecovered;
 /** 저장에 성공했는지 돌려주고, 휴대폰 저장 공간이 가득 찼으면 화면에 알린다. */
 export function save(next: State = state): boolean {
   try {

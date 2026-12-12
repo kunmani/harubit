@@ -12,13 +12,16 @@ export function liveCamera(kind: Kind, onShot: (photo: HTMLCanvasElement) => voi
   let stream: MediaStream | null = null;
   let timer = 0;
   let done = false;
+  let request = 0;
   let facing: "user" | "environment" = kind === "face" ? "user" : "environment";
 
   const stop = () => {
     done = true;
+    request++;
     removeEventListener("hashchange", stop);
     clearTimeout(timer);
     stream?.getTracks().forEach((t) => t.stop());
+    stream = null;
     document.removeEventListener("visibilitychange", hidden);
   };
   const hidden = () => { if (document.hidden) { stop(); onClose(); } };
@@ -40,7 +43,7 @@ export function liveCamera(kind: Kind, onShot: (photo: HTMLCanvasElement) => voi
     ctx.lineJoin = "round";
     for (const s of strokes ?? []) {
       // 손금선은 여기서는 어림일 뿐이라 그리지 않는다. 찍은 뒤에 실제 선을 찾는다.
-    if (["third", "heart", "head", "life"].includes(s.part)) continue;
+    if (["third", "philtrum", "jaw", "thumb", "heart", "head", "life"].includes(s.part)) continue;
       ctx.strokeStyle = "#5ef2c2";
       ctx.beginPath();
       for (let i = 0; i + 1 < s.pts.length; i += 2) ctx[i ? "lineTo" : "moveTo"](s.pts[i], s.pts[i + 1]);
@@ -71,21 +74,37 @@ export function liveCamera(kind: Kind, onShot: (photo: HTMLCanvasElement) => voi
   };
 
   async function open(): Promise<void> {
+    const mine = ++request;
     // 전체 화면 창으로 열어 아래 메뉴가 「찍기」를 가리지 않게 한다.
     if (!box.open && box.isConnected) box.showModal();
     stream?.getTracks().forEach((t) => t.stop());
+    stream = null;
+    video.srcObject = null;
+    shot.disabled = true;
+    change.disabled = true;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } } });
+      const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } } });
+      if (done || mine !== request) {
+        next.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      stream = next;
     } catch {
+      if (done || mine !== request) return;
       stop();
       return onFail();
+    } finally {
+      if (mine === request && !done) change.disabled = false;
     }
-    if (done) return stream.getTracks().forEach((t) => t.stop());
     stage.classList.toggle("mirror", facing === "user");
     video.srcObject = stream;
     await video.play().catch(() => {});
   }
 
+  const change = button("앞·뒤 카메라 바꾸기", () => {
+    facing = facing === "user" ? "environment" : "user";
+    void open();
+  }, "btn camera-btn");
   const box = h("dialog", { class: "camera" },
     h("div", { class: "camera-top" },
       h("h2", {}, kind === "face" ? "얼굴을 맞춰 주세요" : "손바닥을 맞춰 주세요"),
@@ -93,7 +112,7 @@ export function liveCamera(kind: Kind, onShot: (photo: HTMLCanvasElement) => voi
     stage, status,
     h("div", { class: "camera-bottom" },
       shot,
-      button("앞·뒤 카메라 바꾸기", () => { facing = facing === "user" ? "environment" : "user"; void open(); }, "btn camera-btn")));
+      change));
   box.setAttribute("aria-label", "사진 찍기");
   // 휴대폰의 뒤로 버튼으로 닫아도 카메라를 끈다.
   box.oncancel = () => { stop(); onClose(); };

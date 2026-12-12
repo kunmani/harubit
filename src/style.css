@@ -599,6 +599,7 @@ select.who { font-size: min(0.88rem, 4.2vw); }
 .scan-view.photo polyline { stroke: #5ef2c2; }
 .scan-view text { fill: var(--text); stroke: var(--card); paint-order: stroke; font-weight: 800; }
 .scan-view.photo text { fill: #fff; stroke: #000a; }
+.scan-view .part-philtrum:not(.on), .scan-view .part-jaw:not(.on), .scan-view .part-thumb:not(.on) { display: none; }
 .scan-view .part-third polyline { stroke-dasharray: 2 2; opacity: 0.6; }
 .scan-view .part-heart polyline, .scan-view .part-head polyline, .scan-view .part-life polyline { stroke: #e8a100; stroke-dasharray: 3 2; }
 .scan-view .stroke.on polyline { stroke: #ff3d7f; stroke-width: 14px; opacity: 1; stroke-dasharray: none; }
@@ -607,6 +608,7 @@ select.who { font-size: min(0.88rem, 4.2vw); }
 .trait small { display: inline-block; min-width: 6.5em; color: var(--sub); font-weight: 700; }
 .trait b { color: var(--brand); }
 .trait span { display: block; }
+.trait span + span { margin-top: 0.25rem; color: var(--sub); }
 .fold > summary { font-weight: 800; min-height: 2rem; cursor: pointer; }
 .basic h3, .stage b { margin: 0.7rem 0 0.1rem; font-size: 0.98rem; }
 .basic p, .stage p { margin: 0.1rem 0 0; }

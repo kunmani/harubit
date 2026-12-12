@@ -14,7 +14,7 @@ import { applyAppearance, backupPicker, renderSettings } from "./screens/setting
 import { renderFun } from "./screens/fun";
 import { landing } from "./screens/landing";
 import { renderToday } from "./screens/today";
-import { activeProfile, localDate, save, state } from "./store";
+import { activeProfile, localDate, recoveredStorage, save, state } from "./store";
 import { recordError, track, watchErrors } from "./usage";
 import { brandMark, button, card, h, segmented, settingsLink, stopSpeaking, toast, whoPicker } from "./ui";
 
@@ -131,6 +131,7 @@ async function show(): Promise<void> {
 
 async function start(): Promise<void> {
   watchErrors();
+  if (recoveredStorage()) toast("손상되거나 예전 자료 일부를 읽지 못해 기본값으로 복구했어요. 설정에서 가족 정보를 확인해 주세요.");
   // 시작 화면과 생일을 넣는 동안 계산 도구를 미리 받아 둔다.
   const warm = call("seasons", { today: localDate() }).catch(() => {});
   // 저장용 작업은 그 뒤에 시작해야 같은 파일을 두 번 받지 않는다.

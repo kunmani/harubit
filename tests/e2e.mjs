@@ -148,8 +148,26 @@ try {
   if (kept < 3) errors.push(`사진 인식 파일이 저장되지 않음: ${kept}`);
   await page.getByRole("button", { name: "처음으로" }).click();
   await page.getByRole("button", { name: "얼굴로 알아보기" }).click();
+  await page.evaluate(() => {
+    const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    let calls = 0;
+    window.__cameraStreams = [];
+    window.__restoreCamera = () => { navigator.mediaDevices.getUserMedia = original; };
+    navigator.mediaDevices.getUserMedia = async (...args) => {
+      const stream = await original(...args);
+      calls++;
+      await new Promise((resolve) => setTimeout(resolve, calls === 1 ? 400 : 10));
+      window.__cameraStreams.push(stream);
+      return stream;
+    };
+  });
   await page.getByRole("button", { name: "얼굴 사진 찍기" }).click();
   await page.locator("dialog.camera[open]").waitFor();
+  // 빠르게 앞·뒤 카메라를 바꿔도 예전 요청이 새 요청을 덮지 않고 모두 꺼져야 한다.
+  await page.getByRole("button", { name: "앞·뒤 카메라 바꾸기" }).evaluate((button) => {
+    button.onclick?.(new MouseEvent("click"));
+    button.onclick?.(new MouseEvent("click"));
+  });
   await page.getByText("얼굴을 화면 가운데에 맞춰 주세요").waitFor({ timeout: 60000 });
   const covered = await page.evaluate(() => {
     const tabs = document.getElementById("tabs").getBoundingClientRect();
@@ -158,6 +176,11 @@ try {
   if (!covered) errors.push("카메라 화면에서 아래 메뉴가 가려지지 않음");
   await shot("2-camera");
   await page.locator("dialog.camera").getByRole("button", { name: "닫기" }).click();
+  const cameraClosed = await page.evaluate(() => {
+    window.__restoreCamera();
+    return window.__cameraStreams.every((stream) => stream.getTracks().every((track) => track.readyState === "ended"));
+  });
+  if (!cameraClosed) errors.push("카메라를 닫아도 켜진 영상이 남음");
   await page.getByRole("button", { name: "처음으로" }).first().click();
   await page.getByRole("button", { name: "손금으로 알아보기" }).click();
   await page.locator('input[type="file"][accept="image/*"]').last().setInputFiles({ name: "blank.png", mimeType: "image/png", buffer: blank });
@@ -496,6 +519,20 @@ try {
     await page.locator("details.row summary").first().click();
     await page.getByRole("button", { name: "지우기" }).first().click();
   }
+  await must("태어난 날을 알려주세요");
+
+  // 저장 자료가 문법은 맞지만 배열 자리가 잘못돼도 앱은 기본 화면에서 다시 시작해야 한다.
+  await page.evaluate(() => {
+    localStorage.setItem("fortune.state.v1", JSON.stringify({
+      profiles: null,
+      anniversaries: {},
+      diary: [],
+      discoveries: [],
+      draws: null,
+    }));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "시작하기" }).click();
   await must("태어난 날을 알려주세요");
 } catch (e) {
   errors.push(e.message);
