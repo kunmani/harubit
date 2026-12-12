@@ -15,6 +15,37 @@ def call(name, **payload):
 
 
 class BridgeTest(unittest.TestCase):
+    def test_backup_rejects_dates_that_engine_cannot_read(self):
+        bad = {
+            "id": "bad", "name": "없는날", "calendar": "lunar", "leap": False,
+            "year": 1981, "month": 1, "day": 30, "hour": None, "minute": 0,
+            "sijin": False, "gender": "여", "city": "서울",
+        }
+        errors = call("validate_backup", profiles=[bad], anniversaries=[])["data"]
+        self.assertTrue(errors)
+        self.assertIn("없는날", errors[0])
+
+    def test_backup_accepts_real_solar_and_lunar_dates(self):
+        profiles = [{
+            "id": "good", "name": "순자", "calendar": "lunar", "leap": True,
+            "year": 2020, "month": 4, "day": 5, "hour": 14, "minute": 0,
+            "sijin": True, "gender": "여", "city": "서울",
+        }]
+        anniversaries = [
+            {"id": "a", "title": "생신", "month": 2, "day": 29, "calendar": "solar"},
+            {"id": "b", "title": "제사", "month": 1, "day": 30, "calendar": "lunar"},
+        ]
+        self.assertEqual(call("validate_backup", profiles=profiles, anniversaries=anniversaries)["data"], [])
+
+    def test_chart_has_plain_language_insight(self):
+        r = call("chart", year=1980, month=1, day=1, hour=None, minute=0,
+                 gender="여", city="서울", calendar="solar", lunar_leap=False)["data"]
+        insight = r["today_un"]["insight"]
+        self.assertIn(insight["tone"], ("good", "neutral", "caution"))
+        self.assertTrue(insight["tone_text"])
+        self.assertNotIn("용신", insight["tone_text"])
+        self.assertNotIn("지지", insight["tone_text"])
+
     def test_area_gods_match_engine_and_flow_does_not_repeat(self):
         r = call("chart", year=1960, month=5, day=5, hour=8, minute=0, gender="남")["data"]
         master = r["pillars"]["day"]["hangul"][0]

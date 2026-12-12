@@ -37,6 +37,25 @@ try {
   await must("시작하기");
   await page.getByRole("img", { name: "하루빛 로고" }).waitFor();
   await shot("0-landing");
+  const preview = await page.evaluate(async () => {
+    const image = new Image();
+    const loaded = new Promise((done) => {
+      image.onload = () => done({ width: image.naturalWidth, height: image.naturalHeight });
+      image.onerror = () => done({ width: 0, height: 0 });
+    });
+    image.src = "./share-v2.png";
+    window.Kakao = {
+      init() {},
+      isInitialized: () => true,
+      Share: { sendDefault: (sent) => { window.__kakaoSent = sent; } },
+    };
+    return loaded;
+  });
+  if (preview.width !== 800 || preview.height !== 400) errors.push(`카카오 미리보기 그림 크기 ${preview.width}×${preview.height}`);
+  await page.getByRole("button", { name: "카카오톡으로 보내기" }).click();
+  const kakao = await page.evaluate(() => window.__kakaoSent);
+  if (kakao?.content?.imageUrl !== new URL("./share-v2.png", url).href || kakao?.content?.imageWidth !== 800 || kakao?.content?.imageHeight !== 400)
+    errors.push("카카오 미리보기 그림 주소나 크기가 다름");
   const iconOk = await page.evaluate(() => new Promise((done) => {
     const image = new Image();
     image.onload = () => done(image.naturalWidth > 0);
@@ -72,8 +91,14 @@ try {
   // 기본은 자세히: 시간대별, 분야별 긴 풀이, 행운
   await must("시간대별 운세");
   await must("오늘의 총운");
+  await must("쉽게 풀면");
   await must("나에게 힘이 되는 것");
   await must("앞으로 30일 좋은 날 3일");
+  await must("가족 정보 한 번 저장해 둘까요?");
+  await page.getByRole("button", { name: "다음 달에 보기" }).click();
+  await page.getByText("가족 정보 한 번 저장해 둘까요?").waitFor({ state: "detached" });
+  await must("시간대별 운세");
+  await page.waitForFunction(() => !document.querySelector(".loading"));
   if ((await page.locator(".card.area").count()) !== 5) errors.push("자세한 화면에 영역 풀이 5개가 없음");
   if ((await page.locator(".hours li").count()) !== 9) errors.push("시간대별 운세 칸 수가 9가 아님");
   if (await page.locator(".fold[open]").count()) errors.push("분야 풀이가 처음부터 펼쳐져 있음");
@@ -113,6 +138,7 @@ try {
   await must("이번 주 흐름");
   await page.getByRole("button", { name: "이번 달", exact: true }).click();
   await must("점수 흐름");
+  await must("쉽게 풀면");
   await shot("3-reading");
   for (const name of ["주간", "이번 달", "올해", "평생", "내 사주"]) {
     await page.getByRole("button", { name, exact: true }).click();
@@ -280,6 +306,11 @@ try {
   await must("가족 2명, 날짜 1개를 가져왔습니다.");
   await page.locator('input[type="file"]').setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from('{"app":"x"}') });
   await must("백업 파일이 아닙니다");
+
+  // 계산이 안 되는 정보(없는 음력 날짜)가 섞여 들어와도 다른 가족의 오늘 화면은 열린다.
+  const broken = { id: "bad", name: "없는날", calendar: "lunar", leap: false, year: 1981, month: 1, day: 30, hour: null, minute: 0, gender: "여", city: "서울" };
+  await page.locator('input[type="file"]').setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ app: "harubit", profiles: [broken], anniversaries: [] })) });
+  await must("없는날님의 정보를 확인해 주세요");
 
   await tab("설정");
   await page.getByRole("button", { name: "처음 화면 보기" }).click();

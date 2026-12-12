@@ -6,7 +6,7 @@
   "scripts": {
     "prepare-assets": "node scripts/prepare.mjs",
     "dev": "npm run prepare-assets && vite --host",
-    "build": "npm run prepare-assets && tsc && vite build && node scripts/make-sw.mjs",
+    "build": "npm run prepare-assets && node scripts/check-reading.mjs && node scripts/check-share.mjs && tsc && vite build && node scripts/make-sw.mjs",
     "preview": "vite preview --host",
     "test": "python -m unittest discover -s tests -v",
     "e2e": "node tests/e2e.mjs"
