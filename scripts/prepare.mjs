@@ -7,6 +7,11 @@ mkdirSync("public/vision/wasm", { recursive: true });
 for (const f of readdirSync("node_modules/@mediapipe/tasks-vision/wasm")) {
   copyFileSync(join("node_modules/@mediapipe/tasks-vision/wasm", f), join("public/vision/wasm", f));
 }
+// 손금 모델을 돌리는 도구. 모델 파일(public/vision/palm_lines.onnx)이 있을 때만 앱이 받는다.
+mkdirSync("public/vision/ort", { recursive: true });
+for (const f of ["ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"]) {
+  copyFileSync(join("node_modules/onnxruntime-web/dist", f), join("public/vision/ort", f));
+}
 for (const f of ["pyodide.asm.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]) {
   const src = join("node_modules/pyodide", f);
   if (existsSync(src)) copyFileSync(src, join("public/pyodide", f));

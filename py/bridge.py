@@ -46,6 +46,8 @@ def _month(p: dict) -> list[dict]:
 
 def _next_solar(item: dict, today: date) -> date | None:
     """기념일의 다음 양력 날짜. 음력 30일이 없는 달은 29일, 2월 29일은 28일로 당긴다."""
+    if item["calendar"] not in {"solar", "lunar"}:
+        raise ValueError("기념일의 달력 종류를 확인해 주세요.")
     month, day = item["month"], item["day"]
     if item["calendar"] == "solar":
         for year in (today.year, today.year + 1):
@@ -72,9 +74,20 @@ def _next_solar(item: dict, today: date) -> date | None:
 
 
 def _anniversaries(p: dict) -> list[dict]:
-    today = date.fromisoformat(p["today"]) if p.get("today") else date.today()
+    value = p.get("today")
+    if value is not None and not isinstance(value, str):
+        raise ValueError("기준 날짜를 확인해 주세요.")
+    try:
+        today = date.fromisoformat(value) if value else date.today()
+    except ValueError as e:
+        raise ValueError("기준 날짜를 확인해 주세요.") from e
     rows = []
-    for item in p["items"]:
+    items = p.get("items")
+    if not isinstance(items, list):
+        raise ValueError("기념일 목록을 확인해 주세요.")
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("기념일 정보를 확인해 주세요.")
         since = today
         # count가 있으면 앞으로 여러 번의 날짜를 낸다 (달력 파일용).
         for _ in range(p.get("count", 1)):
@@ -90,6 +103,9 @@ def _validate_backup(p: dict) -> list[str]:
     """가져오기 전에 없는 생일·기념일을 계산 방식까지 포함해 확인한다."""
     errors = []
     for item in p.get("profiles", []):
+        if not isinstance(item, dict):
+            errors.append("가족 정보를 확인해 주세요.")
+            continue
         try:
             compute_saju(
                 year=item["year"], month=item["month"], day=item["day"],
@@ -102,11 +118,18 @@ def _validate_backup(p: dict) -> list[str]:
             errors.append(f"{item.get('name', '가족')}님의 정보를 확인해 주세요. {e}")
     lunar, _ = _bundled()
     for item in p.get("anniversaries", []):
+        if not isinstance(item, dict):
+            errors.append("기념일 정보를 확인해 주세요.")
+            continue
+        title = item.get("title", "기념일")
+        if item.get("calendar") not in {"solar", "lunar"}:
+            errors.append(f"'{title}'의 달력 종류를 확인해 주세요.")
+            continue
         if item["calendar"] == "solar":
             try:
                 date(2024, item["month"], item["day"])
-            except ValueError:
-                errors.append(f"'{item['title']}'의 양력 날짜가 없습니다.")
+            except (KeyError, TypeError, ValueError):
+                errors.append(f"'{title}'의 양력 날짜가 없습니다.")
             continue
         # 19년 주기의 어느 해든 그 음력 날짜가 있으면 유효한 날짜로 본다.
         valid = False
@@ -115,10 +138,10 @@ def _validate_backup(p: dict) -> list[str]:
                 solar_from_lunar(lunar, year, item["month"], item["day"], False)
                 valid = True
                 break
-            except ValueError:
+            except (KeyError, TypeError, ValueError):
                 pass
         if not valid:
-            errors.append(f"'{item['title']}'의 음력 날짜가 없습니다.")
+            errors.append(f"'{title}'의 음력 날짜가 없습니다.")
     return errors
 
 
@@ -129,6 +152,9 @@ _HANDLERS = {"chart": _chart, "tarot": _tarot, "month": _month, "anniversaries":
 
 def call(name: str, payload: str) -> str:
     try:
-        return json.dumps({"ok": True, "data": _HANDLERS[name](json.loads(payload))}, ensure_ascii=False)
-    except ValueError as e:
+        decoded = json.loads(payload)
+        if not isinstance(decoded, dict):
+            raise ValueError("입력 정보를 확인해 주세요.")
+        return json.dumps({"ok": True, "data": _HANDLERS[name](decoded)}, ensure_ascii=False)
+    except (KeyError, TypeError, IndexError, ValueError) as e:
         return json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False)

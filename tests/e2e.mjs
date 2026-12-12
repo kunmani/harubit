@@ -66,7 +66,7 @@ try {
   await must("다섯 가지 운");
   const height = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
   console.log(`간단히 오늘 화면 길이(작은 휴대폰): 화면 ${height.toFixed(1)}장`);
-  if (height > 1.25) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
+  if (height > 1.35) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
   const tabLabels = await page.locator("#tabs a").allTextContents();
   if (tabLabels.join("|") !== "오늘|운세|나|재미|가족") errors.push(`하단 탭 순서가 다름: ${tabLabels.join(",")}`);
   const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
@@ -241,6 +241,12 @@ try {
   }
 
   await tab("재미");
+  // 하루 한 문제: 고르면 답이 나오고, 다시 열면 접혀 있다.
+  await page.locator(".quiz-options button").first().click();
+  await must("내일 새 문제가 나와요");
+  await page.reload();
+  await page.getByText("오늘은 풀었어요").click();
+  await must("지금까지 1문제");
   await page.getByRole("button", { name: "타로", exact: true }).click();
   await page.locator(".deck").waitFor();
   await page.locator(".deck").scrollIntoViewIfNeeded();
@@ -404,6 +410,13 @@ try {
   ]);
   await image.saveAs(`${shots}/card.png`);
 
+  // 관상·손금 결과를 가득(8개) 채워도 백업 파일을 다시 가져올 수 있어야 한다.
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("fortune.state.v1"));
+    s.discoveries[s.profiles[0].id] = Array.from({ length: 8 }, (_, i) => ({ id: `full${i}`, kind: "quiz", title: "결과", text: "글", date: "2026-01-01" }));
+    localStorage.setItem("fortune.state.v1", JSON.stringify(s));
+  });
+  await page.reload();
   // 백업 → 가져오기, 엉뚱한 파일 거절
   await tab("설정");
   await page.getByText("백업·옮기기").click();

@@ -2,6 +2,9 @@ node_modules/
 dist/
 public/pyodide/
 public/vision/wasm/
+public/vision/ort/
+# 손금 모델은 학습 사진의 출처가 분명하지 않아, 공개를 정하기 전에는 올리지 않는다.
+public/vision/*.onnx
 public/py.json
 public/korean_saju.whl
 __pycache__/

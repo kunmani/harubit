@@ -661,3 +661,28 @@ img[src*="/mascots/"] { border-radius: 50%; }
 .load p { margin: 0.4rem 0 0; font-size: 0.9rem; font-weight: 700; color: var(--sub); }
 .load-bar { height: 0.7rem; overflow: hidden; border-radius: 99px; background: var(--line); }
 .load-bar i { display: block; height: 100%; border-radius: 99px; background: var(--brand); transition: width 0.3s; }
+
+.scan-view .handle { cursor: grab; }
+.scan-view.editing .stroke text { display: none; }
+.scan-view .handle circle { fill: #fff; stroke: #e8590c; }
+.palm-guess { margin: 0.3rem 0; font-weight: 700; color: var(--brand); }
+.palm-options .btn.suggested { box-shadow: inset 0 0 0 3px var(--brand); }
+
+.today-hero .total { margin: 0.35rem 0 0; font-size: 0.94rem; line-height: 1.45; word-break: keep-all; }
+.today-hero .total b { color: var(--brand); }
+.total-more { padding: 0.2rem 0.1rem; border: 0; background: none; font-weight: 700; color: var(--sub); text-decoration: underline; cursor: pointer; }
+.today-hero .total ~ .guide { margin-top: 0.45rem; }
+.today-hero .total ~ .guide li { padding-block: 0.25rem; }
+.today-hero .total ~ .guide .actions { margin-top: 0.45rem; }
+/* 키가 작은 휴대폰에서는 아래 칸이 보이도록 사이를 더 좁힌다. */
+@media (max-height: 760px) {
+  .today-hero .total ~ .guide small { display: none; }
+  .today-hero h2 { margin-top: 0.3rem; }
+  .today-hero .total { font-size: 0.9rem; line-height: 1.4; }
+}
+.quiz-options { display: grid; gap: 0.5rem; }
+.quiz-options .btn { margin: 0; }
+.quiz-options .btn:disabled { opacity: 1; }
+.quiz-options .btn.right { box-shadow: inset 0 0 0 3px var(--brand); }
+.quiz-options .btn.wrong { text-decoration: line-through; opacity: 0.6; }
+.quiz-result { margin-bottom: 0; font-weight: 800; color: var(--brand); }

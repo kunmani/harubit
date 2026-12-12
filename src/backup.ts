@@ -1,7 +1,7 @@
 /** 가족 정보·기념일을 파일로 내보내고 가져온다. */
 import { download } from "./card-image";
 import { call } from "./engine";
-import { localDate, save, state, type Anniversary, type Diary, type Discovery, type Profile } from "./store";
+import { DISCOVERY_MAX, localDate, save, state, type Anniversary, type Diary, type Discovery, type Profile } from "./store";
 
 export const BACKUP_MAX_BYTES = 2_000_000;
 
@@ -45,7 +45,7 @@ const isDiscovery = (d: any): d is Discovery =>
   (d.picks === undefined || (Array.isArray(d.picks) && d.picks.length <= 3 && d.picks.every((v: unknown) => v === null || int(v, 0, 2))));
 const isDiscoveries = (d: any): d is Record<string, Discovery[]> =>
   isRecord(d) && Object.keys(d).length <= 100 && Object.entries(d).every(([id, list]) =>
-    safeId(id) && Array.isArray(list) && list.length <= 6 && list.every(isDiscovery));
+    safeId(id) && Array.isArray(list) && list.length <= DISCOVERY_MAX && list.every(isDiscovery));
 
 /** 같은 id는 파일의 내용으로 바꾸고, 나머지는 지우지 않고 더한다. */
 export async function importBackup(json: string): Promise<{ profiles: number; anniversaries: number }> {
@@ -76,7 +76,7 @@ export async function importBackup(json: string): Promise<{ profiles: number; an
   for (const [id, book] of Object.entries((data.diary ?? {}) as Diary))
     nextState.diary[id] = { ...nextState.diary[id], ...book };
   for (const [id, list] of Object.entries((data.discoveries ?? {}) as Record<string, Discovery[]>))
-    nextState.discoveries[id] = merge(nextState.discoveries[id] ?? [], list).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+    nextState.discoveries[id] = merge(nextState.discoveries[id] ?? [], list).sort((a, b) => b.date.localeCompare(a.date)).slice(0, DISCOVERY_MAX);
   if (nextState.profiles.length > 100 || nextState.anniversaries.length > 1000 ||
       !isDiary(nextState.diary) || !isDiscoveries(nextState.discoveries))
     throw new Error("가져온 뒤 저장할 수 있는 양을 넘었어요. 필요 없는 가족이나 오래된 기록을 지우고 다시 해 주세요.");

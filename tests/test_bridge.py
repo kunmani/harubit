@@ -96,6 +96,27 @@ class BridgeTest(unittest.TestCase):
         self.assertFalse(r["ok"])
         self.assertIn("생년월일", r["error"])
 
+    def test_chart_rejects_unknown_calendar_and_gender(self):
+        for name, value in (("calendar", "lunra"), ("gender", "other")):
+            birth = dict(year=1980, month=1, day=1, hour=8, minute=0,
+                         gender="남", city="서울", calendar="solar")
+            birth[name] = value
+            r = call("chart", **birth)
+            self.assertFalse(r["ok"], name)
+            self.assertIn("확인", r["error"], name)
+
+    def test_backup_reports_malformed_anniversaries(self):
+        for anniversary in ({}, None, {"calendar": "lunra", "month": 1, "day": 1, "title": "기념일"}):
+            r = call("validate_backup", profiles=[], anniversaries=[anniversary])
+            self.assertTrue(r["ok"])
+            self.assertTrue(r["data"])
+            self.assertIn("확인", r["data"][0])
+
+    def test_anniversaries_reject_non_string_today(self):
+        r = call("anniversaries", items=[], today=2026)
+        self.assertFalse(r["ok"])
+        self.assertIn("날짜", r["error"])
+
     def test_sonless_days_end_in_9_or_0(self):
         rows = call("month", year=2026, month=12)["data"]
         self.assertEqual(len(rows), 31)

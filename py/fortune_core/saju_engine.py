@@ -116,6 +116,10 @@ def compute_saju(
     lunar_leap: bool = False,
     traditional_hour: bool = False,
 ) -> dict[str, Any]:
+    if calendar not in {"solar", "lunar"}:
+        raise ValueError("달력 종류를 확인해 주세요.")
+    if gender not in {"남", "여", "남성", "여성", "m", "male", "f", "female"}:
+        raise ValueError("성별을 확인해 주세요.")
     lunar, solar_terms = _bundled()
 
     if hour_unknown or hour is None:

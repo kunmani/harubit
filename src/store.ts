@@ -64,6 +64,9 @@ export type State = {
   discoveries: Record<string, Discovery[]>;
 };
 
+/** 사람마다 남겨 두는 관상·손금 결과 수. 백업 검사도 같은 값을 쓴다. */
+export const DISCOVERY_MAX = 8;
+
 const KEY = "fortune.state.v1";
 const DEFAULTS: State = {
   profiles: [],

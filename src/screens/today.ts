@@ -245,6 +245,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
   const overall = t.areas.find((a) => a.key === "overall")!;
   const say = headline(overall.shipsin, score, t.date);
   const long = longReading("overall", overall.shipsin, bandOf(score));
+  // 화면의 총운 두세 문장. 읽어 주기와 글 보내기에도 같은 말이 들어간다.
+  const gist = overall.summary.replace("쉬운 말로 보면 ", "");
   const mascot = mascotFor(chart.pillars.day!.hangul);
   const selfType = myType(mascot.element, overall.shipsin);
   // 다음에 시작 화면을 열 때 바로 보여줄 수 있도록 캐릭터를 저장해 둔다.
@@ -256,7 +258,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
 
   const text = () => readingText(
     `${profile.name}님의 ${dateText} 운세`,
-    `${say.title}. ${score}점, ${t.advanced.level}. ${long.join(" ")} 해 보세요. ${say.todo}. 조심하세요. ${say.avoid}.`,
+    `${say.title}. ${score}점, ${t.advanced.level}. 총운. ${gist} ${long.join(" ")} 해 보세요. ${say.todo}. 조심하세요. ${say.avoid}.`,
     t.areas);
   const picture = () => void sendCard({
     title: `${profile.name}님의 오늘`, date: dateText, score, level: t.advanced.level,
@@ -276,6 +278,15 @@ export async function renderToday(): Promise<HTMLElement[]> {
       withIcon(button("그림으로 보내기", () => { close(); picture(); }, "btn big secondary"), "spark"));
   };
 
+  const totalBody = (): HTMLElement[] => [
+    h("p", { class: "lead" }, overall.summary),
+    h("p", {}, say.why),
+    h("p", { class: "note" }, `가족에게 한마디 ${say.talk}`),
+    h("div", { class: "long" }, ...long.map((p) => h("p", {}, p))),
+    advice(overall.advice),
+    careful(overall.caution),
+  ];
+
   const head = h("header", { class: "top" },
     h("div", {},
       h("p", { class: "top-date" }, shortDate),
@@ -288,6 +299,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
       h("p", {}, h("small", {}, `${profile.name}님의 오늘 · ${streakCount}일째`), h("b", {}, t.advanced.level)),
       h("img", { src: mascot.image, alt: "", class: "mascot-img" })),
     h("h2", {}, say.title),
+    h("p", { class: "total" }, h("b", {}, "총운 "), gist, " ",
+      full ? null : button("더 읽기", () => sheet("오늘의 총운", ...totalBody()), "total-more")),
     h("div", { class: "guide" },
       h("ul", {},
         guideRow("go", "check", "해 보세요", say.todo),
@@ -307,13 +320,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
 
   // 더 자세한 풀이 — 간단히(기본)에서는 눌러야 나오는 시트, 자세히 설정에서는 바로 펼쳐 보인다.
   const buildDetail = async (): Promise<HTMLElement[]> => [
-    card("오늘의 총운",
-      h("p", { class: "lead" }, overall.summary),
-      h("p", {}, say.why),
-      h("p", { class: "note" }, `가족에게 한마디 ${say.talk}`),
-      h("div", { class: "long" }, ...long.map((p) => h("p", {}, p))),
-      advice(overall.advice),
-      careful(overall.caution)),
+    card("오늘의 총운", ...totalBody()),
     card("쉽게 풀면",
       h("p", { class: "lead" }, t.insight.tone_text),
       t.insight.branch_text ? h("p", {}, t.insight.branch_text) : null,

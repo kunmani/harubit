@@ -9,6 +9,7 @@ const files = [
   "src/mytype.ts",
   "src/screens/me.ts",
   "src/discovery-text.ts",
+  "src/quiz-data.ts",
   "py/fortune_core/saju_fortune_text.py",
 ];
 const seen = new Map();

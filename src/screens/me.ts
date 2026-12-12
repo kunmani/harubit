@@ -8,15 +8,16 @@ import {
 } from "../discovery-text";
 import { drawingView } from "../drawing";
 import { icon, withIcon } from "../icons";
-import { activeProfile, localDate, newId, save, state, type Discovery, type Profile } from "../store";
+import { smooth, suggest, warmPalm, type LineKey } from "../palm-lines";
+import { activeProfile, DISCOVERY_MAX, localDate, newId, save, state, type Discovery, type Profile } from "../store";
 import { button, card, choices, h, shareButton, toast } from "../ui";
 import { track } from "../usage";
-import { loadPhoto, readFace, readHand, type HandShape, type Kind, type Scan } from "../vision";
+import { loadPhoto, readFace, readHand, warmVision, type HandScan, type Kind } from "../vision";
 import { openReading } from "./reading";
 
 type Side = "left" | "right";
 /** 손금선을 고르던 중간 상태 */
-type Picking = { scan: Scan<HandShape>; side: Side; picks: (number | null)[] };
+type Picking = { scan: HandScan; side: Side; picks: (number | null)[] };
 
 // 다른 화면에 다녀와도 보던 것이 남아 있도록 앱이 켜져 있는 동안 기억한다. 사진은 저장하지 않는다.
 const photos = new Map<string, string>();
@@ -74,7 +75,7 @@ function store(ctx: Ctx, kind: Discovery["kind"], reading: Reading, extra: Parti
     text: [...reading.traits.map((t) => `${t.label}(${t.trait}): ${t.text}`), `오늘의 한마디: ${reading.tip}`].join("\n"),
     ...extra,
   };
-  state.discoveries[ctx.profile.id] = [record, ...recordsOf(ctx)].slice(0, 8);
+  state.discoveries[ctx.profile.id] = [record, ...recordsOf(ctx)].slice(0, DISCOVERY_MAX);
   save();
   track(`${KIND_LABEL[kind]} 결과`);
   return record;
@@ -100,7 +101,7 @@ function showRecord(ctx: Ctx, r: Discovery): void {
       if (!view) return;
       view.light(t.part);
       view.node.closest("section")!.scrollIntoView({ block: "start", behavior: "smooth" });
-      hint.textContent = `지금 표시한 곳: ${t.label}${kind === "hand" && t.part !== "outline" ? " (선 위치는 어림이에요)" : ""}`;
+      hint.textContent = `지금 표시한 곳: ${t.label}${kind === "hand" && t.part !== "outline" ? " (앱이 찾은 자리라 틀릴 수 있어요)" : ""}`;
     }, "trait");
     row.append(h("small", {}, t.label), h("b", {}, t.trait), h("span", {}, t.text));
     return row;
@@ -153,7 +154,7 @@ function showRecord(ctx: Ctx, r: Discovery): void {
     button(r.kind === "quiz" ? "다시 골라 보기" : "새로 찍어 보기", () => (kind ? chooser(ctx, kind, r.side) : quiz(ctx)), "btn big secondary"),
     button("처음으로", () => home(ctx), "btn big ghost"),
     h("p", { class: "note" }, kind === "hand"
-      ? "손 모양은 앱이 사진에서 재고 손금선은 직접 고른 것으로 풀었어요. 앱이 손금선을 읽지는 않아요."
+      ? "손 모양은 앱이 사진에서 재고, 손금선은 앱이 찾은 자리를 보고 직접 고른 것으로 풀었어요."
       : "표정·각도·조명에 따라 결과가 달라질 수 있어요. 재미로만 봐 주세요."));
 }
 
@@ -166,6 +167,30 @@ function pickLines(ctx: Ctx): void {
   const view = drawingView(scan.drawing, scan.photo);
   view.light(line.key);
   view.node.classList.add("one");
+  const key: LineKey = line.key;
+  const stroke = scan.drawing.strokes.find((s) => s.part === key)!;
+  let found = scan.palm.found[key];
+  const status = h("p", { class: "note" });
+  const guess = h("p", { class: "palm-guess" });
+  guess.setAttribute("aria-live", "polite");
+  const options = line.options.map(([label], i) => button(label, () => next(i), "btn big secondary"));
+  /** 선 모양에 가까운 보기를 알려 준다. 어림한 자리 그대로면 말하지 않는다. */
+  const describe = () => {
+    const near = found === "guess" ? -1 : suggest(key, scan.palm.lines[key], scan.marks);
+    options.forEach((b, i) => b.classList.toggle("suggested", i === near));
+    guess.textContent = near < 0 ? "" : `앱이 보기에는 「${line.options[near][0]}」에 가까워요. 끊겨 있으면 셋째를 골라 주세요.`;
+    status.textContent = found === "guess"
+      ? "선을 찾지 못해 있을 만한 자리에 그렸어요. 동그란 점을 끌어 내 손금에 맞춰 주세요."
+      : "앱이 찾은 선이에요. 다르면 동그란 점을 끌어 내 손금에 맞춰 주세요.";
+  };
+  view.edit(scan.palm.lines[key], (moved) => {
+    scan.palm.lines[key] = [...moved];
+    stroke.pts = smooth(moved).flatMap((p) => [Math.round(p.x), Math.round(p.y)]);
+    found = scan.palm.found[key] = "crease";
+    describe();
+    return stroke.pts;
+  });
+  describe();
   const next = (value: number | null) => {
     picks.push(value);
     if (picks.length < PALM_LINES.length) return pickLines(ctx);
@@ -179,9 +204,10 @@ function pickLines(ctx: Ctx): void {
     card(`${picks.length + 1}/3 ${line.label}은 어떤 모양인가요?`,
       h("p", {}, line.where),
       view.node,
-      h("p", { class: "note" }, "노란 선은 있을 만한 자리를 어림해 그린 것이에요. 내 손의 실제 선을 보고 골라 주세요."),
+      status,
+      guess,
       h("div", { class: "palm-options" },
-        ...line.options.map(([label], i) => button(label, () => next(i), "btn big secondary")),
+        ...options,
         button("잘 모르겠어요", () => next(null), "btn big ghost"))),
     picks.length
       ? button("앞 질문으로", () => { picks.pop(); pickLines(ctx); }, "btn big ghost")
@@ -191,7 +217,8 @@ function pickLines(ctx: Ctx): void {
 
 /** 찍은 사진을 분석한다. 기다리는 동안 다른 화면에 다녀와도 결과는 남는다. */
 function analyze(ctx: Ctx, kind: Kind, source: () => Promise<HTMLCanvasElement>, side: Side): void {
-  const loading = card(kind === "face" ? "얼굴을 살펴보는 중" : "손바닥을 살펴보는 중", h("p", {}, "사진은 휴대폰 안에서만 살펴봐요. 처음에는 조금 걸려요."));
+  const loading = card(kind === "face" ? "얼굴을 살펴보는 중" : "손바닥을 살펴보는 중",
+    h("p", {}, kind === "face" ? "사진은 휴대폰 안에서만 살펴봐요. 처음에는 조금 걸려요." : "손금선을 찾고 있어요. 사진은 휴대폰 밖으로 나가지 않아요. 처음에는 조금 걸릴 수 있어요."));
   place(ctx, loading);
   const id = ctx.profile.id;
   void (async () => {
@@ -229,6 +256,8 @@ function chooser(ctx: Ctx, kind: Kind, side: Side = "right"): void {
   viewing.delete(ctx.profile.id);
   picking.delete(ctx.profile.id);
   const isFace = kind === "face";
+  if (!isFace) warmPalm();
+  warmVision(kind);
   let hand: Side = side;
   const album = input((file) => analyze(ctx, kind, () => loadPhoto(file), hand));
   const camera = () => place(ctx, liveCamera(kind,
@@ -247,7 +276,7 @@ function chooser(ctx: Ctx, kind: Kind, side: Side = "right"): void {
     card(isFace ? "얼굴로 알아보기" : "손금으로 알아보기",
       h("p", { class: "lead" }, isFace
         ? "윤곽을 찾아 여섯 곳과 삼정을 재고, 옛 관상 말로 풀어 드려요."
-        : "손 모양은 앱이 재고, 손금선 세 개는 내 손을 보며 골라 주시면 함께 풀어 드려요."),
+        : "손 모양을 재고 손금선 세 개를 찾아 드려요. 선이 다르면 손가락으로 맞춘 뒤 골라 주세요."),
       ...(isFace ? [] : [h("p", { class: "label" }, "어느 손을 볼까요?"),
         choices<Side>("어느 손", [["left", "왼손 · 타고난 것"], ["right", "오른손 · 만들어 가는 것"]], hand, (v) => (hand = v))]),
       h("ul", { class: "shoot-guide" },

@@ -39,8 +39,9 @@ export function liveCamera(kind: Kind, onShot: (photo: HTMLCanvasElement) => voi
     ctx.lineWidth = Math.max(2, overlay.width / 220);
     ctx.lineJoin = "round";
     for (const s of strokes ?? []) {
-      if (s.part === "third") continue;
-      ctx.strokeStyle = ["heart", "head", "life"].includes(s.part) ? "#ffd166" : "#5ef2c2";
+      // 손금선은 여기서는 어림일 뿐이라 그리지 않는다. 찍은 뒤에 실제 선을 찾는다.
+    if (["third", "heart", "head", "life"].includes(s.part)) continue;
+      ctx.strokeStyle = "#5ef2c2";
       ctx.beginPath();
       for (let i = 0; i + 1 < s.pts.length; i += 2) ctx[i ? "lineTo" : "moveTo"](s.pts[i], s.pts[i + 1]);
       ctx.stroke();
@@ -64,10 +65,9 @@ export function liveCamera(kind: Kind, onShot: (photo: HTMLCanvasElement) => voi
       } catch {
         // 윤곽 도구를 못 받아도 찍기는 할 수 있다.
         status.textContent = "윤곽 표시는 쉬고 있어요. 그대로 찍어 주세요.";
-        return;
       }
     }
-    timer = window.setTimeout(() => void tick(), 120);
+    if (!done && stage.isConnected) timer = window.setTimeout(() => void tick(), 120);
   };
 
   async function open(): Promise<void> {
