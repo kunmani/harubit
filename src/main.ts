@@ -37,11 +37,41 @@ let started = false;
 /** 설정에서 「처음 화면 보기」를 누른 상태 */
 let revisit = false;
 let shownDate = localDate();
+let lastPage: (typeof TABS)[number] | null = null;
 
 const route = (): Route => {
   const key = location.hash.slice(1);
   return key in ROUTES ? (key as Route) : "today";
 };
+
+function tabLink(key: Exclude<Route, "calendar" | "settings">, active: boolean): HTMLAnchorElement {
+  const a = h("a", { href: `#${key}` }, h("span", { class: "tab-icon" }, icon(ROUTES[key].icon)), ROUTES[key].label);
+  if (active) a.setAttribute("aria-current", "page");
+  let hold = 0;
+  let held = false;
+  const clear = () => {
+    clearTimeout(hold);
+    hold = 0;
+  };
+  a.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch" || event.isPrimary === false) return;
+    held = false;
+    clear();
+    hold = window.setTimeout(() => {
+      held = true;
+      if (route() === key) scrollTo({ top: 0, behavior: "smooth" });
+      else location.hash = `#${key}`;
+    }, 550);
+  }, { passive: true });
+  for (const type of ["pointerup", "pointercancel", "pointerleave"] as const) a.addEventListener(type, clear);
+  a.addEventListener("click", (event) => {
+    if (!held) return;
+    event.preventDefault();
+    held = false;
+  });
+  a.addEventListener("contextmenu", (event) => event.preventDefault());
+  return a;
+}
 
 function enableTabSwipes(): void {
   let start: { x: number; y: number; time: number; id: number } | null = null;
@@ -135,6 +165,13 @@ async function show(): Promise<void> {
     return;
   }
   const key = route();
+  const page = key === "calendar" ? "reading" : key;
+  const nextPage = TABS.find((item) => item === page);
+  delete app.dataset.slide;
+  if (nextPage && lastPage && nextPage !== lastPage) {
+    app.dataset.slide = TABS.indexOf(nextPage) > TABS.indexOf(lastPage) ? "next" : "previous";
+  }
+  if (nextPage) lastPage = nextPage;
   const { title, render } = ROUTES[key];
   // 설정은 앱 공용 화면이라 사람 고르기를 붙이지 않는다.
   const heading = key === "today" ? h("h1", { class: "sr-only" }, title)
@@ -143,12 +180,8 @@ async function show(): Promise<void> {
       key === "settings" ? null : h("div", { class: "appbar-tools" }, key === "family" ? null : whoPicker(), settingsLink()));
   tabs.hidden = false;
   // 설정은 아래 메뉴 대신 화면 오른쪽 위에 둔다.
-  tabs.replaceChildren(...(Object.keys(ROUTES) as Route[]).filter((k) => k !== "settings" && k !== "calendar").map((k) => {
-    const a = h("a", { href: `#${k}` }, h("span", { class: "tab-icon" }, icon(ROUTES[k].icon)), ROUTES[k].label);
-    // 좋은 날은 운세에서 이어지는 화면이라 「운세」를 켜 둔다.
-    if (k === (key === "calendar" ? "reading" : key)) a.setAttribute("aria-current", "page");
-    return a;
-  }));
+  // 좋은 날은 운세에서 이어지는 화면이라 「운세」를 켜 둔다.
+  tabs.replaceChildren(...TABS.map((item) => tabLink(item, item === page)));
   app.replaceChildren(heading, skeleton());
   try {
     const nodes = await render();

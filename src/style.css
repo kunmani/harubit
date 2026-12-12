@@ -358,11 +358,15 @@ button.row.add { justify-content: center; color: var(--brand); }
 .error { text-align: center; padding: 2rem 0; font-weight: 600; }
 
 #app > * { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+#app[data-slide="next"] > * { animation-name: page-next; }
+#app[data-slide="previous"] > * { animation-name: page-previous; }
 #app > :nth-child(3) { animation-delay: 0.06s; }
 #app > :nth-child(4) { animation-delay: 0.12s; }
 #app > :nth-child(n+5) { animation-delay: 0.18s; }
 #app > .landing { animation: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes page-next { from { opacity: 0; transform: translateX(32px); } }
+@keyframes page-previous { from { opacity: 0; transform: translateX(-32px); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* 시작 화면 */

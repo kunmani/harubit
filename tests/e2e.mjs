@@ -87,8 +87,19 @@ try {
   }, dx);
   await swipe(-150);
   await must("이번 주 흐름");
+  if (await page.locator("#app").getAttribute("data-slide") !== "next") errors.push("다음 탭 움직임 표시가 없음");
   await swipe(150);
   await page.locator(".today-hero").waitFor();
+  await page.evaluate(() => scrollTo(0, 80));
+  const todayTab = page.locator("#tabs a", { hasText: "오늘" });
+  await todayTab.evaluate((node) => {
+    node.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 8, pointerType: "touch", isPrimary: true }));
+  });
+  await page.waitForTimeout(600);
+  await todayTab.evaluate((node) => {
+    node.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 8, pointerType: "touch", isPrimary: true }));
+  });
+  await page.waitForFunction(() => scrollY === 0);
   await must("가족 정보 파일로 저장");
   await page.getByRole("button", { name: "다음 달에 보기" }).click();
   await page.getByText("가족 정보 파일로 저장").waitFor({ state: "detached" });
