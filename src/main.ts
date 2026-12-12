@@ -158,18 +158,21 @@ addEventListener("profiles-empty", () => void show());
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && state.profiles.length && shownDate !== localDate()) void show();
 });
-// 새 버전 안내: 새 서비스워커가 자리를 잡으면 눌러서 바꿀 수 있게 알린다.
+// 새 파일이 자리를 잡으면 같은 화면에서 자동으로 한 번만 다시 열어 예전 화면을 오래 보여주지 않는다.
 function saveForOffline(): void {
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
   const sw = navigator.serviceWorker;
-  let had = !!sw.controller; // 처음 설치할 때는 알리지 않는다.
+  let had = !!sw.controller;
   sw.addEventListener("controllerchange", () => {
-    if (had && !document.querySelector(".update")) document.body.append(button("새 내용이 있어요 · 눌러서 바꾸기", () => location.reload(), "btn update"));
+    if (had) location.reload();
     had = true;
   });
-  void sw.register("./sw.js").then((reg) => document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) void reg.update().catch(() => {});
-  }));
+  void sw.register("./sw.js").then((reg) => {
+    void reg.update();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) void reg.update().catch(() => {});
+    });
+  });
 }
 addEventListener("storage-error", () => toast("저장 공간이 부족해 변경한 내용이 휴대폰에 남지 않았어요. 저장 공간을 확인해 주세요."));
 void start();

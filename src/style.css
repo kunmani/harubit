@@ -349,7 +349,6 @@ button.row.add { justify-content: center; color: var(--brand); }
 
 #toast { position: fixed; left: 1rem; right: 1rem; bottom: 6.5rem; z-index: 7; max-width: 30rem; margin: 0 auto; background: var(--text); color: var(--bg); border-radius: 1.1rem; padding: 0.85rem 1rem; text-align: center; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 #toast.show { opacity: 1; }
-.btn.update { position: fixed; z-index: 20; left: 0.8rem; right: 0.8rem; top: calc(env(safe-area-inset-top) + 0.6rem); max-width: 30rem; margin: 0 auto; box-shadow: 0 10px 30px rgb(0 0 0 / 0.3); }
 
 /* 불러오는 중 */
 .loading { text-align: center; color: var(--sub); font-weight: 600; }
@@ -528,7 +527,6 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .btn { font-size: min(1rem, 5vw); }
 .btn.big { font-size: min(1.02rem, 5.2vw); }
 .btn.small { font-size: min(0.8rem, 4vw); }
-.btn.update { white-space: normal; }
 .choice { font-size: min(1rem, 4.6vw); padding-inline: 0.5rem; }
 .top-date { white-space: nowrap; font-size: min(1.05rem, 4.8vw); }
 .top > div:first-child { flex: none; }

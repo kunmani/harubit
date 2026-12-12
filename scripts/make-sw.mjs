@@ -21,6 +21,19 @@ const urls = ["./", ...files.map((p) => "./" + relative("dist", p).replaceAll("\
 writeFileSync("dist/sw.js", `const CACHE = "harubit2-${digest(files)}";
 const VISION = "harubit2-vision-${digest(all.filter(isVision))}";
 const URLS = ${JSON.stringify(urls)};
+const networkFirst = (e) => e.respondWith((async () => {
+  const cache = await caches.open(CACHE);
+  try {
+    const response = await fetch(e.request, { cache: "no-cache" });
+    if (response.ok) {
+      await cache.put(e.request, response.clone());
+      return response;
+    }
+    return (await cache.match(e.request)) || (await cache.match("./")) || response;
+  } catch {
+    return (await cache.match(e.request)) || (await cache.match("./")) || Response.error();
+  }
+})());
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(URLS.map((u) => new Request(u, { cache: "no-cache" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys()
   .then((keys) => Promise.all(keys.filter((k) => k.startsWith("harubit2-") && k !== CACHE && k !== VISION).map((k) => caches.delete(k))))
@@ -28,6 +41,10 @@ self.addEventListener("activate", (e) => e.waitUntil(caches.keys()
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
+  if (e.request.mode === "navigate") {
+    networkFirst(e);
+    return;
+  }
   if (url.origin === location.origin && url.pathname.includes("/vision/")) {
     e.respondWith(caches.open(VISION).then(async (cache) => {
       const hit = await cache.match(e.request);
