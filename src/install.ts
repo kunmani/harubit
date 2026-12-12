@@ -50,10 +50,8 @@ function openOutside({ os, inApp }: Device): void {
 
 const steps = (...lines: string[]) => lines.map((line, i) => h("p", {}, h("strong", {}, `${i + 1}. `), line));
 
-/** 이미 설치해서 연 화면이면 아무것도 만들지 않는다. */
 /** compact: 시작 화면의 작은 버튼. 상태 문구는 누른 뒤에만 보여 준다. */
-export function installBox(compact = false): HTMLElement | null {
-  if (installed()) return null;
+export function installBox(compact = false): HTMLElement {
   const phone = device();
   const { os, inApp } = phone;
   const name = os === "ios" ? "아이폰·아이패드" : os === "android" ? "안드로이드폰" : "이 기기";
@@ -71,8 +69,22 @@ export function installBox(compact = false): HTMLElement | null {
     status.hidden = false;
     if (inApp) {
       openOutside(phone);
-      return show(...steps("화면이 넘어가지 않으면 오른쪽 위나 아래의 메뉴를 누르세요.",
-        os === "ios" ? "「Safari로 열기」를 누른 뒤 다시 설치하기를 누르세요." : "「다른 브라우저로 열기」를 누른 뒤 다시 설치하기를 누르세요."));
+      return show(h("p", {}, marked() || installed()
+        ? "밖의 브라우저에서 열리면 「업데이트하기」를 눌러 주세요. 이미 저장한 가족 정보는 그대로 남아요."
+        : "밖의 브라우저에서 열리면 「설치하기」를 눌러 주세요."),
+        ...steps("화면이 넘어가지 않으면 오른쪽 위나 아래의 메뉴를 누르세요.",
+          os === "ios" ? "「Safari로 열기」를 누르세요." : "「다른 브라우저로 열기」를 누르세요."));
+    }
+    if (marked() || installed()) {
+      status.textContent = "최신 화면과 저장 파일을 확인하는 중이에요…";
+      try {
+        const reg = await navigator.serviceWorker?.getRegistration();
+        await reg?.update();
+        location.reload();
+      } catch {
+        status.textContent = "지금은 최신 화면을 확인하지 못했어요. 인터넷 연결을 살핀 뒤 다시 눌러 주세요.";
+      }
+      return;
     }
     if (installEvent) {
       const event = installEvent;
@@ -86,9 +98,6 @@ export function installBox(compact = false): HTMLElement | null {
         "목록을 올려 「홈 화면에 추가」를 누르세요.", "오른쪽 위 「추가」를 누르면 끝납니다."),
         h("p", {}, "이미 추가했다면 홈 화면에서 하루빛을 찾아 여세요."),
         h("p", {}, "가족 정보는 설치한 앱에서 입력하세요. 여기에 이미 넣었다면 설정의 「백업·옮기기」로 옮길 수 있어요."));
-    if (os === "android" && marked())
-      return show(h("p", {}, "홈 화면이나 앱 목록에서 하루빛을 찾아 여세요."),
-        h("p", {}, "지웠다면 브라우저의 메뉴(⋮ 또는 ≡)에서 「앱 설치」 또는 「홈 화면에 추가」를 누르세요."));
     if (os === "android")
       return show(...steps("브라우저의 메뉴(⋮ 또는 ≡)를 누르세요.", "「앱 설치」 또는 「홈 화면에 추가」를 누르세요.",
         "이미 설치했다면 홈 화면에서 하루빛을 찾아 여세요."));
@@ -98,7 +107,13 @@ export function installBox(compact = false): HTMLElement | null {
   const main = compact ? tile("phone", "설치하기", "휴대폰에 설치하기", () => void press()) : withIcon(button("휴대폰에 설치하기", () => void press(), "btn big secondary"), "phone");
 
   refresh = () => {
-    status.textContent = marked() ? "이미 설치했어요. 홈 화면의 하루빛을 눌러 여세요."
+    const known = marked() || installed();
+    const label = known ? (os === "ios" ? "최신 화면 열기" : "업데이트하기") : "설치하기";
+    main.lastChild!.textContent = known ? label : compact ? "설치하기" : "휴대폰에 설치하기";
+    main.setAttribute("aria-label", known ? label : "휴대폰에 설치하기");
+    status.textContent = known ? (os === "ios"
+      ? "이미 설치한 하루빛이에요. 눌러도 가족 정보는 지워지지 않아요."
+      : "이미 설치한 하루빛이에요. 홈 화면 아이콘과 가족 정보는 그대로 두고 최신 화면으로 엽니다.")
       : !isSecureContext ? "지금 주소(http)에서는 설치할 수 없어요."
       : inApp ? `${name} · 앱 안의 화면이라 바로 설치할 수 없어요. 누르면 브라우저로 엽니다.`
       : installEvent ? `${name} · 바로 설치할 수 있어요.`

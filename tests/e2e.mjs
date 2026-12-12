@@ -11,6 +11,7 @@ const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ channel: "msedge", args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
 const context = await browser.newContext({ ...devices["Galaxy S9+"], locale: "ko-KR", timezoneId: "Asia/Seoul", reducedMotion: "reduce", permissions: ["camera"] });
 const page = await context.newPage();
+await page.addInitScript(() => localStorage.setItem("harubit2.installed", "1"));
 const errors = [];
 // 탭 아이콘 요청은 화면을 옮길 때 브라우저가 스스로 취소하기도 한다. 아이콘이 열리는지는 아래에서 따로 확인한다.
 page.on("requestfailed", (r) => r.url().endsWith("/icon.svg") && r.failure()?.errorText === "net::ERR_ABORTED" || errors.push(`요청 실패 ${r.url()} ${r.failure()?.errorText}`));
@@ -39,6 +40,7 @@ try {
   let t = Date.now();
   await page.goto(url);
   await must("시작하기");
+  await page.getByRole("button", { name: "업데이트하기" }).waitFor();
   await page.getByRole("img", { name: "하루빛 로고" }).waitFor();
   await shot("0-landing");
   await page.getByRole("button", { name: "시작하기" }).click();

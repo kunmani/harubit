@@ -179,7 +179,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
       ...group("관리",
         button("매일 아침 알림 받기", openReminder, "row"),
         row("백업·옮기기", state.lastBackup ? `최근: ${state.lastBackup}` : "한 번 저장해 주세요", ...backupBody(() => dispatchEvent(new Event("redraw")))),
-        row("휴대폰에 설치하기", "", installBox() ?? h("p", {}, "이미 설치한 앱으로 보고 있어요.")),
+        row("휴대폰에 설치·업데이트", "", installBox()),
         row("앱 알려주기", "",
           kakaoApp(),
           withIcon(button("문자로 보내기", smsApp, "btn big secondary"), "share"),
