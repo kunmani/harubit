@@ -26,9 +26,15 @@ const isDiary = (d: any): d is Diary =>
   !!d && typeof d === "object" && Object.values(d).every((book: any) => !!book && Object.entries(book).every(([date, v]: [string, any]) =>
     /^\d{4}-\d{2}-\d{2}$/.test(date) && ["good", "soso", "hard"].includes(v?.mood) && typeof v.memo === "string" && v.memo.length <= 60 && int(v.score, 0, 100)));
 
+const isDrawing = (d: any): boolean =>
+  !!d && int(d.w, 1, 4000) && int(d.h, 1, 8000) && Array.isArray(d.strokes) && d.strokes.length <= 40 &&
+  d.strokes.every((s: any) => !!s && text(s.part) && (s.label === undefined || text(s.label)) && Array.isArray(s.pts) && s.pts.length <= 120 && s.pts.every(Number.isFinite));
 const isDiscovery = (d: any): d is Discovery =>
   !!d && text(d.id) && ["face", "hand", "quiz"].includes(d.kind) && text(d.title) && typeof d.text === "string" && d.text.length <= 2000 &&
-  /^\d{4}-\d{2}-\d{2}$/.test(d.date) && (d.element === undefined || ["목", "화", "토", "금", "수"].includes(d.element));
+  /^\d{4}-\d{2}-\d{2}$/.test(d.date) && (d.element === undefined || ["목", "화", "토", "금", "수"].includes(d.element)) &&
+  (d.levels === undefined || (!!d.levels && Object.values(d.levels).every((v) => typeof v === "boolean" || int(v, 0, 2)))) &&
+  (d.drawing === undefined || isDrawing(d.drawing)) && (d.side === undefined || d.side === "left" || d.side === "right") &&
+  (d.picks === undefined || (Array.isArray(d.picks) && d.picks.length <= 3 && d.picks.every((v: unknown) => v === null || int(v, 0, 2))));
 const isDiscoveries = (d: any): d is Record<string, Discovery[]> =>
   !!d && typeof d === "object" && Object.values(d).every((list) => Array.isArray(list) && list.every(isDiscovery));
 

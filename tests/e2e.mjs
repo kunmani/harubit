@@ -55,25 +55,25 @@ try {
   console.log(`첫 계산까지 ${Date.now() - t}ms`);
   await shot("2-today");
 
-  // 압축형 기본 화면: 캐릭터 말풍선, 연속 출석, 다섯 가지 운, 바로 가기 네 칸, 별명 한 줄
+  // 압축형 기본 화면: 점수·할 일·조심할 일, 눌러서 보는 여섯 칸
   await page.locator(".mascot-img").waitFor();
   await must("1일째");
-  await must("오늘의 순자님은");
+  await must("오늘의 나");
   await must("다섯 가지 운");
-  if ((await page.locator(".area-row").count()) !== 5) errors.push("다섯 가지 운이 5줄이 아님");
   const height = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
-  console.log(`간단히 오늘 화면 길이: 화면 ${height.toFixed(1)}장`);
+  console.log(`간단히 오늘 화면 길이(작은 휴대폰): 화면 ${height.toFixed(1)}장`);
+  if (height > 1.7) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
   const tabLabels = await page.locator("#tabs a").allTextContents();
   if (tabLabels.join("|") !== "오늘|운세|나|재미|가족") errors.push(`하단 탭 순서가 다름: ${tabLabels.join(",")}`);
   const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
-  if (menuColumns !== 2) errors.push(`바로 가기 메뉴가 두 칸이 아님: ${menuColumns}`);
-  if ((await page.locator(".nav-strip button").count()) !== 4) errors.push("바로 가기 메뉴가 네 칸이 아님");
+  if (menuColumns !== 3) errors.push(`바로 가기 메뉴가 세 칸이 아님: ${menuColumns}`);
+  if ((await page.locator(".nav-strip button").count()) !== 6) errors.push("바로 가기 메뉴가 여섯 칸이 아님");
   await must("가족 정보 한 번 저장해 둘까요?");
   await page.getByRole("button", { name: "다음 달에 보기" }).click();
   await page.getByText("가족 정보 한 번 저장해 둘까요?").waitFor({ state: "detached" });
   await page.screenshot({ path: `${shots}/2-today-full.png`, fullPage: true });
   const total = (await page.locator(".today-hero .ring strong").innerText()).replace(/\D/g, "");
-  await page.locator(".type-row").click();
+  await page.locator(".nav-strip").getByRole("button", { name: "오늘의 나" }).click();
   await page.locator(".sheet .mytype").waitFor();
   await page.getByRole("button", { name: "닫기" }).click();
   await page.getByRole("button", { name: "더 자세히 보기" }).click();
@@ -97,14 +97,17 @@ try {
   await page.getByRole("button", { name: "닫기" }).click();
 
   // 다섯 영역 타일은 늘 시트로 자세한 풀이를 보여준다.
+  await page.locator(".nav-strip").getByRole("button", { name: "다섯 가지 운" }).click();
+  if ((await page.locator(".area-row").count()) !== 5) errors.push("다섯 가지 운이 5줄이 아님");
   await page.locator(".area-row", { hasText: "금전" }).click();
   await page.locator(".sheet .advice").waitFor();
   await shot("2-area-sheet");
+  await page.getByRole("button", { name: "닫기" }).last().click();
   await page.getByRole("button", { name: "닫기" }).click();
 
   // 바로 가기에서 다른 화면으로 간다.
-  await page.locator(".nav-strip").getByRole("button", { name: "이번 달" }).click();
-  await must("점수 흐름");
+  await page.locator(".nav-strip").getByRole("button", { name: "좋은 날" }).click();
+  await must("가족 생신·제사");
   await tab("오늘");
 
   // 더 자세히 보기 → 총운·시간대 전체·분야별 풀이·왜 이 점수·일기 등
@@ -159,8 +162,16 @@ try {
       .then(() => page.getByRole("button", { name: "그림으로 보내기", exact: true }).click()),
   ]);
   await discoveryImage.saveAs(`${shots}/discovery-card.png`);
-  await page.getByRole("button", { name: "처음으로" }).click();
-  await must("이전 결과");
+  // 다른 화면에 다녀와도 보던 결과가 그대로 있다.
+  await tab("오늘");
+  await page.locator(".today-hero").waitFor();
+  await tab("나");
+  await must("따뜻하게 이어 주는 모습");
+  await page.getByRole("button", { name: "처음으로" }).first().click();
+  await must("지난 결과");
+  await page.locator(".past").first().click();
+  await must("따뜻하게 이어 주는 모습");
+  await page.getByRole("button", { name: "처음으로" }).first().click();
   await page.getByRole("button", { name: "내 사주 보기" }).click();
   await must("내 사주 네 기둥");
   await tab("나");
@@ -289,10 +300,13 @@ try {
 
   // 관심 분야를 고르면 맨 앞에 온다.
   await tab("오늘");
+  await page.locator(".nav-strip").getByRole("button", { name: "다섯 가지 운" }).click();
   await page.getByRole("button", { name: "관심 분야 고르기" }).click();
-  await page.locator(".sheet").getByRole("button", { name: "친구" }).click();
+  await page.locator(".sheet").getByRole("button", { name: "친구", exact: true }).click();
+  await page.locator(".nav-strip").getByRole("button", { name: "다섯 가지 운" }).click();
   await page.getByRole("button", { name: "관심: 친구" }).waitFor();
   if (!(await page.locator(".area-row").first().innerText()).includes("친구")) errors.push("관심 분야가 맨 앞이 아님");
+  await page.getByRole("button", { name: "닫기" }).click();
   await page.getByRole("button", { name: "더 자세히 보기" }).click();
   if (!(await page.locator(".sheet .card.area").first().innerText()).includes("친구")) errors.push("관심 분야 풀이가 맨 앞이 아님");
   await page.getByRole("button", { name: "닫기" }).click();

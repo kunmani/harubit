@@ -1,4 +1,6 @@
 /** 모든 정보는 이 휴대폰(localStorage)에만 저장한다. */
+import type { Drawing } from "./drawing";
+
 export type Profile = {
   id: string;
   name: string;
@@ -22,7 +24,14 @@ export type TarotCard = { position: string; id: number; name: string; keyword: s
 export type Mood = "good" | "soso" | "hard";
 export type DiaryEntry = { mood: Mood; memo: string; score: number };
 export type Diary = Record<string, Record<string, DiaryEntry>>; // 사람 id → 날짜 → 기록
-export type Discovery = { id: string; kind: "face" | "hand" | "quiz"; title: string; text: string; date: string; element?: "목" | "화" | "토" | "금" | "수" };
+export type Discovery = {
+  id: string; kind: "face" | "hand" | "quiz"; title: string; text: string; date: string; element?: "목" | "화" | "토" | "금" | "수";
+  /** 결과를 다시 펼쳐 볼 때 쓰는 값. 사진은 없고 잰 단계와 윤곽 점만 있다. */
+  levels?: Record<string, number | boolean>;
+  drawing?: Drawing;
+  side?: "left" | "right";
+  picks?: (number | null)[];
+};
 
 export type State = {
   profiles: Profile[];
