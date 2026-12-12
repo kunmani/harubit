@@ -363,9 +363,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
   const others = () => h("nav", { class: "nav-strip", ariaLabel: "더 보기 메뉴" },
     tileButton("오늘의 나", selfType.title, "spark", () => openType(mascot.image, profile.name, selfType, say.why, mascot.name, streakCount)),
     tileButton("좋은 날", nextGood ? `다음 ${monthDay(nextGood.date)}` : "날짜 고르기", "check", () => (location.hash = "#calendar")),
-    month < 2 || month >= 9
-      ? tileButton("신년운세", "새해 미리 보기", "newyear", () => openReading("year", reportYear()))
-      : tileButton("이번 달", "흐름 살펴보기", "calendar", () => openReading("month")));
+    tileButton("이번 달", "흐름 살펴보기", "calendar", () => openReading("month")));
   const detail = async () => [others(), ...(await buildDetail()), h("p", { class: "note" }, chart.disclaimer)];
   const detailNodes = full ? await detail() : [];
   const more = tileButton("더 보기", "일주일·좋은 날", "go", () => {
@@ -384,9 +382,17 @@ export async function renderToday(): Promise<HTMLElement[]> {
       () => sheet(`${profile.name}님의 포춘쿠키`, cookieCard(profile))),
     full ? null : more);
 
+  // 10월~2월에만 점수 칸 아래에 크게 둔다. 누르면 「운세 → 연도별」의 그해가 열린다.
+  const newYear = month < 2 || month >= 9
+    ? h("button", { type: "button", class: "banner", onclick: () => openReading("year", reportYear()) },
+      h("span", {}, h("b", {}, `${reportYear()}년 신년운세 보기`), h("small", {}, month >= 9 ? "새해 흐름 미리 보기" : "올 한 해 흐름 보기")),
+      icon("newyear"))
+    : null;
+
   return [
     head,
     hero,
+    newYear,
     tiles,
     backup,
     ...detailNodes,

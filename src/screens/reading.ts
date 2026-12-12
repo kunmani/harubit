@@ -43,6 +43,13 @@ function periodView(title: string, period: Period, extra: HTMLElement[] = []): H
   ];
 }
 
+/** 날짜 흐름을 보다가 바로 고르러 간다. 「주간」과 「이번 달」의 그래프 아래에 둔다. */
+function goodDayButton(): HTMLElement {
+  const b = button("", () => (location.hash = "#calendar"), "btn big secondary day-link");
+  b.append(h("b", {}, "좋은 날 고르기"), h("small", {}, "이사·약속·큰 결정 날짜 찾기"));
+  return b;
+}
+
 /** 이번 주: 한 줄 요약과 막대, 날마다 다른 설명 */
 function weekView(c: Chart, who: string): HTMLElement[] {
   const days = c.week_un.days;
@@ -70,6 +77,7 @@ function weekView(c: Chart, who: string): HTMLElement[] {
     ...days.map((d) => `${Number(d.date.slice(8))}일(${d.weekday}) ${d.score}점, ${softLevel(d.score)}. ${d.summary}.`)].join("\n");
   return [
     card("이번 주 흐름", h("p", { class: "lead" }, summary), columns),
+    goodDayButton(),
     h("div", { class: "actions" }, speakButton(text), shareButton(text)),
     h("section", { class: "card" }, h("ul", { class: "weeklist" }, ...rows)),
   ];
@@ -129,7 +137,7 @@ function body(profile: Profile, c: Chart): HTMLElement[] {
     void monthFlow(profile).then(
       (card) => flow.replaceChildren(card),
       (error: Error) => flow.replaceChildren(h("p", { class: "error" }, error.message)));
-    return periodView(`${who}의 이번 달`, c.month_un, [flow]);
+    return periodView(`${who}의 이번 달`, c.month_un, [flow, goodDayButton()]);
   }
   if (tab === "year") return yearsView();
   if (tab === "life") {
@@ -205,8 +213,6 @@ export async function renderReading(): Promise<HTMLElement[]> {
   });
   return [
     picker,
-    h("div", { class: "reading-shortcuts" },
-      button("좋은 날 보기", () => (location.hash = "#calendar"), "btn secondary")),
     content,
   ];
 }

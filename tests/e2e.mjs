@@ -92,7 +92,9 @@ try {
   await must("다섯 가지 운");
   const height = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
   console.log(`간단히 오늘 화면 길이(작은 휴대폰): 화면 ${height.toFixed(1)}장`);
-  if (height > 1.35) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
+  // 10~2월에는 신년운세 버튼만큼 길어지는 것을 받아들인다.
+  const season = await page.locator(".banner").count();
+  if (height > (season ? 1.55 : 1.35)) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
   const tabLabels = await page.locator("#tabs a").allTextContents();
   if (tabLabels.join("|") !== "오늘|운세|나|재미|가족") errors.push(`하단 탭 순서가 다름: ${tabLabels.join(",")}`);
   const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
@@ -314,6 +316,7 @@ try {
   await tab("운세");
   await page.getByRole("button", { name: "주간", exact: true }).click();
   await must("이번 주 흐름");
+  if ((await page.getByRole("button", { name: /좋은 날 고르기/ }).count()) !== 1) errors.push("주간에 좋은 날 고르기가 없음");
   if (!(await page.getByRole("button", { name: "읽어 주기" }).count())) errors.push("주간에 읽어 주기가 없음");
   await page.getByRole("button", { name: "이번 달", exact: true }).click();
   await must("점수 흐름");
@@ -351,11 +354,8 @@ try {
   const events = readFileSync(`${shots}/days.ics`, "utf8").split("BEGIN:VEVENT").length - 1;
   if (events !== 10) errors.push(`달력 파일 일정 수 ${events}`);
   await tab("오늘");
-  await page.getByRole("button", { name: "더 보기" }).click();
-  const newYear = page.locator(".sheet").getByRole("button", { name: "신년운세" });
-  if (!(await newYear.count())) await page.getByRole("button", { name: "닫기" }).click();
-  else {
-    await newYear.click();
+  if (await page.locator(".banner").count()) {
+    await page.locator(".banner").click();
     await must("달마다 자세히");
   }
 
