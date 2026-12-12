@@ -2,7 +2,7 @@
 import { sendFamilyCard } from "../card-image";
 import { chartFor, homeAreas, type DayRow } from "../chart";
 import { band, monthDay } from "../facts";
-import { withIcon } from "../icons";
+import { icon, withIcon } from "../icons";
 import { share } from "../share";
 import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { softLevel } from "../text";
@@ -146,7 +146,7 @@ export async function renderFamily(): Promise<HTMLElement[]> {
     scrollTo(0, 0);
   };
   const viewer = activeProfile()!.id;
-  const add = button("＋ 가족 추가", addMember, "btn big secondary");
+  const add = withIcon(button("가족 추가", addMember, "btn family-add compact"), "friend");
 
   if (state.profiles.length < 2) {
     root.append(h("section", { class: "card invite" },
@@ -155,8 +155,8 @@ export async function renderFamily(): Promise<HTMLElement[]> {
         h("li", {}, "이번 달에 누구를 챙기면 좋은지"),
         h("li", {}, "가족 모두에게 좋은 약속 날짜"),
         h("li", {}, "열두 달 우리 가족 운세 지도")),
-      button("가족 추가하기", addMember, "btn big"),
-      h("p", { class: "note" }, "입력한 정보는 이 휴대폰에만 저장됩니다.")));
+      withIcon(button("가족 추가하기", addMember, "btn big family-add"), "friend"),
+      h("p", { class: "note privacy-line" }, icon("lock"), "생년월일은 이 휴대폰에만 저장돼요.")));
     return [root];
   }
 

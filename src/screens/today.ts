@@ -390,9 +390,13 @@ export async function renderToday(): Promise<HTMLElement[]> {
     full ? null : more);
   // 10월~2월에만 점수 칸 아래에 크게 둔다. 누르면 「운세 → 연도별」의 그해가 열린다.
   const newYear = month < 2 || month >= 9
-    ? h("button", { type: "button", class: "banner", onclick: () => openReading("year", reportYear()) },
-      h("span", {}, h("b", {}, `${reportYear()}년 신년운세 보기`), h("small", {}, month >= 9 ? "새해 흐름 미리 보기" : "올 한 해 흐름 보기")),
-      icon("newyear"))
+    ? h("button", { type: "button", class: `banner newyear-banner ${month >= 9 ? "season-end" : "season-start"}`, onclick: () => openReading("year", reportYear()) },
+      h("span", {},
+        h("span", { class: "banner-title-line" },
+          h("b", {}, `${reportYear()}년 신년운세`),
+          h("small", {}, month >= 9 ? "새해 흐름 미리 보기" : "올 한 해 흐름 보기")),
+        h("small", { class: "banner-tip" }, month >= 9 ? "한 해의 큰 흐름과 좋은 달을 먼저 살펴보세요" : "지금부터 남은 달의 흐름을 확인해 보세요")),
+      icon("spark"))
     : null;
   const backupBox = backup ? h("section", { class: "backup-box" }, h("h2", {}, "가족 정보 챙기기"), backup) : null;
   const side = h("aside", { class: "today-side" }, h("h2", { class: "side-title" }, "오늘의 바로가기"), newYear, tiles, backupBox);
