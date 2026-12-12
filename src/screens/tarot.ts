@@ -199,7 +199,7 @@ function view(root: HTMLElement, fresh = false): void {
       h("p", {}, "궁금한 일을 떠올리며 손가락으로 좌우로 쓸어 섞어 보세요."),
       withIcon(button("카드 고르기", () => {
         buzz(20);
-        table.replaceChildren(...fan(need, draw), button("다시 섞기", stack, "btn link"));
+        table.replaceChildren(...fan(need, draw), button("다시 섞기", stack, "btn text"));
       }, "btn big"), "spark"));
     stack();
     root.replaceChildren(...pickers, table);

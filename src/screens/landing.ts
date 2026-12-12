@@ -54,9 +54,9 @@ export function landing(onStart: (target?: string) => void, auto = false): HTMLE
   const screen = h("section", { class: "landing" },
     hero,
     button("시작하기", () => start(), "btn big start"),
-    recommended ? button(`자주 본 「${recommended.label}」 바로 열기`, () => start(recommended.key), "btn link recommended-tab") : null,
+    recommended ? button(`자주 본 「${recommended.label}」 바로 열기`, () => start(recommended.key), "btn text recommended-tab") : null,
     install ? h("div", { class: "more" }, install) : null,
-    leaveButton("btn link to-chrome") ?? chromeButton("btn link to-chrome"),
+    leaveButton("btn text to-chrome") ?? chromeButton("btn text to-chrome"),
     h("p", { class: "privacy" }, icon("lock"), "입력한 정보는 이 휴대폰에만 저장됩니다."));
   // 버튼과 설치 안내를 뺀 빈 곳은 어디를 눌러도 시작한다.
   screen.addEventListener("click", (e) => {

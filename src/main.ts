@@ -1,6 +1,11 @@
 import "./compat";
 import "pretendard/dist/web/variable/pretendardvariable.css";
-import "./style.css";
+import "./styles/foundation.css";
+import "./styles/reading.css";
+import "./styles/navigation.css";
+import "./styles/onboarding.css";
+import "./styles/responsive.css";
+import "./styles/screens.css";
 import { call } from "./engine";
 import { autoLeave, receive } from "./handoff";
 import { loadingBar } from "./loading-bar";
@@ -78,7 +83,7 @@ const textSizeCard = () => card("글자 크기를 골라 주세요",
 /** 다른 휴대폰이나 브라우저에서 저장한 정보를 첫 화면에서 바로 가져온다. */
 const restore = () => {
   const file = backupPicker(() => void show());
-  return [button("저장한 정보 가져오기", () => file.click(), "btn big ghost"), file];
+  return [button("저장한 정보 가져오기", () => file.click(), "btn big outline"), file];
 };
 
 async function show(): Promise<void> {
@@ -153,7 +158,7 @@ async function show(): Promise<void> {
     if (mine !== turn) return;
     app.dataset.route = key;
     const back = key !== "calendar" ? null
-      : button(`← ${ROUTES[calendarFrom].label} 화면으로 돌아가기`, () => (location.hash = `#${calendarFrom}`), "btn ghost back");
+      : button(`← ${ROUTES[calendarFrom].label} 화면으로 돌아가기`, () => (location.hash = `#${calendarFrom}`), "btn outline back");
     app.replaceChildren(heading, ...(back ? [back] : []), ...nodes);
     if (nextPage && entered) recordTabVisit(nextPage);
     if (slide) app.dataset.slide = slide;

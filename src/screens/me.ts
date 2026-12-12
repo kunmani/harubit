@@ -3,7 +3,7 @@ import { sendDiscoveryCard } from "../card-image";
 import { mascotFor, type ElementKey, type Mascot } from "../character";
 import { chartFor } from "../chart";
 import {
-  BASICS, compareHands, faceReading, fortunes, handReading, lifeStages, overall, PALM_LINES, SIDES, withMine,
+  compareHands, faceReading, fortunes, handReading, lifeStages, overall, PALM_LINES, SIDES, withMine,
   type Reading, type Trait,
 } from "../discovery-text";
 import { drawingView } from "../drawing";
@@ -14,6 +14,7 @@ import { button, card, choices, h, shareButton, toast } from "../ui";
 import { track } from "../usage";
 import { loadPhoto, readFace, readHand, warmVision, type HandScan, type Kind } from "../vision";
 import { openReading } from "./reading";
+import { basicInfo, fold, photoInput, privacyNote } from "./me-ui";
 
 type Side = "left" | "right";
 /** 손금선을 고르던 중간 상태 */
@@ -31,29 +32,6 @@ const ELEMENT_WORD: Record<ElementKey, string> = { 목: "나무", 화: "불", �
 
 const recordsOf = (ctx: Ctx) => state.discoveries[ctx.profile.id] ?? [];
 const titleOf = (r: Discovery) => `${r.kind === "hand" && r.side ? `${SIDES[r.side].label} ` : ""}${KIND_LABEL[r.kind]}`;
-
-/** capture가 있으면 카메라가 바로 열리고, 없으면 앨범에서 고를 수 있다. */
-function input(onFile: (file: File) => void, capture?: "user" | "environment"): HTMLInputElement {
-  const file = h("input", { type: "file", accept: "image/*", hidden: true });
-  if (capture) file.setAttribute("capture", capture);
-  file.onchange = () => {
-    const picked = file.files?.[0];
-    if (picked) onFile(picked);
-    file.value = "";
-  };
-  return file;
-}
-
-function privacy(): HTMLElement {
-  return h("p", { class: "privacy-note" }, icon("lock"), "사진은 이 휴대폰에서만 살펴보고 저장하지 않아요. 풀이와 윤곽 점만 남겨요.");
-}
-
-/** 접었다 펴는 칸 */
-const fold = (title: string, ...body: Node[]): HTMLDetailsElement =>
-  h("details", { class: "card fold" }, h("summary", {}, title), ...body);
-
-const basics = (kind: Kind) =>
-  fold(`${KIND_LABEL[kind]} 기본 알아보기`, ...BASICS[kind].map(([title, text]) => h("div", { class: "basic" }, h("h3", {}, title), h("p", {}, text))));
 
 function place(ctx: Ctx, ...nodes: (Node | null)[]): void {
   ctx.body.replaceChildren(...nodes.filter((n): n is Node => !!n));
@@ -138,12 +116,12 @@ function showRecord(ctx: Ctx, r: Discovery): void {
         : [h("p", {}, `${SIDES[otherSide].label}도 보면 두 손을 견주어 드려요.`),
           button(`${SIDES[otherSide].label}도 보기`, () => chooser(ctx, "hand", otherSide), "btn big secondary")])));
   }
-  if (kind) sections.push(basics(kind));
+  if (kind) sections.push(basicInfo(kind));
 
   const before = recordsOf(ctx).filter((x) => x.kind === r.kind && x.side === r.side && x.id !== r.id && x.date <= r.date)[0];
   const element = r.element ?? "토";
   place(ctx,
-    button("← 처음으로", () => home(ctx), "btn ghost back"),
+    button("← 처음으로", () => home(ctx), "btn outline back"),
     h("section", { class: "card result" },
       h("h2", {}, r.title),
       h("p", { class: "lead" }, `${titleOf(r)} · ${ELEMENT_WORD[element]} 기운이 돋보여요.`),
@@ -158,7 +136,7 @@ function showRecord(ctx: Ctx, r: Discovery): void {
       actions(ctx, r)),
     ...sections,
     button(r.kind === "quiz" ? "다시 골라 보기" : "새로 찍어 보기", () => (kind ? chooser(ctx, kind, r.side) : quiz(ctx)), "btn big secondary"),
-    button("처음으로", () => home(ctx), "btn big ghost"),
+    button("처음으로", () => home(ctx), "btn big outline"),
     h("p", { class: "note" }, kind === "hand"
       ? "손 모양은 앱이 사진에서 재고, 손금선은 앱이 찾은 자리를 보고 직접 고른 것으로 풀었어요."
       : "표정·각도·조명에 따라 결과가 달라질 수 있어요. 재미로만 봐 주세요."));
@@ -214,11 +192,11 @@ function pickLines(ctx: Ctx): void {
       guess,
       h("div", { class: "palm-options" },
         ...options,
-        button("잘 모르겠어요", () => next(null), "btn big ghost"))),
+        button("잘 모르겠어요", () => next(null), "btn big outline"))),
     picks.length
-      ? button("앞 질문으로", () => { picks.pop(); pickLines(ctx); }, "btn big ghost")
-      : button("다시 찍기", () => { picking.delete(id); chooser(ctx, "hand", side); }, "btn big ghost"),
-    privacy());
+      ? button("앞 질문으로", () => { picks.pop(); pickLines(ctx); }, "btn big outline")
+      : button("다시 찍기", () => { picking.delete(id); chooser(ctx, "hand", side); }, "btn big outline"),
+    privacyNote());
 }
 
 /** 찍은 직후: 찾은 손금선 세 개를 빛나게 그려 보여 준 뒤 모양을 고르러 간다. */
@@ -236,8 +214,8 @@ function revealLines(ctx: Ctx): void {
       view.node,
       h("p", { class: "note" }, "앱이 찾은 자리라 틀릴 수 있어요. 다음 화면에서 손가락으로 맞출 수 있어요."),
       button("선 모양 고르기", () => pickLines(ctx), "btn big")),
-    button("다시 찍기", () => { picking.delete(id); chooser(ctx, "hand", side); }, "btn big ghost"),
-    privacy());
+    button("다시 찍기", () => { picking.delete(id); chooser(ctx, "hand", side); }, "btn big outline"),
+    privacyNote());
 }
 
 /** 찍은 사진을 분석한다. 기다리는 동안 다른 화면에 다녀와도 결과는 남는다. */
@@ -268,12 +246,12 @@ function analyze(ctx: Ctx, kind: Kind, source: () => Promise<HTMLCanvasElement>,
         h("p", {}, `손등이 보이거나, 고르신 ${SIDES[side].label}이 아닌 것 같아요.`),
         button("다시 찍기", () => chooser(ctx, "hand", side), "btn big"),
         button(`${SIDES[side].label} 손바닥이 맞아요`, proceed, "btn big secondary")),
-        privacy());
+        privacyNote());
     }
   })().catch((error) => {
     if (!loading.isConnected) return;
     place(ctx, card("다시 찍어 볼까요?", h("p", {}, (error as Error).message), button("다른 사진 고르기", () => chooser(ctx, kind, side), "btn big")),
-      button("처음으로", () => home(ctx), "btn big ghost"), privacy());
+      button("처음으로", () => home(ctx), "btn big outline"), privacyNote());
   });
 }
 
@@ -284,20 +262,20 @@ function chooser(ctx: Ctx, kind: Kind, side: Side = "right"): void {
   if (!isFace) warmPalm();
   warmVision(kind);
   let hand: Side = side;
-  const album = input((file) => analyze(ctx, kind, () => loadPhoto(file), hand));
+  const album = photoInput((file) => analyze(ctx, kind, () => loadPhoto(file), hand));
   const camera = () => place(ctx, liveCamera(kind,
     (photo) => analyze(ctx, kind, async () => photo, hand),
     () => chooser(ctx, kind, hand),
     () => {
       // 카메라를 쓸 수 없으면 휴대폰의 카메라 앱으로 찍는다.
-      const phone = input((file) => analyze(ctx, kind, () => loadPhoto(file), hand), isFace ? "user" : "environment");
+      const phone = photoInput((file) => analyze(ctx, kind, () => loadPhoto(file), hand), isFace ? "user" : "environment");
       place(ctx, card("카메라를 열 수 없어요",
         h("p", {}, "카메라 사용을 허락하지 않았거나 이 화면에서는 열 수 없어요."),
         button("휴대폰 카메라로 찍기", () => phone.click(), "btn big"), phone),
-        button("뒤로", () => chooser(ctx, kind, hand), "btn big ghost"));
+        button("뒤로", () => chooser(ctx, kind, hand), "btn big outline"));
     }));
   place(ctx,
-    button("← 처음으로", () => home(ctx), "btn ghost back"),
+    button("← 처음으로", () => home(ctx), "btn outline back"),
     card(isFace ? "얼굴로 알아보기" : "손금으로 알아보기",
       h("p", { class: "lead" }, isFace
         ? "윤곽을 찾아 아홉 곳과 삼정을 재고, 옛 관상 말로 풀어 드려요."
@@ -309,8 +287,8 @@ function chooser(ctx: Ctx, kind: Kind, side: Side = "right"): void {
         h("li", {}, "밝고 그림자가 적은 곳에서 찍어 주세요.")),
       withIcon(button(isFace ? "얼굴 사진 찍기" : "손바닥 사진 찍기", camera, "btn big"), "camera"),
       button("앨범에서 고르기", () => album.click(), "btn big secondary"),
-      album, privacy()),
-    basics(kind));
+      album, privacyNote()),
+    basicInfo(kind));
 }
 
 function quiz(ctx: Ctx): void {
@@ -344,7 +322,7 @@ function quiz(ctx: Ctx): void {
       question("people", "여럿이 모였을 때", "말을 먼저 건네는 편이에요", "듣고 생각한 뒤 말해요"),
       question("plan", "계획한 일이 바뀌면", "다른 길도 다시 살펴봐요", "원래 계획을 끝내고 싶어요"),
       finish),
-    button("처음으로", () => home(ctx), "btn big ghost"));
+    button("처음으로", () => home(ctx), "btn big outline"));
 }
 
 function history(ctx: Ctx): HTMLElement | null {
@@ -359,7 +337,7 @@ function history(ctx: Ctx): HTMLElement | null {
       photos.delete(item.id);
       save();
       home(ctx);
-    }, "btn link");
+    }, "btn text");
     remove.setAttribute("aria-label", `${titleOf(item)} ${item.date} 지우기`);
     return h("div", { class: "past-row" }, open, remove);
   }));
@@ -372,7 +350,7 @@ function home(ctx: Ctx): void {
       h("img", { src: ctx.mine.image, alt: `${ctx.mine.name} 캐릭터` }),
       h("div", {}, h("h2", {}, `${ctx.profile.name}님의 캐릭터 ${ctx.mine.name}`), h("p", {}, `사주에서 나온 ${ctx.mine.tagline}.`))),
     h("div", { class: "me-actions" },
-      withIcon(button("얼굴로 알아보기", () => chooser(ctx, "face"), "btn big"), "scan"),
+      withIcon(button("얼굴로 알아보기", () => chooser(ctx, "face"), "btn big secondary"), "scan"),
       withIcon(button("손금으로 알아보기", () => chooser(ctx, "hand"), "btn big secondary"), "hand")),
     picking.has(ctx.profile.id) ? button("고르던 손금 이어서 하기", () => pickLines(ctx), "btn big") : null,
     history(ctx),

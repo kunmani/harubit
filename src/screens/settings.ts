@@ -77,7 +77,7 @@ function usageBody(): HTMLElement[] {
       h("p", {}, `오류 ${usage.errors.length}건`),
       h("div", { class: "actions" },
         button("만든 사람에게 보내기", () => void share(usageReport(`${VERSION} (${__BUILT__})`)), "btn secondary"),
-        button("기록 지우기", () => { clearUsage(); draw(); }, "btn ghost")));
+        button("기록 지우기", () => { clearUsage(); draw(); }, "btn outline")));
   };
   draw();
   return [box];

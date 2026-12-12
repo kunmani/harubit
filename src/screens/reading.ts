@@ -9,7 +9,8 @@ import { lifeGraphCard } from "./life-graph";
 import { reportYear, yearView } from "./newyear";
 import { sajuView } from "./saju";
 import { compareView } from "./year-compare";
-import { advice, areaCards, readingText, scoreHero, skyIcon, whyScore } from "./today";
+import { areaCards, readingText, scoreHero, whyScore } from "./today";
+import { advice, skyIcon } from "./today-detail";
 
 export type ReadingTab = "week" | "month" | "year" | "life" | "saju";
 type Tab = ReadingTab;

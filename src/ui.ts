@@ -43,7 +43,7 @@ export function brandMark(): HTMLElement {
 export function sheet(title: string, ...children: Child[]): () => void {
   const box = h("dialog", { class: "sheet" });
   const close = () => box.close();
-  box.append(h("div", { class: "sheet-body" }, h("h2", {}, title), ...children.filter((c): c is Node | string => typeof c === "string" || !!c), button("닫기", close, "btn big ghost")));
+  box.append(h("div", { class: "sheet-body" }, h("h2", {}, title), ...children.filter((c): c is Node | string => typeof c === "string" || !!c), button("닫기", close, "btn big outline")));
   box.setAttribute("aria-label", title);
   box.onclick = (e) => { if (e.target === box) close(); };
   box.onclose = () => { stopSpeaking(); box.remove(); };

@@ -53,7 +53,7 @@ async function monthCard(): Promise<HTMLElement> {
           h("strong", {}, `${Number(d.date.slice(5, 7))}월 ${Number(d.date.slice(8))}일 (${d.weekday})`),
           h("span", { class: "dday" }, `${r.score}점`),
           h("p", {}, `${r.tone_label}${rows.length > 1 && r.score === best ? " · 후보 중 가장 좋아요" : ""}`),
-          button("빼기", () => { candidates = candidates.filter((x) => x.date !== d.date); showCompare(); }, "btn link")))),
+          button("빼기", () => { candidates = candidates.filter((x) => x.date !== d.date); showCompare(); }, "btn text")))),
     ] : []));
   };
   const detail = h("div", { class: "day-detail" });
@@ -147,7 +147,7 @@ async function familyCard(open = false): Promise<HTMLElement> {
       state.anniversaries = state.anniversaries.filter((a) => a.id !== r.id);
       save();
       void redraw();
-    }, "btn link")));
+    }, "btn text")));
 
   const toPhone = async () => {
     try {
