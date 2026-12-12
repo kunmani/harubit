@@ -7,8 +7,9 @@ const shots = process.argv[2] ?? "test-results";
 mkdirSync(shots, { recursive: true });
 const server = await preview({ preview: { port: 4319, strictPort: true } });
 const url = server.resolvedUrls.local[0];
-const browser = await chromium.launch({ channel: "msedge" });
-const context = await browser.newContext({ ...devices["Galaxy S9+"], locale: "ko-KR", timezoneId: "Asia/Seoul", reducedMotion: "reduce" });
+// 카메라 확인에는 브라우저의 가짜 카메라를 쓴다.
+const browser = await chromium.launch({ channel: "msedge", args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+const context = await browser.newContext({ ...devices["Galaxy S9+"], locale: "ko-KR", timezoneId: "Asia/Seoul", reducedMotion: "reduce", permissions: ["camera"] });
 const page = await context.newPage();
 const errors = [];
 // 탭 아이콘 요청은 화면을 옮길 때 브라우저가 스스로 취소하기도 한다. 아이콘이 열리는지는 아래에서 따로 확인한다.
@@ -46,7 +47,11 @@ try {
   if (year !== "1980") errors.push(`태어난 해 기본값 ${year}`);
   await page.getByLabel("이름 또는 별명").fill("순자");
   await page.getByRole("button", { name: "음력" }).click();
-  await page.getByLabel("태어난 해").selectOption("1948");
+  await page.getByLabel("태어난 해").fill("19");
+  await page.getByRole("button", { name: "저장하기" }).click();
+  await must("네 자리 숫자로 적어 주세요");
+  await page.getByLabel("태어난 해").fill("1948");
+  await must("1948년생 · 올해 만");
   await page.getByLabel("월", { exact: true }).selectOption("3");
   await page.getByLabel("일", { exact: true }).selectOption("15");
   await page.getByLabel("태어난 시간").selectOption("8");
@@ -58,25 +63,24 @@ try {
   // 압축형 기본 화면: 점수·할 일·조심할 일, 눌러서 보는 여섯 칸
   await page.locator(".mascot-img").waitFor();
   await must("1일째");
-  await must("오늘의 나");
   await must("다섯 가지 운");
   const height = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
   console.log(`간단히 오늘 화면 길이(작은 휴대폰): 화면 ${height.toFixed(1)}장`);
-  if (height > 1.7) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
+  if (height > 1.25) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
   const tabLabels = await page.locator("#tabs a").allTextContents();
   if (tabLabels.join("|") !== "오늘|운세|나|재미|가족") errors.push(`하단 탭 순서가 다름: ${tabLabels.join(",")}`);
   const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
   if (menuColumns !== 3) errors.push(`바로 가기 메뉴가 세 칸이 아님: ${menuColumns}`);
-  if ((await page.locator(".nav-strip button").count()) !== 6) errors.push("바로 가기 메뉴가 여섯 칸이 아님");
-  await must("가족 정보 한 번 저장해 둘까요?");
+  if ((await page.locator(".nav-strip button").count()) !== 3) errors.push("바로 가기 메뉴가 세 칸이 아님");
+  await must("가족 정보 파일로 저장");
   await page.getByRole("button", { name: "다음 달에 보기" }).click();
-  await page.getByText("가족 정보 한 번 저장해 둘까요?").waitFor({ state: "detached" });
+  await page.getByText("가족 정보 파일로 저장").waitFor({ state: "detached" });
   await page.screenshot({ path: `${shots}/2-today-full.png`, fullPage: true });
   const total = (await page.locator(".today-hero .ring strong").innerText()).replace(/\D/g, "");
-  await page.locator(".nav-strip").getByRole("button", { name: "오늘의 나" }).click();
+  await page.getByRole("button", { name: "더 보기" }).click();
+  await page.locator(".sheet").getByRole("button", { name: "오늘의 나" }).click();
   await page.locator(".sheet .mytype").waitFor();
-  await page.getByRole("button", { name: "닫기" }).click();
-  await page.getByRole("button", { name: "더 자세히 보기" }).click();
+  await page.getByRole("button", { name: "닫기" }).last().click();
   await must("어제부터 일주일");
   await must("나에게 힘이 되는 것");
   const inWeek = await page.locator(".day.today .points").innerText();
@@ -105,13 +109,14 @@ try {
   await page.getByRole("button", { name: "닫기" }).last().click();
   await page.getByRole("button", { name: "닫기" }).click();
 
-  // 바로 가기에서 다른 화면으로 간다.
-  await page.locator(".nav-strip").getByRole("button", { name: "좋은 날" }).click();
+  // 더 보기에서 다른 화면으로 간다.
+  await page.getByRole("button", { name: "더 보기" }).click();
+  await page.locator(".sheet").getByRole("button", { name: "좋은 날" }).click();
   await must("가족 생신·제사");
   await tab("오늘");
 
-  // 더 자세히 보기 → 총운·시간대 전체·분야별 풀이·왜 이 점수·일기 등
-  await page.getByRole("button", { name: "더 자세히 보기" }).click();
+  // 더 보기 → 총운·시간대 전체·분야별 풀이·왜 이 점수·일기 등
+  await page.getByRole("button", { name: "더 보기" }).click();
   await must("오늘의 총운");
   await must("쉽게 풀면");
   if ((await page.locator(".sheet .card.area").count()) !== 5) errors.push("자세한 풀이에 영역 5개가 없음");
@@ -142,6 +147,18 @@ try {
   });
   if (kept < 3) errors.push(`사진 인식 파일이 저장되지 않음: ${kept}`);
   await page.getByRole("button", { name: "처음으로" }).click();
+  await page.getByRole("button", { name: "얼굴로 알아보기" }).click();
+  await page.getByRole("button", { name: "얼굴 사진 찍기" }).click();
+  await page.locator("dialog.camera[open]").waitFor();
+  await page.getByText("얼굴을 화면 가운데에 맞춰 주세요").waitFor({ timeout: 60000 });
+  const covered = await page.evaluate(() => {
+    const tabs = document.getElementById("tabs").getBoundingClientRect();
+    return !!document.elementFromPoint(tabs.x + tabs.width / 2, tabs.y + tabs.height / 2)?.closest("dialog.camera");
+  });
+  if (!covered) errors.push("카메라 화면에서 아래 메뉴가 가려지지 않음");
+  await shot("2-camera");
+  await page.locator("dialog.camera").getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("button", { name: "처음으로" }).first().click();
   await page.getByRole("button", { name: "손금으로 알아보기" }).click();
   await page.locator('input[type="file"][accept="image/*"]').last().setInputFiles({ name: "blank.png", mimeType: "image/png", buffer: blank });
   await must("손을 찾지 못했어요");
@@ -215,8 +232,10 @@ try {
   const events = readFileSync(`${shots}/days.ics`, "utf8").split("BEGIN:VEVENT").length - 1;
   if (events !== 10) errors.push(`달력 파일 일정 수 ${events}`);
   await tab("오늘");
-  const newYear = page.locator(".nav-strip").getByRole("button", { name: "신년운세" });
-  if (await newYear.count()) {
+  await page.getByRole("button", { name: "더 보기" }).click();
+  const newYear = page.locator(".sheet").getByRole("button", { name: "신년운세" });
+  if (!(await newYear.count())) await page.getByRole("button", { name: "닫기" }).click();
+  else {
     await newYear.click();
     await must("달마다 자세히");
   }
@@ -307,7 +326,7 @@ try {
   await page.getByRole("button", { name: "관심: 친구" }).waitFor();
   if (!(await page.locator(".area-row").first().innerText()).includes("친구")) errors.push("관심 분야가 맨 앞이 아님");
   await page.getByRole("button", { name: "닫기" }).click();
-  await page.getByRole("button", { name: "더 자세히 보기" }).click();
+  await page.getByRole("button", { name: "더 보기" }).click();
   if (!(await page.locator(".sheet .card.area").first().innerText()).includes("친구")) errors.push("관심 분야 풀이가 맨 앞이 아님");
   await page.getByRole("button", { name: "닫기" }).click();
 
@@ -373,7 +392,7 @@ try {
   await tab("오늘");
   await page.getByLabel("누구의 운세").selectOption({ label: "순자님" });
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
-  await page.getByRole("button", { name: "더 자세히 보기" }).click();
+  await page.getByRole("button", { name: "더 보기" }).click();
   await must("가족 한눈에");
   await must("오늘 안부 보내기");
   await page.getByRole("button", { name: "닫기" }).click();
@@ -395,6 +414,11 @@ try {
   await must("가족 2명, 날짜 1개를 가져왔습니다.");
   await page.locator('input[type="file"]').setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from('{"app":"x"}') });
   await must("백업 파일이 아닙니다");
+  await page.locator('input[type="file"]').setInputFiles({ name: "large.json", mimeType: "application/json", buffer: Buffer.alloc(2_000_001, "x") });
+  await must("2MB보다 작은 파일");
+  const unsafe = { app: "harubit", profiles: [{ id: "__proto__", name: "위험", calendar: "solar", leap: false, year: 1980, month: 1, day: 1, hour: null, minute: 0, gender: "여", city: "서울" }], anniversaries: [] };
+  await page.locator('input[type="file"]').setInputFiles({ name: "unsafe.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(unsafe)) });
+  await must("백업 파일이 아닙니다");
 
   // 계산이 안 되는 정보(없는 음력 날짜)가 섞여 들어와도 다른 가족의 오늘 화면은 열린다.
   const broken = { id: "bad", name: "없는날", calendar: "lunar", leap: false, year: 1981, month: 1, day: 30, hour: null, minute: 0, gender: "여", city: "서울" };
@@ -414,7 +438,7 @@ try {
   await page.getByRole("button", { name: "자세히", exact: true }).click();
   await tab("오늘");
   await must("오늘의 총운");
-  if (await page.getByRole("button", { name: "더 자세히 보기" }).count()) errors.push("자세히 설정인데도 더 보기 버튼이 남아 있음");
+  if (await page.getByRole("button", { name: "더 보기" }).count()) errors.push("자세히 설정인데도 더 보기 버튼이 남아 있음");
   await page.screenshot({ path: `${shots}/2-today-simple-full.png`, fullPage: true });
   await tab("설정");
   await page.locator("details.row", { hasText: "오늘 화면" }).locator("summary").click();
@@ -431,6 +455,18 @@ try {
     await noSideScroll(`아주 크게 ${name}`);
     await shot(`7-xlarge-dark-${name}`);
   }
+
+  // 예전 기본값(자세히)이 저장된 휴대폰도 짧은 화면으로 열린다.
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("fortune.state.v1"));
+    s.depth = "full";
+    delete s.shortToday;
+    localStorage.setItem("fortune.state.v1", JSON.stringify(s));
+  });
+  await page.goto(url + "#today");
+  await page.reload();
+  await page.getByRole("button", { name: "시작하기" }).click();
+  await page.getByRole("button", { name: "더 보기" }).waitFor({ timeout: 60000 });
 
   // 360px보다 좁은 휴대폰
   await page.setViewportSize({ width: 320, height: 640 });

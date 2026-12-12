@@ -3,6 +3,8 @@ import { download } from "./card-image";
 import { call } from "./engine";
 import { localDate, save, state, type Anniversary, type Diary, type Discovery, type Profile } from "./store";
 
+export const BACKUP_MAX_BYTES = 2_000_000;
+
 export function exportBackup(): void {
   const data = { app: "harubit", version: 1, profiles: state.profiles, anniversaries: state.anniversaries, diary: state.diary, discoveries: state.discoveries };
   download(new Blob([JSON.stringify(data)], { type: "application/json" }), `하루빛-백업-${localDate()}.json`);
@@ -13,40 +15,50 @@ export function exportBackup(): void {
 
 const int = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 const text = (v: unknown) => typeof v === "string" && v.length > 0 && v.length <= 40;
+const safeId = (v: unknown): v is string =>
+  typeof v === "string" && text(v) && !["__proto__", "prototype", "constructor"].includes(v);
 const isCalendar = (v: unknown) => v === "solar" || v === "lunar";
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 const isProfile = (p: any): p is Profile =>
-  !!p && text(p.id) && text(p.name) && isCalendar(p.calendar) && typeof p.leap === "boolean" && int(p.year, 1900, 2100) &&
+  !!p && safeId(p.id) && text(p.name) && isCalendar(p.calendar) && typeof p.leap === "boolean" && int(p.year, 1900, 2100) &&
   int(p.month, 1, 12) && int(p.day, 1, 31) && (p.hour === null || int(p.hour, 0, 23)) && int(p.minute, 0, 59) &&
   (p.gender === "남" || p.gender === "여") && text(p.city);
 const isAnniversary = (a: any): a is Anniversary =>
-  !!a && text(a.id) && text(a.title) && isCalendar(a.calendar) && int(a.month, 1, 12) && int(a.day, 1, 31);
+  !!a && safeId(a.id) && text(a.title) && isCalendar(a.calendar) && int(a.month, 1, 12) && int(a.day, 1, 31);
 
 const isDiary = (d: any): d is Diary =>
-  !!d && typeof d === "object" && Object.values(d).every((book: any) => !!book && Object.entries(book).every(([date, v]: [string, any]) =>
-    /^\d{4}-\d{2}-\d{2}$/.test(date) && ["good", "soso", "hard"].includes(v?.mood) && typeof v.memo === "string" && v.memo.length <= 60 && int(v.score, 0, 100)));
+  isRecord(d) && Object.keys(d).length <= 100 && Object.entries(d).every(([id, book]: [string, any]) =>
+    safeId(id) && isRecord(book) && Object.keys(book).length <= 500 && Object.entries(book).every(([date, v]: [string, any]) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(date) && ["good", "soso", "hard"].includes(v?.mood) &&
+      typeof v.memo === "string" && v.memo.length <= 60 && int(v.score, 0, 100)));
 
 const isDrawing = (d: any): boolean =>
   !!d && int(d.w, 1, 4000) && int(d.h, 1, 8000) && Array.isArray(d.strokes) && d.strokes.length <= 40 &&
   d.strokes.every((s: any) => !!s && text(s.part) && (s.label === undefined || text(s.label)) && Array.isArray(s.pts) && s.pts.length <= 120 && s.pts.every(Number.isFinite));
 const isDiscovery = (d: any): d is Discovery =>
-  !!d && text(d.id) && ["face", "hand", "quiz"].includes(d.kind) && text(d.title) && typeof d.text === "string" && d.text.length <= 2000 &&
+  !!d && safeId(d.id) && ["face", "hand", "quiz"].includes(d.kind) && text(d.title) && typeof d.text === "string" && d.text.length <= 2000 &&
   /^\d{4}-\d{2}-\d{2}$/.test(d.date) && (d.element === undefined || ["목", "화", "토", "금", "수"].includes(d.element)) &&
-  (d.levels === undefined || (!!d.levels && Object.values(d.levels).every((v) => typeof v === "boolean" || int(v, 0, 2)))) &&
+  (d.levels === undefined || (isRecord(d.levels) && Object.keys(d.levels).length <= 30 &&
+    Object.values(d.levels).every((v) => typeof v === "boolean" || int(v, 0, 2)))) &&
   (d.drawing === undefined || isDrawing(d.drawing)) && (d.side === undefined || d.side === "left" || d.side === "right") &&
   (d.picks === undefined || (Array.isArray(d.picks) && d.picks.length <= 3 && d.picks.every((v: unknown) => v === null || int(v, 0, 2))));
 const isDiscoveries = (d: any): d is Record<string, Discovery[]> =>
-  !!d && typeof d === "object" && Object.values(d).every((list) => Array.isArray(list) && list.every(isDiscovery));
+  isRecord(d) && Object.keys(d).length <= 100 && Object.entries(d).every(([id, list]) =>
+    safeId(id) && Array.isArray(list) && list.length <= 6 && list.every(isDiscovery));
 
 /** 같은 id는 파일의 내용으로 바꾸고, 나머지는 지우지 않고 더한다. */
 export async function importBackup(json: string): Promise<{ profiles: number; anniversaries: number }> {
+  if (new TextEncoder().encode(json).byteLength > BACKUP_MAX_BYTES)
+    throw new Error("백업 파일이 너무 커서 가져올 수 없어요. 2MB보다 작은 파일을 골라 주세요.");
   let data: any;
   try {
     data = JSON.parse(json);
   } catch {
     data = null;
   }
-  if (!["harubit", "oneulgyeol", "bokdam"].includes(data?.app) || !Array.isArray(data.profiles) || !Array.isArray(data.anniversaries) ||
+  if (!["harubit", "oneulgyeol", "bokdam"].includes(data?.app) || !Array.isArray(data.profiles) || data.profiles.length > 100 ||
+      !Array.isArray(data.anniversaries) || data.anniversaries.length > 1000 ||
       !data.profiles.every(isProfile) || !data.anniversaries.every(isAnniversary) ||
       (data.diary !== undefined && !isDiary(data.diary)) ||
       (data.discoveries !== undefined && !isDiscoveries(data.discoveries)))
@@ -54,15 +66,25 @@ export async function importBackup(json: string): Promise<{ profiles: number; an
   const errors = await call<string[]>("validate_backup", { profiles: data.profiles, anniversaries: data.anniversaries });
   if (errors.length) throw new Error(errors[0]);
   const merge = <T extends { id: string }>(old: T[], next: T[]) => [...new Map([...old, ...next].map((x) => [x.id, x])).values()];
-  state.profiles = merge(state.profiles, data.profiles);
-  state.anniversaries = merge(state.anniversaries, data.anniversaries);
-  for (const [id, book] of Object.entries((data.diary ?? {}) as Diary)) state.diary[id] = { ...state.diary[id], ...book };
+  const nextState = {
+    ...state,
+    profiles: merge(state.profiles, data.profiles),
+    anniversaries: merge(state.anniversaries, data.anniversaries),
+    diary: Object.fromEntries(Object.entries(state.diary)),
+    discoveries: Object.fromEntries(Object.entries(state.discoveries)),
+  };
+  for (const [id, book] of Object.entries((data.diary ?? {}) as Diary))
+    nextState.diary[id] = { ...nextState.diary[id], ...book };
   for (const [id, list] of Object.entries((data.discoveries ?? {}) as Record<string, Discovery[]>))
-    state.discoveries[id] = merge(state.discoveries[id] ?? [], list).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-  state.activeId ??= state.profiles[0]?.id ?? null;
-  state.lastBackup = localDate();
-  state.backupDismissed = "";
-  save();
+    nextState.discoveries[id] = merge(nextState.discoveries[id] ?? [], list).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  if (nextState.profiles.length > 100 || nextState.anniversaries.length > 1000 ||
+      !isDiary(nextState.diary) || !isDiscoveries(nextState.discoveries))
+    throw new Error("가져온 뒤 저장할 수 있는 양을 넘었어요. 필요 없는 가족이나 오래된 기록을 지우고 다시 해 주세요.");
+  nextState.activeId ??= nextState.profiles[0]?.id ?? null;
+  nextState.lastBackup = localDate();
+  nextState.backupDismissed = "";
+  if (!save(nextState)) throw new Error("휴대폰 저장 공간이 부족해 가져오지 못했어요. 브라우저의 다른 사이트 자료를 지운 뒤 다시 해 주세요.");
+  Object.assign(state, nextState);
   return { profiles: data.profiles.length, anniversaries: data.anniversaries.length };
 }
 

@@ -1,6 +1,7 @@
 import { icon } from "../icons";
 import { chartFor } from "../chart";
 import { localDate, newId, save, state, type Profile } from "../store";
+import { loadingBar } from "../loading-bar";
 import { button, card, choices, field, h, select, toast } from "../ui";
 
 /** 옛 시각(12시) — 우리나라 시계로 30분 늦춘 구간의 가운데 시각을 계산에 쓴다. */
@@ -13,6 +14,9 @@ const SIJIN: [string, string][] = [
   ["exact", "정확한 시각을 알아요"],
 ];
 const CITIES = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "수원", "춘천", "강릉", "청주", "전주", "목포", "여수", "포항", "안동", "창원", "진주", "제주"];
+
+const ANIMALS = ["쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지"];
+const FIRST_YEAR = 1900;
 
 const numbers = (from: number, to: number, unit: string): [string, string][] =>
   Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => {
@@ -36,9 +40,41 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
   leapField.hidden = p.calendar !== "lunar";
 
   const name = h("input", { type: "text", value: p.name, maxLength: 12, placeholder: "예: 순자", autocomplete: "off" });
+
+  // 긴 목록에서 찾지 않고 숫자 네 자리를 바로 적는다.
+  const year = h("input", { type: "text", inputMode: "numeric", maxLength: 4, value: String(p.year), placeholder: "예: 1948", autocomplete: "off" });
+  const yearNote = h("p", { class: "note year-note" });
+  yearNote.setAttribute("aria-live", "polite");
+  /** 적은 값이 쓸 수 있는 해이면 그 숫자, 아니면 null */
+  const typedYear = () => {
+    const n = Number(year.value);
+    return /^\d{4}$/.test(year.value) && n >= FIRST_YEAR && n <= new Date().getFullYear() ? n : null;
+  };
+  const describeYear = () => {
+    const n = typedYear();
+    if (n === null) {
+      yearNote.textContent = year.value.length === 4 ? `${FIRST_YEAR}년부터 올해까지 적을 수 있어요.` : "네 자리 숫자로 적어 주세요. 예: 1948";
+      return;
+    }
+    // 양력 1월~2월 초 생일은 띠가 앞 해일 수 있어 띠를 말하지 않는다.
+    const sure = p.calendar === "lunar" || p.month > 2 || (p.month === 2 && p.day >= 5);
+    yearNote.textContent = `${n}년생 · 올해 만 ${new Date().getFullYear() - n}세가 되는 해${sure ? ` · ${ANIMALS[(n - 4) % 12]}띠` : ""}`;
+  };
+  year.onfocus = () => year.select();
+  year.oninput = () => {
+    year.value = year.value.replace(/\D/g, "");
+    describeYear();
+  };
+  describeYear();
   const submit: HTMLButtonElement = button("저장하기", async () => {
     p.name = name.value.trim();
     if (!p.name) return toast("이름(또는 별명)을 적어 주세요.");
+    const born = typedYear();
+    if (born === null) {
+      year.focus();
+      return toast("태어난 해를 네 자리 숫자로 적어 주세요. 예: 1948");
+    }
+    p.year = born;
     p.leap = p.calendar === "lunar" && leapBox.checked;
     if (timeMode === "unknown") [p.hour, p.minute] = [null, 0];
     else if (timeMode === "exact") {
@@ -49,12 +85,15 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
     p.sijin = timeMode !== "unknown" && timeMode !== "exact";
 
     submit.disabled = true;
-    submit.textContent = "계산하는 중… (처음에는 조금 걸려요)";
+    submit.textContent = "계산하는 중…";
+    const bar = loadingBar();
+    if (bar) submit.after(bar);
     try {
       const { input } = await chartFor(p); // 없는 날짜는 여기서 걸러진다.
       if (input.solar.slice(0, 10) > localDate()) throw new Error("아직 오지 않은 날짜예요. 생일을 확인해 주세요.");
     } catch (error) {
       toast((error as Error).message);
+      bar?.remove();
       submit.disabled = false;
       submit.textContent = "저장하기";
       return;
@@ -75,11 +114,13 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
     choices<Profile["calendar"]>("달력", [["solar", "양력"], ["lunar", "음력"]], p.calendar, (v) => {
       p.calendar = v;
       leapField.hidden = v !== "lunar";
+      describeYear();
     }),
     leapField,
-    field("태어난 해", select(numbers(new Date().getFullYear(), Math.min(1920, p.year), "년"), String(p.year), (v) => (p.year = Number(v)))),
-    field("월", select(numbers(1, 12, "월"), String(p.month), (v) => (p.month = Number(v)))),
-    field("일", select(numbers(1, 31, "일"), String(p.day), (v) => (p.day = Number(v)))),
+    field("태어난 해", year),
+    yearNote,
+    field("월", select(numbers(1, 12, "월"), String(p.month), (v) => { p.month = Number(v); describeYear(); })),
+    field("일", select(numbers(1, 31, "일"), String(p.day), (v) => { p.day = Number(v); describeYear(); })),
     field("태어난 시간", select(SIJIN, timeMode, (v) => {
       timeMode = v;
       exactField.hidden = v !== "exact";

@@ -20,7 +20,7 @@ import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
 import { openFun } from "./fun";
 import { openReading } from "./reading";
-import { button, card, choices, FOCUS, h, settingsLink, sheet, speakButton, whoPicker } from "../ui";
+import { button, card, choices, FOCUS, h, settingsLink, sheet, speakButton, toast, whoPicker } from "../ui";
 
 /** 이름 뒤에 받침에 맞는 조사: 영순이가 / 순자가 */
 const subject = (name: string): string => {
@@ -287,26 +287,23 @@ export async function renderToday(): Promise<HTMLElement[]> {
       scoreRing(score),
       h("p", {}, h("small", {}, `${profile.name}님의 오늘 · ${streakCount}일째`), h("b", {}, t.advanced.level)),
       h("img", { src: mascot.image, alt: "", class: "mascot-img" })),
-    h("h2", {}, say.title));
+    h("h2", {}, say.title),
+    h("div", { class: "guide" },
+      h("ul", {},
+        guideRow("go", "check", "해 보세요", say.todo),
+        guideRow("stop", "warn", "조심하세요", say.avoid)),
+      h("div", { class: "actions" }, speakButton(text), withIcon(button("보내기", send, "btn"), "share"))));
 
-  const guide = h("section", { class: "card guide" },
-    h("ul", {},
-      guideRow("go", "check", "해 보세요", say.todo),
-      guideRow("stop", "warn", "조심하세요", say.avoid)),
-    h("div", { class: "actions" }, speakButton(text), withIcon(button("보내기", send, "btn"), "share")));
-
-  const backup = backupDue() ? h("section", { class: "card backup-note" },
-    h("p", {}, h("b", {}, "가족 정보 한 번 저장해 둘까요?"), " 휴대폰을 바꾸면 없어질 수 있어요."),
-    h("div", { class: "actions" },
-      button("파일로 저장", () => {
-        exportBackup();
-        dispatchEvent(new Event("redraw"));
-      }, "btn secondary"),
-      button("다음 달에 보기", () => {
-        state.backupDismissed = localDate();
-        save();
-        dispatchEvent(new Event("redraw"));
-      }, "btn ghost"))) : null;
+  const backup = backupDue() ? h("div", { class: "backup-line" },
+    button("가족 정보 파일로 저장", () => {
+      exportBackup();
+      dispatchEvent(new Event("redraw"));
+    }, "btn link"),
+    button("다음 달에 보기", () => {
+      state.backupDismissed = localDate();
+      save();
+      dispatchEvent(new Event("redraw"));
+    }, "btn link")) : null;
 
   // 더 자세한 풀이 — 간단히(기본)에서는 눌러야 나오는 시트, 자세히 설정에서는 바로 펼쳐 보인다.
   const buildDetail = async (): Promise<HTMLElement[]> => [
@@ -335,39 +332,41 @@ export async function renderToday(): Promise<HTMLElement[]> {
     card("하루 안부", h("p", {}, "잘 지내고 있다고 가족에게 알려 보세요."), withIcon(button("오늘 안부 보내기", hello, "btn big"), "love")),
   ];
 
-  let detailNodes: HTMLElement[] = [];
-  if (full) detailNodes = await buildDetail();
-
   const topArea = homeAreas(t.areas)
     .map((a) => ({ a, score: scoreOf(t.advanced.areas, a.key) }))
     .sort((x, y) => Number(y.a.key === state.focus) - Number(x.a.key === state.focus) || y.score - x.score)[0];
   const month = new Date().getMonth();
   const nextGood = days.slice(i + 1).find((d) => d.score >= 70);
-  const more = tileButton("더 자세히 보기", "일주일·시간대·행운", "go", () => {
+  // 「더 보기」 안에서 고르는 세 칸
+  const others = () => h("nav", { class: "nav-strip", ariaLabel: "더 보기 메뉴" },
+    tileButton("오늘의 나", selfType.title, "spark", () => openType(mascot.image, profile.name, selfType, say.why, mascot.name, streakCount)),
+    tileButton("좋은 날", nextGood ? `다음 ${monthDay(nextGood.date)}` : "날짜 고르기", "check", () => (location.hash = "#calendar")),
+    month < 2 || month >= 9
+      ? tileButton("신년운세", "새해 미리 보기", "newyear", () => openFun("newyear"))
+      : tileButton("이번 달", "흐름 살펴보기", "calendar", () => openReading("month")));
+  const detail = async () => [others(), ...(await buildDetail()), h("p", { class: "note" }, chart.disclaimer)];
+  const detailNodes = full ? await detail() : [];
+  const more = tileButton("더 보기", "일주일·좋은 날", "go", () => {
     more.disabled = true;
-    void buildDetail().then((nodes) => {
+    void detail().then((nodes) => {
       more.disabled = false;
-      sheet("더 자세히 보기", ...nodes);
+      sheet("더 보기", ...nodes);
+    }).catch((error) => {
+      more.disabled = false;
+      toast((error as Error).message);
     });
   });
   const tiles = h("nav", { class: "nav-strip", ariaLabel: "바로 가기 메뉴" },
     tileButton("다섯 가지 운", `${topArea.a.label} ${topArea.score}점`, "love", () => openAreas(t.areas, t.advanced.areas)),
-    tileButton("오늘의 나", selfType.title, "spark", () => openType(mascot.image, profile.name, selfType, say.why, mascot.name, streakCount)),
     tileButton("포춘쿠키", state.cookies[profile.id] === localDate() ? "오늘 열었어요" : "아직 안 열었어요", "🥠",
       () => sheet(`${profile.name}님의 포춘쿠키`, cookieCard(profile))),
-    tileButton("좋은 날", nextGood ? `다음 ${monthDay(nextGood.date)}` : "날짜 고르기", "check", () => (location.hash = "#calendar")),
-    month < 2 || month >= 9
-      ? tileButton("신년운세", "새해 미리 보기", "newyear", () => openFun("newyear"))
-      : tileButton("이번 달", "흐름 살펴보기", "calendar", () => openReading("month")),
     full ? null : more);
 
   return [
     head,
     hero,
-    guide,
     tiles,
     backup,
     ...detailNodes,
-    h("p", { class: "note" }, chart.disclaimer),
   ].filter((node): node is HTMLElement => !!node);
 }

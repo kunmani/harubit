@@ -1,4 +1,4 @@
-import { exportBackup, importBackup } from "../backup";
+import { BACKUP_MAX_BYTES, exportBackup, importBackup } from "../backup";
 import { chromeButton } from "../chrome";
 import { icon, withIcon } from "../icons";
 import { kakaoApp } from "../kakao";
@@ -30,6 +30,7 @@ export function backupPicker(done: () => void): HTMLInputElement {
     const picked = file.files?.[0];
     if (!picked) return;
     try {
+      if (picked.size > BACKUP_MAX_BYTES) throw new Error("백업 파일이 너무 커요. 2MB보다 작은 파일을 골라 주세요.");
       const n = await importBackup(await picked.text());
       toast(`가족 ${n.profiles}명, 날짜 ${n.anniversaries}개를 가져왔습니다.`);
       done();
@@ -75,7 +76,7 @@ function usageBody(): HTMLElement[] {
       h("p", {}, top.length ? `많이 본 화면: ${top.map(([name, n]) => `${name} ${n}번`).join(", ")}` : "아직 기록이 없어요."),
       h("p", {}, `오류 ${usage.errors.length}건`),
       h("div", { class: "actions" },
-        button("만든 사람에게 보내기", () => void share(usageReport(VERSION)), "btn secondary"),
+        button("만든 사람에게 보내기", () => void share(usageReport(`${VERSION} (${__BUILT__})`)), "btn secondary"),
         button("기록 지우기", () => { clearUsage(); draw(); }, "btn ghost")));
   };
   draw();
@@ -83,6 +84,7 @@ function usageBody(): HTMLElement[] {
 }
 
 const about = (): HTMLElement[] => [
+  h("p", {}, `버전 ${VERSION} · ${__BUILT__}에 업데이트한 화면이에요.`),
   h("h3", {}, "개인정보"),
   h("p", {}, "입력한 생년월일과 일기는 이 휴대폰에만 저장하며, 하루빛 서버로 보내지 않습니다. 관상·손금 사진은 저장하지 않고 풀이 글만 남깁니다."),
   h("p", {}, "「보내기」를 누르면 보내는 내용이 고른 앱으로 전달됩니다. 카카오톡 버튼이 있는 화면에서는 카카오의 프로그램을 불러옵니다."),
@@ -160,7 +162,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
         pickRow<typeof state.depth>("오늘 화면", "오늘 화면", [["short", "간단히"], ["full", "자세히"]], state.depth, (v) => {
           state.depth = v;
           save();
-        }, h("p", { class: "note" }, "간단히(기본): 핵심만 보여주고, 「더 자세히 보기」를 누르면 나머지 풀이가 나와요. 자세히: 모든 풀이를 화면에 펼쳐서 보여줘요.")),
+        }, h("p", { class: "note" }, "간단히(기본): 핵심만 보여주고, 「더 보기」를 누르면 나머지 풀이가 나와요. 자세히: 모든 풀이를 화면에 펼쳐서 보여줘요.")),
         pickRow<typeof state.theme>("화면 색", "화면 색", [["light", "밝게"], ["dark", "어둡게"], ["auto", "휴대폰 따라"]], state.theme, (v) => {
           state.theme = v;
           save();
@@ -184,7 +186,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           button("다른 방법으로 공유", () => void shareApp(), "btn big secondary")),
         button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "row"),
         row("앱 사용 기록", "", ...usageBody()),
-        row("앱 정보·개인정보", `버전 ${VERSION}`, ...about())));
+        row("앱 정보·개인정보", __BUILT__.replace(/ \d+:\d+$/, ""), ...about())));
   };
   const edit = (id: string | null) => {
     root.replaceChildren(

@@ -45,6 +45,8 @@ export type State = {
   theme: "light" | "dark" | "auto";
   /** 오늘 화면: 간단히(기본, 눌러서 더 보기) / 자세히(모두 펼쳐 보기) */
   depth: "full" | "short";
+  /** 예전 기본값(자세히)이 남은 휴대폰을 한 번 간단히로 되돌렸는지 */
+  shortToday: boolean;
   /** 오늘 뽑은 타로: "장수:주제" → 카드 */
   draws: { date: string; byKey: Record<string, TarotCard[]> };
   diary: Diary;
@@ -72,6 +74,7 @@ const DEFAULTS: State = {
   focus: "",
   theme: "light",
   depth: "short",
+  shortToday: true,
   draws: { date: "", byKey: {} },
   diary: {},
   cookies: {},
@@ -84,14 +87,26 @@ const DEFAULTS: State = {
 
 function load(): State {
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    // 예전에는 「자세히」가 기본이라 그대로 저장된 휴대폰은 오늘 화면이 아주 길다. 한 번만 되돌린다.
+    if (!saved.shortToday) delete saved.depth;
+    return { ...DEFAULTS, ...saved };
   } catch {
     return { ...DEFAULTS };
   }
 }
 
 export const state = load();
-export const save = (): void => localStorage.setItem(KEY, JSON.stringify(state));
+/** 저장에 성공했는지 돌려주고, 휴대폰 저장 공간이 가득 찼으면 화면에 알린다. */
+export function save(next: State = state): boolean {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    dispatchEvent(new Event("storage-error"));
+    return false;
+  }
+}
 export const activeProfile = (): Profile | null =>
   state.profiles.find((p) => p.id === state.activeId) ?? state.profiles[0] ?? null;
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

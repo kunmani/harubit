@@ -16,6 +16,7 @@ export function liveCamera(kind: Kind, onShot: (photo: HTMLCanvasElement) => voi
 
   const stop = () => {
     done = true;
+    removeEventListener("hashchange", stop);
     clearTimeout(timer);
     stream?.getTracks().forEach((t) => t.stop());
     document.removeEventListener("visibilitychange", hidden);
@@ -70,6 +71,8 @@ export function liveCamera(kind: Kind, onShot: (photo: HTMLCanvasElement) => voi
   };
 
   async function open(): Promise<void> {
+    // 전체 화면 창으로 열어 아래 메뉴가 「찍기」를 가리지 않게 한다.
+    if (!box.open && box.isConnected) box.showModal();
     stream?.getTracks().forEach((t) => t.stop());
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } } });
@@ -83,12 +86,22 @@ export function liveCamera(kind: Kind, onShot: (photo: HTMLCanvasElement) => voi
     await video.play().catch(() => {});
   }
 
-  document.addEventListener("visibilitychange", hidden);
-  void open().then(() => { if (!done) void tick(); });
+  const box = h("dialog", { class: "camera" },
+    h("div", { class: "camera-top" },
+      h("h2", {}, kind === "face" ? "얼굴을 맞춰 주세요" : "손바닥을 맞춰 주세요"),
+      button("닫기", () => { stop(); onClose(); }, "btn camera-btn")),
+    stage, status,
+    h("div", { class: "camera-bottom" },
+      shot,
+      button("앞·뒤 카메라 바꾸기", () => { facing = facing === "user" ? "environment" : "user"; void open(); }, "btn camera-btn")));
+  box.setAttribute("aria-label", "사진 찍기");
+  // 휴대폰의 뒤로 버튼으로 닫아도 카메라를 끈다.
+  box.oncancel = () => { stop(); onClose(); };
 
-  return h("section", { class: "card camera" },
-    h("h2", {}, kind === "face" ? "얼굴을 맞춰 주세요" : "손바닥을 맞춰 주세요"),
-    stage, status, shot,
-    button("앞·뒤 카메라 바꾸기", () => { facing = facing === "user" ? "environment" : "user"; void open(); }, "btn big secondary"),
-    button("그만두기", () => { stop(); onClose(); }, "btn big ghost"));
+  document.addEventListener("visibilitychange", hidden);
+  addEventListener("hashchange", stop);
+  // 화면에 붙은 다음에 창을 연다.
+  queueMicrotask(() => void open().then(() => { if (!done) void tick(); }));
+
+  return box;
 }

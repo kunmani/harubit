@@ -1,7 +1,9 @@
 import "./compat";
 import "pretendard/dist/web/variable/pretendardvariable.css";
 import "./style.css";
+import { call } from "./engine";
 import { autoLeave, receive } from "./handoff";
+import { loadingBar } from "./loading-bar";
 import { icon } from "./icons";
 import { renderCalendar } from "./screens/calendar";
 import { renderFamily } from "./screens/family";
@@ -14,7 +16,7 @@ import { landing } from "./screens/landing";
 import { renderToday } from "./screens/today";
 import { activeProfile, localDate, save, state } from "./store";
 import { recordError, track, watchErrors } from "./usage";
-import { brandMark, button, card, h, segmented, settingsLink, stopSpeaking, whoPicker } from "./ui";
+import { brandMark, button, card, h, segmented, settingsLink, stopSpeaking, toast, whoPicker } from "./ui";
 
 const ROUTES = {
   today: { icon: "today" as const, label: "오늘", title: "오늘의 운세", render: renderToday },
@@ -43,7 +45,7 @@ const route = (): Route => {
 const skeleton = () => {
   const box = h("div", { class: "loading", role: "status" },
     h("div", { class: "bone tall" }), h("div", { class: "bone" }), h("div", { class: "bone" }),
-    h("p", {}, "잠시만 기다려 주세요…"));
+    loadingBar() ?? h("p", {}, "잠시만 기다려 주세요…"));
   return box;
 };
 
@@ -129,6 +131,10 @@ async function show(): Promise<void> {
 
 async function start(): Promise<void> {
   watchErrors();
+  // 시작 화면과 생일을 넣는 동안 계산 도구를 미리 받아 둔다.
+  const warm = call("seasons", { today: localDate() }).catch(() => {});
+  // 저장용 작업은 그 뒤에 시작해야 같은 파일을 두 번 받지 않는다.
+  void warm.finally(saveForOffline);
   await receive();
   applyAppearance();
   void show();
@@ -152,7 +158,8 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && state.profiles.length && shownDate !== localDate()) void show();
 });
 // 새 버전 안내: 새 서비스워커가 자리를 잡으면 눌러서 바꿀 수 있게 알린다.
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+function saveForOffline(): void {
+  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
   const sw = navigator.serviceWorker;
   let had = !!sw.controller; // 처음 설치할 때는 알리지 않는다.
   sw.addEventListener("controllerchange", () => {
@@ -163,4 +170,5 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     if (!document.hidden) void reg.update().catch(() => {});
   }));
 }
+addEventListener("storage-error", () => toast("저장 공간이 부족해 변경한 내용이 휴대폰에 남지 않았어요. 저장 공간을 확인해 주세요."));
 void start();
