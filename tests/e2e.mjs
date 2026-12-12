@@ -653,7 +653,7 @@ try {
 
   await tab("설정");
   for (let i = 0; i < 2; i++) {
-    await page.locator("details.row summary").first().click();
+    await page.locator(".settings-family details.row summary").first().click();
     await page.getByRole("button", { name: "지우기" }).first().click();
   }
   await must("태어난 날을 알려주세요");

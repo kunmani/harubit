@@ -150,8 +150,13 @@ export async function renderSettings(): Promise<HTMLElement[]> {
       return box;
     });
 
+    const familyGroup = group("가족·백업",
+      ...family,
+      button("＋ 가족 추가", () => edit(null), "row add"),
+      row("백업·옮기기", state.lastBackup ? `최근: ${state.lastBackup}` : "한 번 저장해 주세요", ...backupBody(() => dispatchEvent(new Event("redraw")))));
+    familyGroup[1].classList.add("settings-family");
+
     root.replaceChildren(
-      ...group("가족", ...family, button("＋ 가족 추가", () => edit(null), "row add")),
       ...group("보기 편하게",
         h("div", { class: "row-body open" }, h("p", { class: "label" }, "글자 크기"),
           segmented<typeof state.textSize>("글자 크기", [["normal", "보통"], ["large", "크게"], ["xlarge", "아주 크게"]], state.textSize, (v) => {
@@ -181,9 +186,9 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           state.speechRate = v;
           save();
         }, speakButton(() => "이 빠르기로 읽어 드립니다."))),
+      ...familyGroup,
       ...group("관리",
         button("매일 아침 알림 받기", openReminder, "row"),
-        row("백업·옮기기", state.lastBackup ? `최근: ${state.lastBackup}` : "한 번 저장해 주세요", ...backupBody(() => dispatchEvent(new Event("redraw")))),
         row("휴대폰에 설치·업데이트", "", installBox()),
         row("앱 알려주기", "",
           kakaoApp(),

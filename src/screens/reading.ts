@@ -66,6 +66,7 @@ function weekView(c: Chart, who: string): HTMLElement[] {
     : `이번 주의 마지막 날이에요. ${best.summary}.`;
   const columns = h("div", { class: "cols" }, ...days.map((d) => {
     const bar = h("u", { class: band(d.score) });
+    if (d.date === best.date) bar.classList.add("best");
     bar.style.height = `${(d.score * 0.06).toFixed(2)}rem`;
     bar.append(swatch(BAND_COLOR[band(d.score)]));
     return h("span", {}, h("em", {}, String(d.score)), bar, h("i", {}, d.weekday));
@@ -172,32 +173,42 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   const days = (await chartFor(profile, now.getFullYear(), month)).month_calendar.days;
   const sorted = days.filter((d) => d.date >= localDate()).sort((a, b) => b.score - a.score);
   if (!sorted.length) throw new Error("이번 달 남은 날을 계산하지 못했어요. 앱을 다시 열어 주세요.");
-  const spark = h("div", { class: "spark" }, ...days.map((d) => {
+  const pick = (i: number) => {
+    at = Math.min(days.length - 1, Math.max(0, i));
+    const d = days[at];
+    [...spark.children].forEach((bar, k) => {
+      bar.classList.toggle("picked", k === at);
+      bar.setAttribute("aria-pressed", String(k === at));
+    });
+    note.show(`${monthDay(d.date)} (${d.weekday}) ${d.score}점 ${softLevel(d.score)}`, d.summary);
+  };
+  const spark = h("div", { class: "spark" }, ...days.map((d, index) => {
     const bar = h("i", { class: `${band(d.score)}${d.date === localDate() ? " today" : ""}`, title: `${monthDay(d.date)} ${d.score}점` });
+    if (d.date === sorted[0].date) bar.classList.add("best");
     // 비율(%) 높이를 못 잡는 휴대폰이 있어 길이를 직접 준다.
     bar.style.height = `${(d.score * 0.06).toFixed(2)}rem`;
     bar.append(swatch(BAND_COLOR[band(d.score)]));
+    bar.tabIndex = 0;
+    bar.setAttribute("role", "button");
+    bar.setAttribute("aria-label", `${monthDay(d.date)} ${d.score}점 ${softLevel(d.score)}${d.date === localDate() ? ", 오늘" : ""}`);
+    bar.setAttribute("aria-pressed", "false");
+    bar.onclick = () => pick(index);
+    bar.onkeydown = (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      pick(index);
+    };
     return bar;
   }));
-  spark.setAttribute("role", "img");
+  spark.setAttribute("role", "group");
   spark.setAttribute("aria-label", `${month}월 날마다의 점수 흐름`);
   // 막대가 가늘어, 누른 자리에서 가장 가까운 날을 고르고 ◀▶로 하루씩 옮긴다.
   const note = chartNote("그래프를 누르면 그날 설명이 나와요.");
   let at = Math.max(0, days.findIndex((d) => d.date === localDate()));
-  const pick = (i: number) => {
-    at = Math.min(days.length - 1, Math.max(0, i));
-    const d = days[at];
-    [...spark.children].forEach((bar, k) => bar.classList.toggle("picked", k === at));
-    note.show(`${monthDay(d.date)} (${d.weekday}) ${d.score}점 ${softLevel(d.score)}`, d.summary);
-  };
-  spark.onclick = (e) => {
-    const box = spark.getBoundingClientRect();
-    pick(Math.floor(((e.clientX - box.left) / box.width) * days.length));
-  };
   const steps = h("div", { class: "month-nav" }, button("◀ 전날", () => pick(at - 1), "btn secondary"), button("다음 날 ▶", () => pick(at + 1), "btn secondary"));
   const [best, rest] = [sorted[0], sorted[sorted.length - 1]];
   const axis = h("div", { class: "spark-axis" }, h("span", {}, "1일"), h("span", {}, "15일"), h("span", {}, `${days.length}일`));
-  const key = h("p", { class: "spark-key" }, "막대 색은 점수, 흰 테두리는 오늘이에요.");
+  const key = h("p", { class: "spark-key" }, "막대를 눌러 자세히 볼 수 있어요. 별표는 가장 좋은 날, 두 줄 테두리는 오늘이에요.");
   return card(`${month}월 점수 흐름`, spark, axis, key, note.box, steps, h("div", { class: "facts" },
     fact("앞으로 좋은 날", monthDay(best.date), `${best.score}점`),
     fact("쉬어 갈 날", monthDay(rest.date), `${rest.score}점`)));

@@ -251,8 +251,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
   const say = headline(overall.shipsin, score, t.date);
   const long = longReading("overall", overall.shipsin, bandOf(score));
   // 화면의 총운 두세 문장. 읽어 주기와 글 보내기에도 같은 말이 들어간다.
-  const rawGist = overall.summary.replace("쉬운 말로 보면 ", "");
-  const gist = rawGist.match(/^[^.!?]+[.!?]?/)?.[0]?.trim() ?? rawGist;
+  const gist = overall.summary.replace("쉬운 말로 보면 ", "");
   const mascot = mascotFor(chart.pillars.day!.hangul);
   const selfType = myType(mascot.element, overall.shipsin);
   // 다음에 시작 화면을 열 때 바로 보여줄 수 있도록 캐릭터를 저장해 둔다.
@@ -319,13 +318,15 @@ export async function renderToday(): Promise<HTMLElement[]> {
     ...wishes.map((line) => h("p", { class: "wish-line" }, line)),
     speakButton(() => wishes.join("\n")),
   ].filter((node): node is HTMLElement => !!node);
-  if (state.greetingShown !== localDate()) window.setTimeout(() => {
-    // 그사이 다른 화면으로 갔거나 다른 창이 떠 있으면 다음에 보여 준다.
-    if (!hero.isConnected || state.greetingShown === localDate() || document.querySelector("dialog[open]")) return;
+  if (state.greetingShown !== localDate()) {
     state.greetingShown = localDate();
     save();
-    sheet("오늘의 덕담", ...wishBody());
-  }, 0);
+    window.setTimeout(() => {
+      // 다른 화면으로 갔거나 다른 창을 쓰는 중이면 덕담을 겹쳐 열지 않는다.
+      if (!hero.isConnected || document.querySelector("dialog[open]")) return;
+      sheet("오늘의 덕담", ...wishBody());
+    }, 0);
+  }
 
   const backup = backupDue() ? h("div", { class: "backup-line" },
     button("가족 정보 파일로 저장", () => {
@@ -393,7 +394,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
       h("span", {}, h("b", {}, `${reportYear()}년 신년운세 보기`), h("small", {}, month >= 9 ? "새해 흐름 미리 보기" : "올 한 해 흐름 보기")),
       icon("newyear"))
     : null;
-  const side = h("div", { class: "today-side" }, newYear, tiles, backup);
+  const backupBox = backup ? h("section", { class: "backup-box" }, h("h2", {}, "가족 정보 챙기기"), backup) : null;
+  const side = h("aside", { class: "today-side" }, h("h2", { class: "side-title" }, "오늘의 바로가기"), newYear, tiles, backupBox);
 
   return [
     head,

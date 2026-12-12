@@ -121,6 +121,7 @@ export function field(label: string, control: HTMLElement): HTMLLabelElement {
 let toastTimer = 0;
 export function toast(message: string): void {
   const box = document.getElementById("toast")!;
+  box.dataset.kind = message.length > 70 ? "long" : "short";
   const hide = () => {
     clearTimeout(toastTimer);
     box.classList.remove("show");
@@ -142,17 +143,39 @@ export const stopSpeaking = (): void => window.speechSynthesis?.cancel();
 /** 「읽어 주기」 — 휴대폰의 음성 합성을 쓴다. 다시 누르면 멈춘다. */
 export function speakButton(text: () => string): HTMLElement | null {
   if (!("speechSynthesis" in window)) return null;
-  return withIcon(button("읽어 주기", () => {
-    if (speechSynthesis.speaking) return stopSpeaking();
+  let remaining = 0;
+  const reset = (b: HTMLButtonElement) => {
+    b.replaceChildren(icon("speak"), "읽어 주기");
+    b.classList.remove("is-speaking");
+    b.setAttribute("aria-pressed", "false");
+  };
+  const b = withIcon(button("읽어 주기", () => {
+    if (speechSynthesis.speaking || b.classList.contains("is-speaking")) {
+      stopSpeaking();
+      reset(b);
+      return;
+    }
     // 긴 글은 중간에 끊기는 휴대폰이 있어 문장 단위로 나눠 읽는다.
     // 예전 아이폰은 (?<=…) 식을 몰라 앱이 아예 안 열리므로 쓰지 않는다.
-    for (const sentence of text().split(/\n+/).flatMap((line) => line.match(/.+?(?:[.!?](?=\s|$)|$)/g) ?? []).map((s) => s.trim()).filter(Boolean)) {
+    const sentences = text().split(/\n+/).flatMap((line) => line.match(/.+?(?:[.!?](?=\s|$)|$)/g) ?? []).map((s) => s.trim()).filter(Boolean);
+    b.replaceChildren(icon("speak"), "읽기 멈추기");
+    b.classList.add("is-speaking");
+    b.setAttribute("aria-pressed", "true");
+    remaining = sentences.length;
+    for (const sentence of sentences) {
       const u = new SpeechSynthesisUtterance(sentence);
       u.lang = "ko-KR";
       u.rate = state.speechRate;
+      u.onend = u.onerror = () => {
+        remaining--;
+        if (remaining <= 0) reset(b);
+      };
       speechSynthesis.speak(u);
     }
+    if (!sentences.length) reset(b);
   }, "btn secondary"), "speak");
+  b.setAttribute("aria-pressed", "false");
+  return b;
 }
 
 export function shareButton(text: () => string): HTMLElement {
