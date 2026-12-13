@@ -191,8 +191,25 @@ img[src*="/mascots/"] { border-radius: 50%; }
 
 .year-note { margin: -0.5rem 0 0.2rem; font-weight: 700; }
 .zodiac-content { display: grid; gap: 0.8rem; }
-.zodiac-hero { flex-direction: column; gap: 0; padding: 0.65rem 1rem; text-align: center; }
+.zodiac-hero { flex-direction: row; flex-wrap: nowrap; gap: 0.8rem; padding: 0.65rem 1rem; text-align: left; }
+.zodiac-hero > div:not(.ring) { flex: 0 1 auto; }
 .zodiac-hero .hero-level { line-height: 1.25; }
+.zodiac-picture { display: block; width: 3rem; height: 3rem; flex: none; }
+.zodiac-hero .zodiac-picture { width: 4rem; height: 4rem; }
+.zodiac-intro { margin: 0.7rem 0; padding: 0.4rem 0.8rem; border-radius: 0.8rem; background: var(--soft); }
+.zodiac-intro > summary { min-height: 2.4rem; padding: 0.4rem 0; color: var(--brand); }
+.match-pair { display: flex; justify-content: center; gap: 1rem; margin: 0 0 0.8rem; }
+.match-person { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; padding: 0.7rem; border-radius: 1rem; background: var(--card); box-shadow: var(--shadow); }
+.match-person p { min-width: 0; margin: 0; line-height: 1.35; }
+.match-person p strong, .match-person p span { display: block; }
+.match-person p span { color: var(--sub); font-size: 0.85rem; }
+.match-summary { display: grid; gap: 0.5rem; }
+.match-summary p { margin: 0; padding: 0.75rem; border-radius: 0.8rem; background: var(--soft); }
+.match-summary strong { display: block; color: var(--brand); }
+.match-details { margin-top: 0.8rem; }
+.match-detail-section { padding-top: 0.6rem; }
+.match-detail-section + .match-detail-section { margin-top: 0.6rem; border-top: 1px solid var(--line); }
+.match-detail-section h3 { margin: 0.2rem 0; }
 .zodiac-guide { display: grid; gap: 0.5rem; margin: 0.9rem 0; }
 .zodiac-guide p, .zodiac-relations p { margin: 0; padding: 0.65rem 0.8rem; border-radius: 0.8rem; background: var(--soft); font-size: 0.9rem; }
 .zodiac-guide strong, .zodiac-relations strong { display: block; color: var(--brand); }
@@ -203,9 +220,20 @@ img[src*="/mascots/"] { border-radius: 50%; }
 .zodiac-item > summary::-webkit-details-marker { display: none; }
 .zodiac-item > summary::after { content: "+"; color: var(--brand); font-size: 1.2rem; }
 .zodiac-item[open] > summary::after { content: "−"; }
-.zodiac-item summary span { color: var(--sub); font-size: 0.78rem; }
+.zodiac-list-title { min-width: 0; }
+.zodiac-list-title b, .zodiac-list-title small { display: block; }
+.zodiac-list-title small { color: var(--sub); font-size: 0.78rem; font-weight: 400; }
 .zodiac-item summary em { border-radius: 99px; padding: 0.1rem 0.45rem; background: var(--brand-soft); color: var(--brand); font-size: 0.7rem; font-style: normal; }
 .zodiac-item.mine { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); box-shadow: inset 3px 0 0 var(--brand); }
+.zodiac-story { display: flex; align-items: flex-start; gap: 0.7rem; margin-top: 0.7rem; padding: 0.8rem; border-radius: 0.8rem; background: var(--brand-soft); }
+.zodiac-story .zodiac-picture { width: 4rem; height: 4rem; }
+.zodiac-story h3 { margin: 0; }
+.zodiac-story p { font-size: 0.9rem; }
+@media (max-width: 360px) {
+  .match-pair { gap: 0.4rem; }
+  .match-person { flex-direction: column; text-align: center; }
+  .zodiac-story { flex-direction: column; }
+}
 @media (min-width: 900px) {
   .fun-content.fun-zodiac { display: block; }
 }

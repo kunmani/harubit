@@ -1,23 +1,32 @@
 import { h } from "./ui";
 
 export const ZODIAC_ANIMALS = ["쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지"] as const;
+const ZODIAC_PICTURES = ["rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "sheep", "monkey", "rooster", "dog", "pig"];
+
+export function zodiacPicture(animal: string, className = ""): HTMLImageElement {
+  const index = ZODIAC_ANIMALS.findIndex((item) => item === animal);
+  if (index < 0) throw new Error(`알 수 없는 띠예요: ${animal}`);
+  return h("img", { class: `zodiac-picture ${className}`, src: new URL(`./zodiac/${ZODIAC_PICTURES[index]}.svg`, document.baseURI).href, alt: "" });
+}
+
 const BRANCHES = ["자", "축", "인", "묘", "진", "사", "오", "미", "신", "유", "술", "해"] as const;
 const STEMS = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"] as const;
 
-type ZodiacInfo = { animal: string; symbol: string; origin: string; trait: string; friends: string };
+type ZodiacAnimal = typeof ZODIAC_ANIMALS[number];
+type ZodiacInfo = { animal: ZodiacAnimal; symbol: string; origin: string; trait: string; friends: string };
 export const ZODIAC_INFO: ZodiacInfo[] = [
-  { animal: "쥐", symbol: "새로 길을 찾아 알리는 시작", origin: "열두 동물 이야기에 빠르게 달려가 첫 자리를 지켰다는 전승으로 알려져 있어요.", trait: "살피고 준비하며 기회를 찾는 성향의 상징으로 읽습니다.", friends: "용띠·원숭이띠와 삼합, 소띠와 육합" },
-  { animal: "소", symbol: "묵묵함과 꾸준함", origin: "밭일과 살아가는 힘을 맡은 짐승으로 오래 나타나, 성실함의 상징이 됐어요.", trait: "맡은 일을 끝내고 기반을 튼튼히 하는 성향으로 봅니다.", friends: "뱀띠·닭띠와 삼합, 쥐띠와 육합" },
-  { animal: "호랑이", symbol: "용기와 변화", origin: "산과 숲을 지키는 동물로 여겨져 위험을 물리치는 힘의 상징이 됐어요.", trait: "앞장서고 새로운 판을 여는 성향의 상징으로 읽습니다.", friends: "말띠·개띠와 삼합, 돼지띠와 육합" },
-  { animal: "토끼", symbol: "세심함과 밝은 관계", origin: "밤하늘과 달의 이미지와 함께 언급되며 섬세함과 평온함을 나타내요.", trait: "분위기를 살피고 조화롭게 관계를 잇는 성향으로 봅니다.", friends: "돼지띠·양띠와 삼합, 개띠와 육합" },
-  { animal: "용", symbol: "크게 펼치는 기운", origin: "비와 농사, 왕을 둘러싼 상상 속 동물로 성장과 변화를 상징했어요.", trait: "목표를 키우고 분위기를 바꾸려는 힘으로 읽습니다.", friends: "쥐띠·원숭이띠와 삼합, 닭띠와 육합" },
-  { animal: "뱀", symbol: "가늠하고 감추는 지혜", origin: "껍질을 벗는 모습에서 새로워짐과 오래 쌓인 지혜가 연결됐어요.", trait: "안팎을 살피고 중요한 때를 고르는 성향의 상징입니다.", friends: "닭띠·소띠와 삼합, 원숭이띠와 육합" },
-  { animal: "말", symbol: "움직임과 자유", origin: "사람과 물자를 나르는 동물로 빠른 소식과 활기찬 움직임을 상징했어요.", trait: "현장을 움직이고 자유롭게 길을 찾는 성향으로 봅니다.", friends: "호랑이띠·개띠와 삼합, 양띠와 육합" },
-  { animal: "양", symbol: "다정함과 함께하는 마음", origin: "무리를 이루는 모습과 부드러운 기운에서 평화와 배려의 상징으로 읽혀요.", trait: "관계를 보듬고 편안한 분위기를 만드는 성향입니다.", friends: "돼지띠·토끼띠와 삼합, 말띠와 육합" },
-  { animal: "원숭이", symbol: "재치와 길 찾기", origin: "재빠르고 궁리 깊은 동물로 여겨져 영리함과 변화의 상징이 됐어요.", trait: "낯선 문제를 재치 있게 풀어 가는 성향으로 봅니다.", friends: "쥐띠·용띠와 삼합, 뱀띠와 육합" },
-  { animal: "닭", symbol: "밝혀 알리고 정돈하기", origin: "아침을 알리는 울음에서 하루의 시작과 질서, 알림의 상징이 생겼어요.", trait: "흐린 부분을 바로잡고 약속을 지키려는 성향입니다.", friends: "소띠·뱀띠와 삼합, 용띠와 육합" },
-  { animal: "개", symbol: "지킴과 믿음", origin: "집과 사람을 지키는 관계에서 신의와 보살핌의 상징으로 이어졌어요.", trait: "가까운 사람을 챙기고 책임을 지는 성향으로 읽습니다.", friends: "호랑이띠·말띠와 삼합, 토끼띠와 육합" },
-  { animal: "돼지", symbol: "풍요와 나누는 마음", origin: "살림과 풍족함, 함께 먹고 나누는 마음에 오래 연결돼 왔어요.", trait: "소중한 것을 채우고 남과 편안히 나누는 성향으로 봅니다.", friends: "토끼띠·양띠와 삼합, 호랑이띠와 육합" },
+  { animal: "쥐", symbol: "새로 길을 찾아 알리는 시작", origin: "열두 동물이 달리기를 했을 때 쥐가 소의 등에 올라탔다가 먼저 도착했다는 이야기가 전해져요. 전승마다 내용은 다르지만, 작은 몸으로 지혜를 썼다는 장면이 오래 사랑받았어요.", trait: "살피고 준비하며 기회를 찾는 성향의 상징으로 읽습니다.", friends: "용띠·원숭이띠와 삼합, 소띠와 육합" },
+  { animal: "소", symbol: "묵묵함과 꾸준함", origin: "열두 동물 경주 이야기에서 소는 부지런히 길을 나선 동물로 등장해요. 농사와 살림을 함께한 소의 모습은 느려도 꾸준히 나아가는 마음으로 이어졌어요.", trait: "맡은 일을 끝내고 기반을 튼튼히 하는 성향으로 봅니다.", friends: "뱀띠·닭띠와 삼합, 쥐띠와 육합" },
+  { animal: "호랑이", symbol: "용기와 변화", origin: "옛이야기 속 호랑이는 무섭기도 하고, 곶감을 두려워하는 모습처럼 익살스럽게 나오기도 해요. 집을 지키고 나쁜 기운을 물리치는 그림에도 자주 등장했어요.", trait: "앞장서고 새로운 판을 여는 성향의 상징으로 읽습니다.", friends: "말띠·개띠와 삼합, 돼지띠와 육합" },
+  { animal: "토끼", symbol: "세심함과 밝은 관계", origin: "달에 토끼가 살며 절구질을 한다는 이야기가 전해져요. 우리 옛이야기에서는 꾀를 내어 위기를 벗어나는 토끼의 모습도 만날 수 있어요.", trait: "분위기를 살피고 조화롭게 관계를 잇는 성향으로 봅니다.", friends: "돼지띠·양띠와 삼합, 개띠와 육합" },
+  { animal: "용", symbol: "크게 펼치는 기운", origin: "옛사람들은 용이 비를 내리고 물을 다스린다고 상상했어요. 농사에 비가 중요했던 만큼 용은 풍요와 새로운 변화에 대한 바람을 담은 존재였어요.", trait: "목표를 키우고 분위기를 바꾸려는 힘으로 읽습니다.", friends: "쥐띠·원숭이띠와 삼합, 닭띠와 육합" },
+  { animal: "뱀", symbol: "가늠하고 감추는 지혜", origin: "뱀이 묵은 껍질을 벗고 자라는 모습은 새로워짐을 떠올리게 해요. 전해지는 이야기에서는 뱀을 지혜롭고 신비로운 존재로 그리기도 했어요.", trait: "안팎을 살피고 중요한 때를 고르는 성향의 상징입니다.", friends: "닭띠·소띠와 삼합, 원숭이띠와 육합" },
+  { animal: "말", symbol: "움직임과 자유", origin: "말은 먼 길을 오가며 사람과 소식을 이어 주었어요. 옛 그림과 이야기에는 힘차게 달리는 말에 자유와 앞날을 향한 바람을 담곤 했어요.", trait: "현장을 움직이고 자유롭게 길을 찾는 성향으로 봅니다.", friends: "호랑이띠·개띠와 삼합, 양띠와 육합" },
+  { animal: "양", symbol: "다정함과 함께하는 마음", origin: "양은 무리를 지어 살아가는 부드러운 동물로 이야기와 그림에 등장해요. 사람들은 그 모습에서 평온함과 함께 어울리는 마음을 떠올렸어요.", trait: "관계를 보듬고 편안한 분위기를 만드는 성향입니다.", friends: "돼지띠·토끼띠와 삼합, 말띠와 육합" },
+  { animal: "원숭이", symbol: "재치와 길 찾기", origin: "옛이야기 속 원숭이는 재빠르고 재치 있게 어려움을 풀어 가는 모습으로 자주 그려져요. 낯선 상황에서도 새로운 길을 찾아보자는 뜻을 떠올리게 해요.", trait: "낯선 문제를 재치 있게 풀어 가는 성향으로 봅니다.", friends: "쥐띠·용띠와 삼합, 뱀띠와 육합" },
+  { animal: "닭", symbol: "밝혀 알리고 정돈하기", origin: "닭이 새벽을 알리면 사람들은 하루를 시작할 채비를 했어요. 옛 그림에서는 어둠을 물리치고 밝은 아침을 맞는 상징으로도 닭을 그렸어요.", trait: "흐린 부분을 바로잡고 약속을 지키려는 성향입니다.", friends: "소띠·뱀띠와 삼합, 용띠와 육합" },
+  { animal: "개", symbol: "지킴과 믿음", origin: "개는 오래전부터 사람 곁에서 집을 지키고 함께 지냈어요. 옛이야기에는 주인을 아끼고 위험을 알리는 개가 등장해 믿음과 우정을 전해요.", trait: "가까운 사람을 챙기고 책임을 지는 성향으로 읽습니다.", friends: "호랑이띠·말띠와 삼합, 토끼띠와 육합" },
+  { animal: "돼지", symbol: "풍요와 나누는 마음", origin: "돼지는 넉넉한 살림과 먹거리를 떠올리게 하는 동물이었어요. 복을 바라는 그림이나 꿈 이야기에도 등장하며 풍요와 나눔을 상징해요.", trait: "소중한 것을 채우고 남과 편안히 나누는 성향으로 봅니다.", friends: "토끼띠·양띠와 삼합, 호랑이띠와 육합" },
 ];
 
 const COLOR: Record<string, { color: string; meaning: string }> = {

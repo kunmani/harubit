@@ -36,12 +36,13 @@ def _relation(a: str, b: str) -> str | None:
 def match(a: dict, b: dict) -> dict:
     """두 사람의 일주·연지·오행을 견준다. 순서를 바꿔도 결과가 같다."""
     first, second = compute_saju(**a), compute_saju(**b)
-    score, reasons = 66, []
+    score, reasons, factors = 66, [], []
 
     def add(points: int, text: str) -> None:
         nonlocal score
         score += points
         reasons.append(text)
+        factors.append((points, text))
 
     p, q = first["pillars"], second["pillars"]
     s1, s2 = p["day"]["stem"], q["day"]["stem"]
@@ -71,10 +72,17 @@ def match(a: dict, b: dict) -> dict:
         if mine[min(mine, key=mine.get)] == 0 and any(v == 0 and other[k] >= 2 for k, v in mine.items()):
             add(3, "부족한 기운을 상대가 채워 줘요.")
             break
-    animals = sorted((ANIMALS[BRANCHES.index(p["year"]["branch"]["hangul"])],
-                      ANIMALS[BRANCHES.index(q["year"]["branch"]["hangul"])]), key=ANIMALS.index)
+    animals = [ANIMALS[BRANCHES.index(p["year"]["branch"]["hangul"])],
+               ANIMALS[BRANCHES.index(q["year"]["branch"]["hangul"])]]
+    sections = _sections(e1, e2, s1, s2, day, year, sorted(animals, key=ANIMALS.index), counts)
+    positive = [factor for factor in factors if factor[0] > 0]
+    negative = [factor for factor in factors if factor[0] < 0]
+    summary = {
+        "strength": max(positive, key=lambda item: item[0])[1] if positive else "서로 다른 점을 알아가며 두 분만의 장점을 찾아보세요.",
+        "care": min(negative, key=lambda item: item[0])[1] if negative else sections[-1]["text"],
+    }
     return {"score": max(45, min(95, score)), "reasons": reasons,
-            "sections": _sections(e1, e2, s1, s2, day, year, animals, counts)}
+            "animals": animals, "summary": summary, "sections": sections}
 
 
 _NATURE = {"목": "새로 시작하고 키우기를 좋아하는", "화": "밝고 표현이 빠른", "토": "믿음직하고 중심을 잡는",

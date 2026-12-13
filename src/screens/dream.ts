@@ -1,31 +1,57 @@
 /** 꿈해몽 — 꿈에 나온 것을 적거나 눌러서 찾는다. */
-import { DREAMS, type Dream } from "../dream-data";
-import { button, card, h } from "../ui";
+import { DREAMS, DREAM_GROUPS, type Dream } from "../dream-data";
+import { button, card, choices, h } from "../ui";
 
 const TONE = { good: "좋은 꿈", care: "살펴볼 꿈", mind: "마음을 비추는 꿈" };
 const POPULAR = ["돼지", "뱀", "용", "똥", "이빨 빠지는", "돌아가신 부모님", "불", "물", "조상", "쫓기는", "죽음", "아기"];
 
-const entry = ([name, , tone, meaning, tip]: Dream, open: boolean): HTMLElement =>
+const entry = ([name, , tone, meaning, tip, detail]: Dream, open: boolean): HTMLElement =>
   h("details", { class: "card dream", open },
     h("summary", {}, `${name} 꿈`, h("span", { class: `tag ${tone === "mind" ? "mid" : tone}` }, TONE[tone])),
     h("p", {}, meaning),
+    h("p", { class: "dream-detail" }, h("b", {}, "상황에 따라 "), detail),
     h("p", { class: "tip-line" }, h("b", {}, "한마디 "), tip));
 
-/** 적은 말이 꿈 이름이나 함께 찾을 말에 있는 것. 한 글자는 이름이 같을 때만 앞에 둔다. */
+const normalize = (text: string) => text.normalize("NFKC").replace(/[\s.,!?~·]/g, "").toLowerCase();
+
 function search(text: string): Dream[] {
-  const q = text.replace(/\s*꿈$/, "").trim();
+  const raw = text.trim().replace(/꿈\s*[.!?~]*$/, "").trim();
+  const q = normalize(raw);
   if (!q) return [];
-  const rank = ([name, also]: Dream) =>
-    name === q ? 0 : also.split(" ").includes(q) ? 1 : q.length > 1 && (name.includes(q) || also.includes(q)) ? 2 : q.includes(name) && name.length > 1 ? 3 : 9;
+  const words = raw.split(/\s+/).map(normalize);
+  const rank = ([name, also]: Dream) => {
+    const title = normalize(name);
+    const aliases = also.split(/\s+/).filter(Boolean).map(normalize);
+    if (title === q) return 0;
+    if (aliases.includes(q)) return 1;
+    if (q.length > 1 && (title.includes(q) || aliases.some((alias) => alias.includes(q)))) return 2;
+    if (title.length > 1 && q.includes(title)) return 3;
+    if (aliases.some((alias) => alias.length > 1 && q.includes(alias)) ||
+        words.some((word) => word === title || (title.length === 1 && word.startsWith(title) &&
+          /^(이|가|을|를|은|는|에|과|와|도|의|으로)/.test(word.slice(1))))) return 4;
+    return 9;
+  };
   return DREAMS.filter((d) => rank(d) < 9).sort((a, b) => rank(a) - rank(b));
 }
 
 export function dreamView(): HTMLElement[] {
   const result = h("div", {});
-  result.setAttribute("aria-live", "polite");
-  const input = h("input", { type: "text", maxLength: 20, placeholder: "예: 돼지, 이빨, 조상", ariaLabel: "꿈 검색" });
+  const feedback = h("p", { class: "note" });
+  feedback.setAttribute("aria-live", "polite");
+  const output = h("div", {}, feedback, result);
+  const input = h("input", { type: "text", maxLength: 60, placeholder: "예: 돼지, 이빨, 강아지가 나오는 꿈", ariaLabel: "꿈 검색" });
+  const category = choices<string>("꿈 주제", [["all", "전체"], ...DREAM_GROUPS.map((group): [string, string] => [group.name, group.name])], "", (value) => {
+    input.value = "";
+    const group = DREAM_GROUPS.find((item) => item.name === value);
+    const found = group ? DREAMS.filter(([name]) => group.dreams.includes(name)) : DREAMS;
+    feedback.textContent = `${group?.name ?? "전체"} 꿈 ${found.length}가지 · 눌러서 풀이를 보세요.`;
+    result.replaceChildren(...found.map((dream) => entry(dream, false)));
+  });
+  const clearCategory = () => category.querySelectorAll("button").forEach((item) => item.setAttribute("aria-pressed", "false"));
   const show = () => {
+    clearCategory();
     const found = search(input.value);
+    feedback.textContent = found.length ? `찾은 꿈 ${found.length}가지` : "";
     result.replaceChildren(...(found.length
       ? found.map((d, i) => entry(d, i === 0))
       : input.value.trim() ? [card("찾는 꿈이 없어요", h("p", {}, "더 짧은 말로 찾아보세요. 예: ‘큰 뱀’ 대신 ‘뱀’"))] : []));
@@ -37,8 +63,9 @@ export function dreamView(): HTMLElement[] {
     result.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, "choice")));
   return [
-    card("어떤 꿈을 꾸셨어요?", input, h("p", { class: "label" }, "많이 찾는 꿈"), chips),
-    result,
-    h("p", { class: "note" }, `${DREAMS.length}가지 꿈을 담았어요. 전해 오는 풀이를 옮긴 것으로, 재미로 보세요.`),
+    card("어떤 꿈을 꾸셨어요?", input, h("p", { class: "label" }, "많이 찾는 꿈"), chips,
+      h("p", { class: "label" }, "주제별로 둘러보기"), category),
+    output,
+    h("p", { class: "note" }, `${DREAMS.length}가지 꿈을 담았어요. 전통 이야기와 꿈의 느낌을 살펴보는 참고용 풀이예요. 꿈은 미래나 건강을 알려 주지 않아요.`),
   ];
 }

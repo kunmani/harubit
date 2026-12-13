@@ -8,7 +8,7 @@ import { dreamView } from "./dream";
 import { activeProfile, localDate, state } from "../store";
 import { button, card, choices, field, h, select, shareButton, speakButton, stopSpeaking, toast } from "../ui";
 import { renderTarot } from "./tarot";
-import { SAMJAE_LABELS, samjaeOf, ZODIAC_ANIMALS, ZODIAC_INFO } from "../zodiac";
+import { SAMJAE_LABELS, samjaeOf, zodiacPicture, ZODIAC_ANIMALS, ZODIAC_INFO } from "../zodiac";
 
 type Tab = "zodiac" | "dream" | "match" | "tarot";
 let tab: Tab = "zodiac";
@@ -38,17 +38,25 @@ function matchView(): HTMLElement[] {
     result.replaceChildren(h("p", { class: "loading" }, "궁합을 확인하고 있어요…"));
     const [one, two] = [a, b].map((id) => state.profiles.find((p) => p.id === id)!);
     try {
-      const r = await call<{ score: number; reasons: string[]; sections: { title: string; text: string }[] }>("match", { a: birthOf(one), b: birthOf(two) });
+      const r = await call<{ score: number; animals: [string, string]; summary: { strength: string; care: string }; reasons: string[]; sections: { title: string; text: string }[] }>("match", { a: birthOf(one), b: birthOf(two) });
       if (turn !== matchTurn) return;
       const level = r.score >= 80 ? "찰떡궁합" : r.score >= 68 ? "잘 어울려요" : "맞춰 가는 사이";
-      const text = () => `${one.name}님과 ${two.name}님의 궁합: ${r.score}점, ${level}.\n${r.reasons.join("\n")}\n${r.sections.map((x) => `${x.title}. ${x.text}`).join("\n")}`;
+      const text = () => `${one.name}님과 ${two.name}님의 궁합: ${r.score}점, ${level}.\n${one.name}님 ${r.animals[0]}띠, ${two.name}님 ${r.animals[1]}띠.\n잘 맞는 점: ${r.summary.strength}\n서로 배려할 점: ${r.summary.care}\n${r.reasons.join("\n")}\n${r.sections.map((x) => `${x.title}. ${x.text}`).join("\n")}`;
       result.replaceChildren(
         h("section", { class: "hero" }, scoreRing(r.score),
           h("div", {}, h("p", { class: "hero-title" }, `${one.name} ♥ ${two.name}`), h("p", { class: "hero-level" }, level))),
+        h("div", { class: "match-pair" }, ...[one, two].map((person, i) =>
+          h("div", { class: "match-person" }, zodiacPicture(r.animals[i]),
+            h("p", {}, h("strong", {}, `${person.name}님`), h("span", {}, `${r.animals[i]}띠`))))),
+        card("궁합 한눈에",
+          h("div", { class: "match-summary" },
+            h("p", {}, h("strong", {}, "잘 맞는 점"), r.summary.strength),
+            h("p", {}, h("strong", {}, "서로 배려할 점"), r.summary.care))),
         actions(text),
         withIcon(button("궁합 결과 그림으로 보내기", () => void sendMatchCard({ names: [one.name, two.name], score: r.score, level, reasons: [...r.reasons, ...r.sections.map((x) => x.text)] }), "btn big"), "spark"),
-        card("두 분의 사이", ...r.reasons.map((x) => h("p", {}, x))),
-        ...r.sections.map((x) => card(x.title, h("p", {}, x.text))),
+        h("details", { class: "card match-details" }, h("summary", {}, "궁합 자세히 보기"),
+          h("section", { class: "match-detail-section" }, h("h3", {}, "두 분의 사이"), ...r.reasons.map((x) => h("p", {}, x))),
+          ...r.sections.map((x) => h("section", { class: "match-detail-section" }, h("h3", {}, x.title), h("p", {}, x.text)))),
         h("p", { class: "note" }, "태어난 날과 띠, 다섯 기운을 견준 이 앱의 재미용 풀이예요. 점수나 띠가 실제 관계를 결정하지는 않아요."));
     } catch (error) {
       if (turn !== matchTurn) return;
@@ -136,23 +144,27 @@ async function zodiacView(): Promise<HTMLElement[]> {
     ...ZODIAC_ANIMALS.map((animal): [string, string] => [`animal:${animal}`, `${animal}띠 직접 고르기`]),
   ];
   const mineView = () => [
-    h("section", { class: "hero zodiac-hero" }, h("p", { class: "hero-title" }, `${profile.name}님의 띠`), h("p", { class: "hero-level" }, `${rows[0].animal}띠`)),
+    h("section", { class: "hero zodiac-hero" }, zodiacPicture(rows[0].animal),
+      h("div", {}, h("p", { class: "hero-title" }, `${profile.name}님의 띠`), h("p", { class: "hero-level" }, `${rows[0].animal}띠`))),
     actions(text),
     ...lines.map((l) => card(l.title, h("p", {}, l.flow), h("p", {}, l.samjae))),
     h("p", { class: "note" }, "띠는 사주 방식(입춘 기준)으로 정합니다. 삼재는 민속 풍습이며 참고로만 보세요."),
   ];
   const allView = () => [
     card("열두 띠 이야기",
-      h("p", {}, "옛사람들은 시간과 방향을 나타낼 때 열두 가지 이름을 차례로 썼어요. 여기에 동물을 하나씩 붙여 해를 나타내면서 띠가 되었고, 열두 해마다 같은 동물이 돌아와요."),
-      h("p", {}, "동물들이 달리기 시합을 해서 순서가 정해졌다는 이야기도 전해져요. 여러 전승 가운데 하나이며, 실제 유래를 증명하는 이야기는 아니에요."),
-      h("div", { class: "zodiac-guide" },
-        h("p", {}, h("strong", {}, "잘 어울리는 띠"), " 전통적으로 뜻이 통한다고 보는 세 띠의 무리(삼합)와 서로 짝을 이루는 두 띠(육합)예요."),
-        h("p", {}, h("strong", {}, "차이를 살펴볼 띠"), " 열두 띠에서 서로 마주 보는 띠예요. 예전에는 부딪힐 수 있다고 보았지만, 실제로 잘 맞지 않는다는 뜻은 아니에요.")),
+      h("p", {}, "동물을 눌러 옛이야기와 띠 관계를 살펴보세요."),
+      h("details", { class: "zodiac-intro" },
+        h("summary", {}, "열두 띠와 띠 관계 알아보기"),
+        h("p", {}, "옛사람들은 시간과 방향을 나타낼 때 열두 가지 이름을 차례로 썼어요. 여기에 동물을 하나씩 붙여 해를 나타내면서 띠가 되었고, 열두 해마다 같은 동물이 돌아와요."),
+        h("p", {}, "동물들이 달리기 시합을 해서 순서가 정해졌다는 이야기도 전해져요. 여러 전승 가운데 하나이며, 실제 유래를 증명하는 이야기는 아니에요."),
+        h("div", { class: "zodiac-guide" },
+          h("p", {}, h("strong", {}, "잘 어울리는 띠"), " 전통적으로 뜻이 통한다고 보는 세 띠의 무리(삼합)와 서로 짝을 이루는 두 띠(육합)예요."),
+          h("p", {}, h("strong", {}, "차이를 살펴볼 띠"), " 열두 띠에서 서로 마주 보는 띠예요. 예전에는 부딪힐 수 있다고 보았지만, 실제로 잘 맞지 않는다는 뜻은 아니에요."))),
       h("p", { class: "note" }, "띠 이야기는 전통을 즐기는 참고 자료예요. 사람의 성격이나 관계를 띠만으로 판단할 수는 없어요."),
       h("div", { class: "zodiac-list" }, ...ZODIAC_INFO.map((item, index) => h("details", { class: `zodiac-item${item.animal === rows[0].animal ? " mine" : ""}` },
-        h("summary", {}, h("b", {}, `${item.animal}띠`), h("span", {}, item.symbol), item.animal === rows[0].animal ? h("em", {}, "내 띠") : null),
-        h("p", {}, item.origin),
-        h("p", {}, item.trait),
+        h("summary", {}, zodiacPicture(item.animal), h("span", { class: "zodiac-list-title" }, h("b", {}, `${item.animal}띠`), h("small", {}, item.symbol)), item.animal === rows[0].animal ? h("em", {}, "내 띠") : null),
+        h("div", { class: "zodiac-story" }, zodiacPicture(item.animal),
+          h("div", {}, h("h3", {}, `${item.animal}띠 이야기`), h("p", {}, item.origin), h("p", {}, item.trait))),
         h("div", { class: "zodiac-relations" },
           h("p", {}, h("strong", {}, "잘 어울리는 띠"), item.friends),
           h("p", {}, h("strong", {}, "차이를 살펴볼 띠"), `${ZODIAC_ANIMALS[(index + 6) % 12]}띠`)))))),

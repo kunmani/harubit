@@ -155,6 +155,10 @@
 .dream-chips .choice { padding: 0.2rem; font-size: min(0.9rem, 4vw); }
 .dream summary { flex-wrap: wrap; }
 .dream .tag.care { background: var(--stop-bg); color: var(--stop); }
+.dream-detail { padding: 0.7rem 0.8rem; border-radius: 0.8rem; background: var(--soft); }
+.dream-detail b { display: block; color: var(--brand); }
+.choices[aria-label="꿈 주제"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.choices[aria-label="꿈 주제"] .choice { padding: 0.3rem 0.2rem; }
 .choices[aria-label="관심 분야"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .block-title { align-items: center; gap: 0.5rem; }

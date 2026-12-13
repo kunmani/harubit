@@ -450,19 +450,43 @@ try {
 
   await tab("재미");
   await must("내 띠");
+  await page.locator(".zodiac-hero img").waitFor();
+  await page.locator(".zodiac-hero img").evaluate((img) => img.decode());
+  if (!(await page.locator(".zodiac-hero img").evaluate((img) => img.complete && img.naturalWidth > 0)))
+    errors.push("내 띠 그림이 보이지 않음");
   if (await page.locator(".zodiac-hero").evaluate((el) => el.getBoundingClientRect().height) > 110)
     errors.push("내 띠 상단이 지나치게 높음");
   const funMenuLabels = await page.locator('[aria-label="재미 메뉴"] button').allTextContents();
   if (funMenuLabels.join("|") !== "띠·삼재|꿈해몽|궁합|타로") errors.push(`재미 메뉴 순서가 다름: ${funMenuLabels.join(",")}`);
   await page.getByRole("button", { name: "열두 띠", exact: true }).click();
   await must("쥐띠");
+  await page.getByText("열두 띠와 띠 관계 알아보기").click();
   await must("동물들이 달리기 시합");
+  await page.getByText("열두 띠와 띠 관계 알아보기").click();
   const animals = ["쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지"];
   const zodiacItems = page.locator(".zodiac-item");
   if (await zodiacItems.count() !== 12) errors.push("열두 띠 목록이 완전하지 않음");
+  if ((await zodiacItems.locator("summary img").evaluateAll((images) => new Set(images.map((img) => img.src)).size)) !== 12)
+    errors.push("열두 띠가 서로 다른 그림을 쓰지 않음");
   for (let i = 0; i < animals.length; i++) {
     const item = zodiacItems.nth(i);
     await item.locator("summary").click();
+    const story = item.locator(".zodiac-story");
+    await story.locator("img").evaluate((img) => img.decode());
+    if (!(await story.innerText()).includes(`${animals[i]}띠 이야기`) ||
+        !(await story.locator("img").evaluate((img) => img.complete && img.naturalWidth > 0)))
+      errors.push(`${animals[i]}띠 이야기나 그림이 없음`);
+    if (i === 0) {
+      await story.scrollIntoViewIfNeeded();
+      await shot("5-zodiac-story");
+      const size = await page.evaluate(() => {
+        const old = document.documentElement.dataset.size;
+        document.documentElement.dataset.size = "xlarge";
+        return old;
+      });
+      await noSideScroll("큰 글씨 띠 이야기");
+      await page.evaluate((old) => { document.documentElement.dataset.size = old; }, size);
+    }
     const relationships = await item.locator(".zodiac-relations").innerText();
     if (!relationships.includes("잘 어울리는 띠") || !relationships.includes(`${animals[(i + 6) % 12]}띠`))
       errors.push(`${animals[i]}띠의 관계 설명이 잘못됨`);
@@ -600,6 +624,25 @@ try {
     errors.push("가족 추가 뒤 보던 사람이 바뀜");
   await tab("재미");
   await page.getByRole("button", { name: "궁합 보기" }).click();
+  await must("궁합 한눈에");
+  await must("잘 맞는 점");
+  await must("서로 배려할 점");
+  await page.locator(".match-person img").evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
+  if ((await page.locator(".match-person img").count()) !== 2 ||
+      !(await page.locator(".match-person img").evaluateAll((images) => images.every((img) => img.complete && img.naturalWidth > 0))))
+    errors.push("두 사람의 띠 그림이 보이지 않음");
+  await page.locator(".match-pair").scrollIntoViewIfNeeded();
+  await shot("8-match-summary");
+  const matchSize = await page.evaluate(() => {
+    const old = document.documentElement.dataset.size;
+    document.documentElement.dataset.size = "xlarge";
+    return old;
+  });
+  await noSideScroll("큰 글씨 궁합");
+  await page.evaluate((old) => { document.documentElement.dataset.size = old; }, matchSize);
+  if (await page.locator(".match-details").evaluate((details) => details.open))
+    errors.push("궁합 자세한 풀이가 처음부터 펼쳐짐");
+  await page.getByText("궁합 자세히 보기").click();
   await must("두 분의 사이");
   await must("주의할 점");
   await must("띠로 보는 관계");
@@ -651,10 +694,43 @@ try {
   await page.getByRole("button", { name: "꿈해몽", exact: true }).click();
   await page.getByLabel("꿈 검색").fill("돼지 꿈");
   await must("재물이 들어오는 꿈");
+  await must("상황에 따라");
+  await page.getByLabel("꿈 검색").fill("강아지가 나오는 꿈");
+  await page.locator(".dream").first().getByText("개 꿈", { exact: false }).waitFor();
+  await page.getByLabel("꿈 검색").fill("뱀에게물리는꿈");
+  await page.locator(".dream").first().getByText("뱀에게 물리는 꿈", { exact: false }).waitFor();
+  await page.getByLabel("꿈 검색").fill("큰 뱀 꿈");
+  await page.locator(".dream").getByText("뱀 꿈", { exact: false }).first().waitFor();
+  await page.getByLabel("꿈 검색").fill("뱀이 나오는 꿈");
+  await page.locator(".dream").getByText("뱀 꿈", { exact: false }).first().waitFor();
+  await page.getByLabel("꿈 검색").fill("비행기 꿈");
+  if (await page.locator(".dream summary").getByText(/^비 꿈/).count())
+    errors.push("비행기 검색에 관련 없는 비 꿈이 표시됨");
+  await page.getByLabel("꿈 검색").fill("이빨 빠지는 꿈");
+  await must("가족의 건강이나 나쁜 일을 예고한다는 근거는 없어요");
   await page.getByLabel("꿈 검색").fill("없는말");
   await must("찾는 꿈이 없어요");
   await page.getByRole("button", { name: "뱀", exact: true }).click();
   await must("뱀 꿈");
+  const dreamTopics = page.getByRole("group", { name: "꿈 주제" });
+  await dreamTopics.getByRole("button", { name: "전체", exact: true }).click();
+  const allDreams = await page.locator(".dream summary").allTextContents();
+  if (allDreams.length < 85 || new Set(allDreams).size !== allDreams.length)
+    errors.push(`꿈 목록이 부족하거나 중복됨: ${allDreams.length}가지`);
+  const groupedDreams = [];
+  for (const topic of ["동물", "사람·가족", "자연", "생활·물건", "꿈속 상황"]) {
+    await dreamTopics.getByRole("button", { name: topic, exact: true }).click();
+    const dreams = await page.locator(".dream summary").allTextContents();
+    if (!dreams.length) errors.push(`${topic} 꿈이 표시되지 않음`);
+    groupedDreams.push(...dreams);
+  }
+  if (groupedDreams.length !== allDreams.length || new Set(groupedDreams).size !== allDreams.length ||
+      allDreams.some((dream) => !groupedDreams.includes(dream)))
+    errors.push("꿈 주제별 목록이 전체 꿈과 일치하지 않음");
+  await dreamTopics.getByRole("button", { name: "동물", exact: true }).click();
+  await page.locator(".dream").first().locator("summary").click();
+  await page.locator(".dream[open] .dream-detail").first().waitFor();
+  await noSideScroll("꿈해몽");
   await shot("11-dream");
 
   // 인생 그래프
@@ -892,6 +968,20 @@ try {
   await page.getByRole("button", { name: "시작하기" }).click();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`오프라인 다시 열기 ${Date.now() - t}ms`);
+  await tab("재미");
+  await page.getByRole("button", { name: "띠·삼재" }).click();
+  await page.getByRole("button", { name: "열두 띠", exact: true }).click();
+  const offlinePictures = await page.locator(".zodiac-item summary img").evaluateAll(async (images) =>
+    Promise.all(images.map(async (img) => !!(await caches.match(img.src)))));
+  if (offlinePictures.length !== 12 || offlinePictures.some((cached) => !cached))
+    errors.push("오프라인 저장소에 열두 띠 그림이 모두 없음");
+  await page.locator(".zodiac-item").last().locator("summary").click();
+  await page.locator(".zodiac-item").last().locator(".zodiac-story img").evaluate((img) => img.decode());
+  if (!(await page.locator(".zodiac-item").last().locator(".zodiac-story img").evaluate((img) => img.complete && img.naturalWidth > 0)))
+    errors.push("오프라인에서 띠 그림을 볼 수 없음");
+  await page.getByRole("button", { name: "꿈해몽", exact: true }).click();
+  await page.getByLabel("꿈 검색").fill("무지개 꿈");
+  await must("비가 갠 뒤의 풍경");
 
   await tab("설정");
   for (let i = 0; i < 2; i++) {

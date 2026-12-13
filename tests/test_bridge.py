@@ -3,6 +3,7 @@ import sys
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "py"))
 
@@ -145,9 +146,30 @@ class BridgeTest(unittest.TestCase):
         self.assertTrue(45 <= one["score"] <= 95)
         self.assertTrue(one["reasons"])
         self.assertEqual(one["sections"], two["sections"])
+        self.assertEqual(one["summary"], two["summary"])
+        self.assertEqual(one["animals"], list(reversed(two["animals"])))
+        self.assertEqual(one["animals"], [call("zodiac", birth=birth, year=2026)["data"]["animal"] for birth in (a, b)])
         self.assertEqual([s["title"] for s in one["sections"]],
                          ["성격", "대화", "돈", "띠로 보는 관계", "함께하면 좋은 일", "주의할 점"])
         self.assertTrue(all(len(s["text"]) >= 45 for s in one["sections"]))
+
+    def test_match_summary_uses_strengths_and_cautions(self):
+        def chart(stem, element, day, year):
+            return {"pillars": {"day": {"stem": {"hangul": stem, "o_haeng": {"hangul": element}, "yin_yang": "양"},
+                                        "branch": {"hangul": day}},
+                                "year": {"branch": {"hangul": year}}},
+                    "ohaeng_balance": {"items": [{"element": item, "count": 1} for item in "목화토금수"]}}
+
+        with patch.object(extras, "compute_saju", side_effect=[chart("갑", "목", "자", "자"), chart("경", "금", "오", "오")]):
+            result = extras.match({}, {})
+        self.assertEqual(result["animals"], ["쥐", "말"])
+        self.assertIn("장점을 찾아보세요", result["summary"]["strength"])
+        self.assertIn("생활 방식이 부딪칠", result["summary"]["care"])
+        with patch.object(extras, "compute_saju", side_effect=[chart("갑", "목", "자", "자"), chart("기", "토", "축", "축")]):
+            result = extras.match({}, {})
+        self.assertEqual(result["animals"], ["쥐", "소"])
+        self.assertIn("서로 끌어당기는", result["summary"]["strength"])
+        self.assertEqual(result["summary"]["care"], result["sections"][-1]["text"])
 
     def test_match_explains_each_zodiac_relation(self):
         stems = {"hangul": "갑", "yin_yang": "양"}
