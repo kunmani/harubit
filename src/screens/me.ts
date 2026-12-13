@@ -13,7 +13,6 @@ import { activeProfile, DISCOVERY_MAX, localDate, newId, save, state, type Disco
 import { button, card, choices, h, shareButton, toast } from "../ui";
 import { track } from "../usage";
 import { loadPhoto, readFace, readHand, warmVision, type HandScan, type Kind } from "../vision";
-import { openReading } from "./reading";
 import { basicInfo, fold, photoInput, privacyNote } from "./me-ui";
 
 type Side = "left" | "right";
@@ -355,9 +354,6 @@ function home(ctx: Ctx): void {
     picking.has(ctx.profile.id) ? button("고르던 손금 이어서 하기", () => pickLines(ctx), "btn big") : null,
     history(ctx),
     button("사진 없이 알아보기", () => quiz(ctx), "btn big secondary"),
-    h("div", { class: "me-links" },
-      withIcon(button("내 사주 보기", () => openReading("saju"), "btn secondary"), "reading"),
-      withIcon(button("좋은 날 보기", () => (location.hash = "#calendar"), "btn secondary"), "calendar")),
     h("p", { class: "note" }, "관상과 손금은 민속적인 재미 풀이입니다. 건강·성격·수명이나 중요한 결정을 대신하지 않아요."));
 }
 

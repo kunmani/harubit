@@ -24,7 +24,7 @@ const numbers = (from: number, to: number, unit: string): [string, string][] =>
     return [String(n), `${n}${unit}`];
   });
 
-export function profileForm(existing: Profile | null, done: () => void): HTMLElement {
+export function profileForm(existing: Profile | null, done: () => void, keepActive = false): HTMLElement {
   const p: Profile = existing
     ? { ...existing }
     : { id: newId(), name: "", calendar: "solar", leap: false, year: 1980, month: 1, day: 1, hour: null, minute: 0, gender: "여", city: "서울" };
@@ -56,8 +56,8 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
       yearNote.textContent = year.value.length === 4 ? `${FIRST_YEAR}년부터 올해까지 적을 수 있어요.` : "네 자리 숫자로 적어 주세요. 예: 1948";
       return;
     }
-    // 양력 1월~2월 초 생일은 띠가 앞 해일 수 있어 띠를 말하지 않는다.
-    const sure = p.calendar === "lunar" || p.month > 2 || (p.month === 2 && p.day >= 5);
+    // 음력 생일과 양력 1월~2월 초는 입춘 전일 수 있어 띠를 말하지 않는다.
+    const sure = p.calendar === "solar" && (p.month > 2 || (p.month === 2 && p.day >= 5));
     yearNote.textContent = `${n}년생 · 올해 만 ${new Date().getFullYear() - n}세가 되는 해${sure ? ` · ${ANIMALS[(n - 4) % 12]}띠` : ""}`;
   };
   year.onfocus = () => year.select();
@@ -99,10 +99,18 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
       return;
     }
     const at = state.profiles.findIndex((x) => x.id === p.id);
-    if (at >= 0) state.profiles[at] = p;
-    else state.profiles.push(p);
-    state.activeId = p.id;
-    save();
+    const profiles = [...state.profiles];
+    if (at >= 0) profiles[at] = p;
+    else profiles.push(p);
+    const activeId = keepActive && state.activeId ? state.activeId : p.id;
+    if (!save({ ...state, profiles, activeId })) {
+      bar?.remove();
+      submit.disabled = false;
+      submit.textContent = "저장하기";
+      return;
+    }
+    state.profiles = profiles;
+    state.activeId = activeId;
     done();
   }, "btn big");
 

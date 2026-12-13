@@ -50,6 +50,8 @@ export function sheet(title: string, ...children: Child[]): () => void {
   }
   box.append(h("div", { class: "sheet-body" }, h("h2", {}, title), ...children.filter((c): c is Node | string => typeof c === "string" || !!c), button("닫기", close, "btn big outline")));
   box.setAttribute("aria-label", title);
+  const heading = box.querySelector<HTMLElement>(".sheet-body h2")!;
+  heading.tabIndex = -1;
   box.onclick = (e) => { if (e.target === box) close(); };
   box.onclose = () => {
     stopSpeaking();
@@ -62,6 +64,9 @@ export function sheet(title: string, ...children: Child[]): () => void {
   };
   document.body.append(box);
   box.showModal();
+  box.scrollTop = 0;
+  box.querySelector<HTMLElement>(".sheet-body")?.scrollTo?.(0, 0);
+  heading.focus({ preventScroll: true });
   return close;
 }
 

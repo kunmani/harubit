@@ -14,7 +14,11 @@ const page = await context.newPage();
 await page.addInitScript(() => localStorage.setItem("harubit2.installed", "1"));
 const errors = [];
 // 탭 아이콘 요청은 화면을 옮길 때 브라우저가 스스로 취소하기도 한다. 아이콘이 열리는지는 아래에서 따로 확인한다.
-page.on("requestfailed", (r) => r.url().endsWith("/icon.svg") && r.failure()?.errorText === "net::ERR_ABORTED" || errors.push(`요청 실패 ${r.url()} ${r.failure()?.errorText}`));
+page.on("requestfailed", (r) => {
+  const canceled = r.failure()?.errorText === "net::ERR_ABORTED";
+  if (canceled && (r.url().endsWith("/icon.svg") || r.url().includes("/pyodide/"))) return;
+  errors.push(`요청 실패 ${r.url()} ${r.failure()?.errorText}`);
+});
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => {
   if (m.type() === "error" && !m.text().startsWith("INFO: Created TensorFlow Lite")) errors.push(m.text());
@@ -32,7 +36,7 @@ const shot = async (name) => {
 };
 const tab = async (name) => {
   if (name === "좋은 날") return page.goto(url + "#calendar");
-  if (name !== "설정") return page.locator("#tabs a", { hasText: name }).click();
+  if (name !== "설정") return page.locator("#tabs a", { hasText: name === "나" ? "관상/손금" : name }).click();
   if (!page.url().endsWith("#settings")) await page.locator("a.gear").click();
 };
 
@@ -71,6 +75,8 @@ try {
   await must("1948년생 · 올해 만");
   await page.getByLabel("월", { exact: true }).selectOption("3");
   await page.getByLabel("일", { exact: true }).selectOption("15");
+  if ((await page.locator(".year-note").innerText()).includes("띠"))
+    errors.push("음력 생일의 띠를 입춘 계산 전에 단정함");
   await page.getByRole("button", { name: "다음: 선택 정보" }).click();
   await page.getByLabel("태어난 시간").selectOption("8");
   await Promise.all([
@@ -109,7 +115,7 @@ try {
   const season = await page.locator(".banner").count();
   if (height > (season ? 1.7 : 1.45)) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
   const tabLabels = await page.locator("#tabs a").allTextContents();
-  if (tabLabels.join("|") !== "오늘|운세|나|재미|가족") errors.push(`하단 탭 순서가 다름: ${tabLabels.join(",")}`);
+  if (tabLabels.join("|") !== "오늘|운세|관상/손금|재미|가족") errors.push(`하단 탭 순서가 다름: ${tabLabels.join(",")}`);
   const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
   if (menuColumns !== 3) errors.push(`바로 가기 메뉴가 세 칸이 아님: ${menuColumns}`);
   if ((await page.locator(".nav-strip button").count()) !== 3) errors.push("바로 가기 메뉴가 세 칸이 아님");
@@ -173,7 +179,24 @@ try {
   if (Math.abs(familyTabs.bottom - fixedTabs.bottom) > 2) errors.push(`가족 이동 후 하단 메뉴 위치가 변함: ${fixedTabs.bottom} → ${familyTabs.bottom}`);
   await tab("오늘");
   const total = (await page.locator(".today-hero .ring strong").innerText()).replace(/\D/g, "");
+  await page.getByRole("button", { name: "더 읽기" }).click();
+  const totalSheet = page.getByRole("dialog", { name: "오늘의 총운" });
+  const totalVisible = await totalSheet.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    return [...node.querySelectorAll("h2, p.lead")].slice(0, 2).every((item) => {
+      const rect = item.getBoundingClientRect();
+      return rect.top >= box.top && rect.bottom <= Math.min(box.bottom, innerHeight);
+    });
+  });
+  if (!totalVisible) errors.push("오늘의 총운 창에서 제목이나 첫 문장이 잘림");
+  await totalSheet.getByRole("button", { name: "닫기" }).click();
   await page.getByRole("button", { name: "이번 주·자세히" }).click();
+  const firstSheet = page.locator(".sheet[open]").last();
+  await firstSheet.evaluate((node) => { node.scrollTop = 300; });
+  await firstSheet.getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("button", { name: "이번 주·자세히" }).click();
+  if (await page.locator(".sheet[open]").last().evaluate((node) => node.scrollTop) !== 0)
+    errors.push("새 아래 창이 위에서 열리지 않음");
   await page.locator(".sheet").getByRole("button", { name: "오늘의 나" }).click();
   await page.locator(".sheet .mytype").waitFor();
   await page.getByRole("button", { name: "닫기" }).last().click();
@@ -326,7 +349,8 @@ try {
   await page.locator(".past").first().click();
   await must("따뜻하게 이어 주는 모습");
   await page.getByRole("button", { name: "처음으로" }).first().click();
-  await page.getByRole("button", { name: "내 사주 보기" }).click();
+  await tab("운세");
+  await page.getByRole("button", { name: "내 사주", exact: true }).click();
   await must("내 사주 네 기둥");
   await tab("나");
   await noSideScroll("영역 바로가기");
@@ -339,6 +363,21 @@ try {
   await page.getByRole("button", { name: "이번 달", exact: true }).click();
   await must("점수 흐름");
   await must("쉽게 풀면");
+  const sparkBars = await page.locator(".spark-bar").count();
+  if (sparkBars < 6 || sparkBars > 7) errors.push(`월간 그래프 한 구간 막대 수가 다름: ${sparkBars}`);
+  const barWidth = await page.locator(".spark-bar").first().evaluate((node) => node.getBoundingClientRect().width);
+  if (barWidth < 44) errors.push(`월간 그래프 누르는 폭이 좁음: ${Math.round(barWidth)}px`);
+  while (await page.getByRole("button", { name: "◀ 이전 7일" }).isEnabled())
+    await page.getByRole("button", { name: "◀ 이전 7일" }).click();
+  await page.locator(".spark-bar").first().click();
+  for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "다음 날 ▶" }).click();
+  await page.waitForTimeout(100);
+  const selectedVisible = await page.locator(".spark").evaluate((node) => {
+    const graph = node.getBoundingClientRect();
+    const selected = node.querySelector('[aria-pressed="true"]').getBoundingClientRect();
+    return selected.left >= graph.left - 1 && selected.right <= graph.right + 1;
+  });
+  if (!selectedVisible) errors.push("날짜 이동 뒤 선택한 그래프 막대가 잘림");
   await shot("3-reading");
   for (const name of ["주간", "이번 달", "연도별", "평생", "내 사주"]) {
     await page.getByRole("button", { name, exact: true }).click();
@@ -374,10 +413,19 @@ try {
   await tab("오늘");
   if (await page.locator(".banner").count()) {
     await page.locator(".banner").click();
+    await page.locator(".year-lore").first().waitFor();
+    await must("띠의 해는 입춘 무렵부터 바뀌어요");
     await must("달마다 자세히");
   }
 
   await tab("재미");
+  await must("내 띠");
+  const funMenuLabels = await page.locator('[aria-label="재미 메뉴"] button').allTextContents();
+  if (funMenuLabels.join("|") !== "띠·삼재|꿈해몽|궁합|타로") errors.push(`재미 메뉴 순서가 다름: ${funMenuLabels.join(",")}`);
+  await page.getByRole("button", { name: "열두 띠", exact: true }).click();
+  await must("쥐띠");
+  await page.getByRole("button", { name: "삼재 확인", exact: true }).click();
+  await must("누구의 삼재를 볼까요?");
   await page.getByRole("button", { name: "타로", exact: true }).click();
   await page.locator(".deck").waitFor();
   await page.locator(".deck").scrollIntoViewIfNeeded();
@@ -459,12 +507,30 @@ try {
   await swipeSetting.getByRole("button", { name: "빠르게", exact: true }).click();
   if (await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).swipeSensitivity) !== "quick")
     errors.push("손짓 민감도가 저장되지 않음");
+  const beforeFamilyId = await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).activeId);
   await page.getByRole("button", { name: "＋ 가족 추가" }).click();
   await page.getByLabel("이름 또는 별명").fill("영수");
   await page.getByRole("button", { name: "다음: 생년월일" }).click();
   await page.getByRole("button", { name: "다음: 선택 정보" }).click();
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "fortune.state.v1") throw new DOMException("저장 실패", "QuotaExceededError");
+      return original.call(this, key, value);
+    };
+    window.__restoreStorage = () => { Storage.prototype.setItem = original; };
+  });
+  await page.getByRole("button", { name: "저장하기" }).click();
+  await must("저장 공간이 부족해");
+  if (await page.getByRole("button", { name: "저장하기" }).isDisabled())
+    errors.push("저장 실패 뒤 다시 시도할 수 없음");
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).profiles.length) !== 1)
+    errors.push("저장에 실패했는데 가족이 추가됨");
+  await page.evaluate(() => window.__restoreStorage());
   await page.getByRole("button", { name: "저장하기" }).click();
   await must("영수");
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).activeId) !== beforeFamilyId)
+    errors.push("가족 추가 뒤 보던 사람이 바뀜");
   await tab("재미");
   await page.getByRole("button", { name: "궁합 보기" }).click();
   await must("두 분의 사이");
@@ -477,6 +543,18 @@ try {
     return got;
   };
   await saveImage("궁합 결과 그림으로 보내기", "match-card.png");
+  await page.getByRole("button", { name: "띠·삼재" }).click();
+  await page.getByRole("button", { name: "삼재 확인", exact: true }).click();
+  await page.getByLabel("가족 또는 띠").evaluate((select) => {
+    select.value = [...select.options].find((option) => option.textContent === "영수 · 가족").value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    select.value = "animal:용";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await page.getByRole("heading", { name: "용띠의 삼재" }).waitFor();
+  await page.waitForTimeout(500);
+  if (!(await page.getByRole("heading", { name: "용띠의 삼재" }).count()))
+    errors.push("빠르게 대상을 바꾸면 이전 삼재 결과가 표시됨");
 
   // 꿈해몽
   await page.getByRole("button", { name: "꿈해몽", exact: true }).click();
@@ -568,6 +646,19 @@ try {
       .then(() => page.getByRole("button", { name: "지도를 그림으로 보내기" }).click()),
   ]);
   await familyImage.saveAs(`${shots}/family-card.png`);
+  const familyViewer = await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).activeId);
+  await page.getByRole("button", { name: "가족 추가", exact: true }).click();
+  await page.getByLabel("이름 또는 별명").fill("민수");
+  await page.getByRole("button", { name: "다음: 생년월일" }).click();
+  await page.getByRole("button", { name: "다음: 선택 정보" }).click();
+  await page.getByRole("button", { name: "저장하기" }).click();
+  await page.getByText("민수", { exact: true }).first().waitFor({ timeout: 60000 });
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).activeId) !== familyViewer)
+    errors.push("가족 탭에서 추가한 뒤 보던 사람이 바뀜");
+  await tab("설정");
+  const addedFamily = page.locator(".settings-family details.row", { hasText: "민수" });
+  await addedFamily.locator("summary").click();
+  await addedFamily.getByRole("button", { name: "지우기" }).click();
   await tab("오늘");
   await page.getByLabel("누구의 운세").selectOption({ label: "순자님" });
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });

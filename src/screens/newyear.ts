@@ -9,6 +9,7 @@ import { activeProfile } from "../store";
 import { bandOf, homeReading, softLevel } from "../text";
 import { button, card, h, shareButton, speakButton } from "../ui";
 import { advice, areaCards, scoreHero, whyScore } from "./today";
+import { yearBanner } from "../zodiac";
 
 /** 가을부터는 다음 해를, 그 전에는 올해를 보여준다. */
 export const reportYear = (today = new Date()): number => today.getFullYear() + (today.getMonth() >= 9 ? 1 : 0);
@@ -66,6 +67,7 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
   });
 
   return [
+    yearBanner(year),
     scoreHero(`${profile.name}님의 ${year}년`, y.advanced.score, y.advanced.level),
     h("div", { class: "actions" }, speakButton(text), shareButton(text)),
     card("쉽게 풀면",

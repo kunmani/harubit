@@ -4,7 +4,7 @@ import { chartFor, homeAreas, type DayRow } from "../chart";
 import { band, monthDay } from "../facts";
 import { icon, withIcon } from "../icons";
 import { share } from "../share";
-import { activeProfile, localDate, save, state, type Profile } from "../store";
+import { activeProfile, localDate, state, type Profile } from "../store";
 import { softLevel } from "../text";
 import { button, card, h } from "../ui";
 import { profileForm } from "./profile";
@@ -138,14 +138,10 @@ export async function renderFamily(): Promise<HTMLElement[]> {
     root.replaceChildren(
       button("◀ 돌아가기", () => dispatchEvent(new Event("redraw")), "btn secondary"),
       profileForm(null, () => {
-        // 방금 넣은 가족이 아니라 보던 사람을 그대로 둔다.
-        state.activeId = viewer;
-        save();
         dispatchEvent(new Event("redraw"));
-      }));
+      }, true));
     scrollTo(0, 0);
   };
-  const viewer = activeProfile()!.id;
   const add = withIcon(button("가족 추가", addMember, "btn family-add compact"), "friend");
 
   if (state.profiles.length < 2) {

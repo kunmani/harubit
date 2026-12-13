@@ -8,10 +8,11 @@ import { dreamView } from "./dream";
 import { activeProfile, localDate, state } from "../store";
 import { button, card, choices, field, h, select, shareButton, speakButton, stopSpeaking, toast } from "../ui";
 import { renderTarot } from "./tarot";
+import { SAMJAE_LABELS, samjaeOf, ZODIAC_ANIMALS, ZODIAC_INFO } from "../zodiac";
 
-type Tab = "tarot" | "match" | "zodiac" | "dream";
-let tab: Tab = "tarot";
-const MENU: [Tab, IconName, string][] = [["tarot", "tarot", "타로"], ["match", "match", "궁합"], ["zodiac", "zodiac", "띠·삼재"], ["dream", "dream", "꿈해몽"]];
+type Tab = "zodiac" | "dream" | "match" | "tarot";
+let tab: Tab = "zodiac";
+const MENU: [Tab, IconName, string][] = [["zodiac", "zodiac", "띠·삼재"], ["dream", "dream", "꿈해몽"], ["match", "match", "궁합"], ["tarot", "tarot", "타로"]];
 
 const actions = (text: () => string) =>
   h("div", { class: "actions" }, speakButton(text), shareButton(text));
@@ -79,19 +80,89 @@ async function zodiacView(): Promise<HTMLElement[]> {
     }
   }
   const now = beforeSpring ? calendarYear - 1 : calendarYear;
-  const rows = await Promise.all([now, now + 1].map((year) => call<Zodiac>("zodiac", { birth: birthOf(profile), year })));
+  const rows = await Promise.all([now, now + 1, now + 2].map((year) => call<Zodiac>("zodiac", { birth: birthOf(profile), year })));
   const lines = rows.map((r) => ({
     title: `${r.year}년 ${r.year_animal}의 해${r.year === now ? " (지금)" : ""}`,
     flow: r.relation ? RELATION[r.relation] : "무난하게 내 흐름을 지키기 좋아요.",
     samjae: r.samjae ? `${r.samjae}에 해당해요. ${SAMJAE[r.samjae]}` : `삼재가 아니에요. 다음 삼재는 ${r.next_samjae}년부터예요. 평소처럼 생활하고, 중요한 일은 사실을 확인해 천천히 진행하세요.`,
   }));
   const text = () => [`${profile.name}님은 ${rows[0].animal}띠.`, ...lines.map((l) => `${l.title}. ${l.flow} ${l.samjae}`)].join("\n");
-  return [
-    h("section", { class: "hero" }, h("p", { class: "hero-title" }, `${profile.name}님은`), h("p", { class: "hero-level" }, `${rows[0].animal}띠`)),
+  type View = "mine" | "all" | "samjae";
+  const body = h("div", { class: "zodiac-content" });
+  let view: View = "mine";
+  let picked = profile.id;
+  const samjaeBody = h("div", {});
+  let samjaeTurn = 0;
+  const drawSamjae = async () => {
+    const turn = ++samjaeTurn;
+    const chosen = state.profiles.find((p) => p.id === picked);
+    const selection = picked;
+    samjaeBody.replaceChildren(h("p", { class: "loading" }, "삼재를 확인하고 있어요…"));
+    let animal: string;
+    try {
+      animal = chosen
+        ? (await call<Zodiac>("zodiac", { birth: birthOf(chosen), year: now })).animal
+        : selection.replace(/^animal:/, "");
+    } catch (error) {
+      if (turn === samjaeTurn) samjaeBody.replaceChildren(h("p", { class: "error" }, error instanceof Error ? error.message : "삼재를 확인하지 못했어요. 다시 선택해 주세요."));
+      return;
+    }
+    if (turn !== samjaeTurn) return;
+    const cycle = samjaeOf(animal, now);
+    const stageText = cycle.stage === null ? `지금은 삼재가 아닌 해예요.`
+      : `${SAMJAE_LABELS[cycle.stage]}예요. ${SAMJAE[ SAMJAE_LABELS[cycle.stage] ]}`;
+    samjaeBody.replaceChildren(
+      card(`${animal}띠의 삼재`,
+        h("p", { class: "lead" }, stageText),
+        h("ul", { class: "days" },
+          ...Array.from({ length: 3 }, (_, index) => {
+            const year = cycle.start + index;
+            return h("li", {}, h("strong", {}, `${year}년 · ${SAMJAE_LABELS[index]}`), h("span", { class: "dday" }, year === now ? "올해" : year < now ? "지남" : "앞으로"), h("p", {}, SAMJAE[SAMJAE_LABELS[index]]));
+          })),
+        h("p", { class: "note" }, "삼재는 지역과 전승에 따라 보는 법이 달라요. 불운 예고가 아니라 한 해의 생활을 차분히 점검하는 참고 안내입니다.")));
+  };
+  const options: [string, string][] = [
+    ...state.profiles.map((p): [string, string] => [`${p.id}`, `${p.name} · 가족`]),
+    ...ZODIAC_ANIMALS.map((animal): [string, string] => [`animal:${animal}`, `${animal}띠 직접 고르기`]),
+  ];
+  const mineView = () => [
+    h("section", { class: "hero zodiac-hero" }, h("p", { class: "hero-title" }, `${profile.name}님의 띠`), h("p", { class: "hero-level" }, `${rows[0].animal}띠`)),
     actions(text),
-    ...(beforeSpring ? [h("p", { class: "note" }, `띠의 해는 입춘(2월 4일 무렵)에 바뀌어요. 아직은 ${now}년 ${rows[0].year_animal}의 해예요.`)] : []),
     ...lines.map((l) => card(l.title, h("p", {}, l.flow), h("p", {}, l.samjae))),
     h("p", { class: "note" }, "띠는 사주 방식(입춘 기준)으로 정합니다. 삼재는 민속 풍습이며 참고로만 보세요."),
+  ];
+  const allView = () => [
+    card("열두 띠 이야기",
+      h("p", {}, "동물마다 전해 온 상징과 관계를 쉽게 정리했어요. 사람의 성격을 정하는 기준이 아니라 전통 이야기로 봐 주세요."),
+      h("div", { class: "zodiac-list" }, ...ZODIAC_INFO.map((item) => h("details", { class: `zodiac-item${item.animal === rows[0].animal ? " mine" : ""}` },
+        h("summary", {}, h("b", {}, `${item.animal}띠`), h("span", {}, item.symbol), item.animal === rows[0].animal ? h("em", {}, "내 띠") : null),
+        h("p", {}, item.origin),
+        h("p", {}, item.trait),
+        h("p", { class: "note" }, `관계: ${item.friends}`))))),
+  ];
+  const draw = () => {
+    samjaeTurn++;
+    if (view === "mine") body.replaceChildren(...mineView());
+    else if (view === "all") body.replaceChildren(...allView());
+    else {
+      body.replaceChildren(
+        card("누구의 삼재를 볼까요?",
+          field("가족 또는 띠", select(options, picked, (value) => {
+            picked = value;
+            void drawSamjae();
+          }))),
+        samjaeBody);
+      void drawSamjae();
+    }
+  };
+  draw();
+  return [
+    choices<View>("띠 삼재 보기", [["mine", "내 띠"], ["all", "열두 띠"], ["samjae", "삼재 확인"]], view, (next) => {
+      view = next;
+      draw();
+    }),
+    ...(beforeSpring ? [h("p", { class: "note" }, `띠의 해는 입춘(2월 4일 무렵)에 바뀌어요. 아직은 ${now}년 ${rows[0].year_animal}의 해예요.`)] : []),
+    body,
   ];
 }
 
@@ -101,7 +172,7 @@ export async function renderFun(): Promise<HTMLElement[]> {
   const draw = async () => {
     const mine = ++turn;
     try {
-      const nodes = tab === "tarot" ? await renderTarot() : tab === "match" ? matchView() : tab === "zodiac" ? await zodiacView() : dreamView();
+      const nodes = tab === "zodiac" ? await zodiacView() : tab === "dream" ? dreamView() : tab === "match" ? matchView() : await renderTarot();
       if (mine === turn) content.replaceChildren(...nodes);
     } catch (error) {
       if (mine === turn) content.replaceChildren(h("p", { class: "error" }, (error as Error).message));

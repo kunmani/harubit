@@ -5,7 +5,7 @@ import { h } from "./ui";
 export const TAB_ITEMS = [
   ["today", "today", "오늘"],
   ["reading", "reading", "운세"],
-  ["me", "scan", "나"],
+  ["me", "scan", "관상/손금"],
   ["fun", "tarot", "재미"],
   ["family", "friend", "가족"],
 ] as const;

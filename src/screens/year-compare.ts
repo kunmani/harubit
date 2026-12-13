@@ -5,6 +5,7 @@ import { scoreRing } from "../graphics";
 import { activeProfile, type Profile } from "../store";
 import { softLevel } from "../text";
 import { card, field, h, select, shareButton, speakButton, stopSpeaking } from "../ui";
+import { yearBanner } from "../zodiac";
 
 let picked: [number, number] | null = null;
 
@@ -46,7 +47,7 @@ function result(name: string, a: Year, b: Year): HTMLElement[] {
   ].join("\n");
   return [
     h("div", { class: "vs" }, ...[a, b].map((y) => h("section", { class: `card ${band(y.score)}` },
-      h("h2", {}, `${y.year}년`), scoreRing(y.score), h("p", { class: "vs-level" }, softLevel(y.score))))),
+      yearBanner(y.year), h("h2", {}, `${y.year}년`), scoreRing(y.score), h("p", { class: "vs-level" }, softLevel(y.score))))),
     card("한눈에 보면", h("p", { class: "lead" }, verdict), ...lines.map((l) => h("p", {}, l)),
       ...[a, b].map((y) => h("p", {}, h("b", {}, `${y.year}년 힘이 실리는 달: `), y.best))),
     h("div", { class: "actions" }, speakButton(text), shareButton(text)),

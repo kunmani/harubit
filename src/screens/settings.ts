@@ -201,7 +201,11 @@ export async function renderSettings(): Promise<HTMLElement[]> {
   const edit = (id: string | null) => {
     root.replaceChildren(
       button("◀ 돌아가기", draw, "btn secondary"),
-      profileForm(state.profiles.find((p) => p.id === id) ?? null, draw));
+      profileForm(state.profiles.find((p) => p.id === id) ?? null, () => {
+        draw();
+        toast(id === null ? "가족을 추가했어요." : "가족 정보를 고쳤어요.");
+        scrollTo(0, 0);
+      }, id === null));
     scrollTo(0, 0);
   };
   draw();

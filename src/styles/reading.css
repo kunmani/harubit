@@ -3,6 +3,7 @@
 .sheet::backdrop { background: rgb(10 8 24 / 0.5); backdrop-filter: blur(3px); }
 .sheet[open] { animation: up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .sheet-body { padding: 0.9rem 1.3rem calc(env(safe-area-inset-bottom) + 1rem); }
+.sheet-body h2:focus { outline: none; }
 .sheet-body::before { content: ""; display: block; width: 2.8rem; height: 0.3rem; border-radius: 99px; background: var(--line); margin: 0 auto 1rem; }
 .sheet .kakao { margin: 0; }
 @keyframes up { from { transform: translateY(100%); } }
@@ -64,11 +65,20 @@
 .bars .current small { background: var(--brand); color: var(--on-brand); }
 .bars li > button[aria-pressed="true"] .track { outline: 3px solid var(--brand); }
 
-.spark { display: flex; align-items: flex-end; gap: 2px; height: 6.5rem; border-bottom: 1px solid var(--line); cursor: pointer; }
-.spark i { flex: 1; min-width: 0; border-radius: 99px 99px 0 0; }
-.spark i.today { outline: 2px solid var(--text); }
-.spark i.picked { outline: 3px solid var(--brand); }
-.spark-axis { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--sub); margin-top: 0.2rem; }
+.spark-range { display: grid; grid-template-columns: auto 1fr auto; gap: 0.4rem; align-items: center; margin: 0.2rem 0 0.6rem; }
+.spark-range strong { text-align: center; font-size: 0.85rem; white-space: nowrap; }
+.spark-range .btn { min-height: 2.5rem; padding-inline: 0.55rem; font-size: 0.78rem; }
+.spark {
+  display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); align-items: end; gap: 0.3rem;
+  min-width: 0; height: 7.2rem; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--brand) 35%, var(--line)) transparent;
+}
+.spark-bar { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.25rem; min-width: 0; height: 100%; cursor: pointer; border-radius: 0.8rem 0.8rem 0 0; }
+.spark-bar i { display: block; width: min(1.35rem, 72%); height: calc(var(--score) * 0.055rem); border-radius: 99px 99px 0 0; position: relative; overflow: hidden; }
+.spark-bar small { min-height: 1rem; color: var(--sub); font-size: 0.7rem; font-weight: 700; }
+.spark-bar.today { outline: 2px solid var(--text); outline-offset: -2px; }
+.spark-bar.picked, .spark-bar[aria-pressed="true"] { background: var(--brand-soft); box-shadow: inset 0 0 0 3px var(--brand); }
+.spark-bar:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .spark-key { font-size: 0.76rem; color: var(--sub); margin: 0.2rem 0 0.6rem; }
 .chart-note { background: var(--soft); border-radius: 1rem; padding: 0.65rem 0.85rem; margin: 0.4rem 0 0.6rem; }
 .chart-note p { margin: 0.2rem 0 0; }
@@ -81,7 +91,7 @@
 /* 막대의 색은 안에 넣은 캔버스가 칠한다 (휴대폰이 색을 바꿔도 보이게). */
 .spark i, .cols u, .bars i, .elements i { position: relative; overflow: hidden; }
 .spark i > canvas, .cols u > canvas, .bars i > canvas, .elements i > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.spark i, .meter, .meter i, .bars .track, .bars i, .elements .track, .elements i, .cell.good { forced-color-adjust: none; }
+.spark-bar i, .meter, .meter i, .bars .track, .bars i, .elements .track, .elements i, .cell.good { forced-color-adjust: none; }
 
 .pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; text-align: center; }
 .pillar { background: var(--soft); border-radius: 1.1rem; padding: 0.6rem 0; display: flex; flex-direction: column; }
