@@ -30,11 +30,19 @@ const noSideScroll = async (where) => {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (over > 0) errors.push(`${where}: 가로 넘침 ${over}px`);
 };
-const buttonContrast = async (locator) => locator.evaluate((node) => {
+const buttonContrast = async (locator, againstPage = false) => locator.evaluate((node, againstPage) => {
   const style = getComputedStyle(node);
   const rgb = (color) => (color.match(/[\d.]+/g) ?? []).map(Number);
-  const foreground = rgb(style.color);
-  const background = rgb(style.backgroundColor);
+  let foreground = rgb(style.color);
+  let background = rgb(style.backgroundColor);
+  if (againstPage) {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--bg)";
+    node.append(probe);
+    foreground = background;
+    background = rgb(getComputedStyle(probe).backgroundColor);
+    probe.remove();
+  }
   if (foreground.length < 3 || background.length < 3 || (background.length === 4 && background[3] < 1)) return 0;
   const luminance = (values) => values.slice(0, 3).map((v) => {
     const c = v / 255;
@@ -42,7 +50,7 @@ const buttonContrast = async (locator) => locator.evaluate((node) => {
   }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
   const [a, b] = [luminance(foreground), luminance(background)].sort((x, y) => y - x);
   return (a + 0.05) / (b + 0.05);
-});
+}, againstPage);
 const shot = async (name) => {
   await noSideScroll(name);
   await page.screenshot({ path: `${shots}/${name}.png` });
@@ -57,6 +65,27 @@ try {
   let t = Date.now();
   await page.goto(url);
   await must("시작하기");
+  const startButton = page.locator(".landing .btn.start");
+  const originalTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  for (const [theme, scheme] of [["light", "light"], ["dark", "light"], ["auto", "dark"]]) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
+    const textContrast = await buttonContrast(startButton);
+    const backgroundContrast = await buttonContrast(startButton, true);
+    if (textContrast < 4.5 || backgroundContrast < 3)
+      errors.push(`시작 버튼 명암 부족 (${theme}/${scheme}): 글씨 ${textContrast.toFixed(2)}, 바탕 ${backgroundContrast.toFixed(2)}`);
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.evaluate((value) => {
+    if (value === null) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", value);
+  }, originalTheme);
+  const originalViewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 568 });
+  const startBox = await startButton.boundingBox();
+  if (!startBox || startBox.y < 0 || startBox.y + startBox.height > 568 || startBox.height < 52)
+    errors.push("작은 화면에서 시작 버튼이 잘리거나 누르기 어려움");
+  await page.setViewportSize(originalViewport);
   await page.getByRole("button", { name: "업데이트하기" }).waitFor();
   if (await page.locator("#app").evaluate((node) => getComputedStyle(node).touchAction) !== "pan-y")
     errors.push("좌우 쓸기를 받는 화면 설정이 없음");
@@ -69,6 +98,10 @@ try {
   await shot("0-landing");
   await page.getByRole("button", { name: "시작하기" }).click();
   await shot("1-first");
+  const primaryAppearance = await page.getByRole("button", { name: "다음: 생년월일" }).evaluate((node) => {
+    const style = getComputedStyle(node);
+    return [style.backgroundColor, style.color, style.borderRadius];
+  });
   await page.getByLabel("이름 또는 별명").fill("순자");
   await page.waitForTimeout(2500);
   const updateDuringEdit = await page.evaluate(() => {
@@ -115,6 +148,9 @@ try {
   await must("어제와 비교");
   await must("이번 주 평균");
   await must("이번 주 흐름");
+  if (!(await page.locator(".today-hero").evaluate((hero) =>
+    !!(hero.querySelector(".guide").compareDocumentPosition(hero.querySelector(".score-trend")) & Node.DOCUMENT_POSITION_FOLLOWING))))
+    errors.push("오늘의 실천 내용보다 주간 비교가 먼저 표시됨");
   await page.locator(".nav-strip").getByRole("button", { name: "오늘 기록" }).click();
   await page.getByRole("dialog", { name: "오늘 기록" }).getByRole("button", { name: "좋았어요" }).waitFor();
   await page.locator(".diary-month-fold summary").click();
@@ -133,6 +169,19 @@ try {
   if (menuColumns !== 3) errors.push(`바로 가기 메뉴가 세 칸이 아님: ${menuColumns}`);
   if ((await page.locator(".nav-strip button").count()) !== 3) errors.push("바로 가기 메뉴가 세 칸이 아님");
   const tabsWidth = await page.locator("#tabs").evaluate((node) => node.getBoundingClientRect().width);
+  const tabsSize = await page.locator("#tabs").evaluate((node) => ({
+    height: node.getBoundingClientRect().height,
+    minTarget: Math.min(...[...node.querySelectorAll("a")].map((link) => link.getBoundingClientRect().height)),
+    bottom: node.getBoundingClientRect().bottom,
+  }));
+  if (tabsSize.height > 60 || tabsSize.minTarget < 44 || Math.abs(tabsSize.bottom - page.viewportSize().height) > 1)
+    errors.push(`하단 메뉴 크기 또는 위치가 적절하지 않음: ${JSON.stringify(tabsSize)}`);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  const lastTodayTile = await page.locator(".today-side .nav-strip").boundingBox();
+  const menuBox = await page.locator("#tabs").boundingBox();
+  if (!lastTodayTile || !menuBox || lastTodayTile.y + lastTodayTile.height > menuBox.y)
+    errors.push("오늘 화면의 마지막 바로가기가 하단 메뉴에 가려짐");
+  await page.evaluate(() => scrollTo(0, 0));
   const swipe = async (dx) => page.locator("#app").evaluate((node, distance) => {
     const start = { identifier: 7, target: node, clientX: distance < 0 ? 300 : 80, clientY: 260 };
     const move = { identifier: 7, target: node, clientX: start.clientX + distance * 0.55, clientY: 261 };
@@ -587,6 +636,12 @@ try {
   await tab("가족");
   await must("가족을 넣으면 보여요");
   await shot("10-family-empty");
+  const familyAppearance = await page.getByRole("button", { name: "가족 추가하기" }).evaluate((node) => {
+    const style = getComputedStyle(node);
+    return [style.backgroundColor, style.color, style.borderRadius];
+  });
+  if (familyAppearance.join("|") !== primaryAppearance.join("|"))
+    errors.push("가족 추가 버튼의 색상이나 모양이 기본 버튼과 다름");
 
   // 가족 추가 → 궁합, 오늘 화면에서 바꾸기
   await tab("설정");
@@ -623,6 +678,12 @@ try {
   if (await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).activeId) !== beforeFamilyId)
     errors.push("가족 추가 뒤 보던 사람이 바뀜");
   await tab("재미");
+  const matchAppearance = await page.getByRole("button", { name: "궁합 보기" }).evaluate((node) => {
+    const style = getComputedStyle(node);
+    return [style.backgroundColor, style.color, style.borderRadius];
+  });
+  if (matchAppearance.join("|") !== primaryAppearance.join("|"))
+    errors.push("궁합 보기 버튼의 색상이나 모양이 기본 버튼과 다름");
   await page.getByRole("button", { name: "궁합 보기" }).click();
   await must("궁합 한눈에");
   await must("잘 맞는 점");
@@ -692,6 +753,11 @@ try {
 
   // 꿈해몽
   await page.getByRole("button", { name: "꿈해몽", exact: true }).click();
+  if (await page.locator(".dream-popular").evaluate((node) => node.open))
+    errors.push("많이 찾는 꿈 목록이 처음부터 펼쳐져 있음");
+  const dreamSearchHeight = await page.getByRole("heading", { name: "어떤 꿈을 꾸셨어요?" }).locator("..").evaluate((node) => node.getBoundingClientRect().height);
+  if (dreamSearchHeight > 340) errors.push(`꿈 검색 영역이 너무 높음: ${dreamSearchHeight}px`);
+  await shot("11-dream-search");
   await page.getByLabel("꿈 검색").fill("돼지 꿈");
   await must("재물이 들어오는 꿈");
   await must("상황에 따라");
@@ -710,8 +776,11 @@ try {
   await must("가족의 건강이나 나쁜 일을 예고한다는 근거는 없어요");
   await page.getByLabel("꿈 검색").fill("없는말");
   await must("찾는 꿈이 없어요");
+  await page.locator(".dream-popular summary").click();
   await page.getByRole("button", { name: "뱀", exact: true }).click();
   await must("뱀 꿈");
+  if (await page.locator(".dream-popular").evaluate((node) => node.open))
+    errors.push("자주 찾는 꿈을 고른 뒤 목록이 닫히지 않음");
   const dreamTopics = page.getByRole("group", { name: "꿈 주제" });
   await dreamTopics.getByRole("button", { name: "전체", exact: true }).click();
   const allDreams = await page.locator(".dream summary").allTextContents();

@@ -60,11 +60,15 @@ export function dreamView(): HTMLElement[] {
   const chips = h("div", { class: "dream-chips" }, ...POPULAR.map((name) => button(name, () => {
     input.value = name;
     show();
+    popular.open = false;
     result.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, "choice")));
+  const popular = h("details", { class: "dream-popular" },
+    h("summary", {}, `많이 찾는 꿈 ${POPULAR.length}가지`), chips);
+  const searchCard = card("어떤 꿈을 꾸셨어요?", input, h("p", { class: "label" }, "주제별로 둘러보기"), category, popular);
+  searchCard.classList.add("dream-search");
   return [
-    card("어떤 꿈을 꾸셨어요?", input, h("p", { class: "label" }, "많이 찾는 꿈"), chips,
-      h("p", { class: "label" }, "주제별로 둘러보기"), category),
+    searchCard,
     output,
     h("p", { class: "note" }, `${DREAMS.length}가지 꿈을 담았어요. 전통 이야기와 꿈의 느낌을 살펴보는 참고용 풀이예요. 꿈은 미래나 건강을 알려 주지 않아요.`),
   ];

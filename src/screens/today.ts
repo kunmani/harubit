@@ -298,7 +298,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     h("div", {},
       h("small", {}, "이번 주 흐름"),
       h("b", {}, score >= weekAverage + 4 ? "회복 중" : score <= weekAverage - 4 ? "쉬어 갈 때" : "안정적")));
-  hero.querySelector(".total")?.after(scoreTrend);
+  hero.append(scoreTrend);
   // 「더 보기」 안에서 고르는 세 칸
   const others = () => h("nav", { class: "nav-strip", ariaLabel: "더 보기 메뉴" },
     tileButton("오늘의 나", selfType.title, "spark", () => openType(mascot.image, profile.name, selfType, say.why, mascot.name, streakCount)),

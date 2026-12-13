@@ -111,10 +111,9 @@
 :root[data-size="xlarge"] .choices.seg { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
 :root[data-size="xlarge"] .seg .choice { min-height: 3rem; font-size: 0.9rem; }
 :root[data-size="xlarge"] .guide li { align-items: flex-start; }
-:root[data-size="xlarge"] #tabs { height: 3.7rem; }
-:root[data-size="xlarge"] #tabs a { min-height: 3rem; font-size: 0.72rem; }
+:root[data-size="xlarge"] #tabs a { font-size: 0.72rem; }
 :root[data-size="xlarge"] #tabs .tab-icon { height: 1.45rem; }
-:root[data-size="xlarge"] #app { padding-bottom: calc(env(safe-area-inset-bottom) + 7rem); }
+:root[data-size="xlarge"] #app { padding-bottom: calc(env(safe-area-inset-bottom) + 5rem); }
 
 .area-row { display: grid; grid-template-columns: auto auto minmax(2rem, 1fr) auto; align-items: center; gap: 0.6rem; width: 100%; min-height: 3rem; padding: 0.35rem 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); text-align: left; cursor: pointer; }
 .area-row:first-child { border-top: 0; }
