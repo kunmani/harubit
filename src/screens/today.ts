@@ -251,6 +251,11 @@ export async function renderToday(): Promise<HTMLElement[]> {
       dispatchEvent(new Event("redraw"));
     }, "btn text")) : null;
 
+  let diaryTile: HTMLButtonElement | null = null;
+  const markDiarySaved = () => {
+    const hint = diaryTile?.querySelector("small");
+    if (hint) hint.textContent = "기록을 남겼어요";
+  };
   // 더 자세한 풀이 — 간단히(기본)에서는 눌러야 나오는 시트, 자세히 설정에서는 바로 펼쳐 보인다.
   const buildDetail = async (): Promise<HTMLElement[]> => [
     card("오늘의 덕담", ...wishBody()),
@@ -267,7 +272,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     card("오늘 이런 일은 어때요?", purposeFacts(days[i],
       fact("이사·집수리", moons[i].sonless ? "좋아요" : "보통", moons[i].sonless ? "손 없는 날" : "손 있는 날", moons[i].sonless))),
     ...(await extraCards(days, moons, i, profile)),
-    diaryCard(profile, score),
+    diaryCard(profile, score, markDiarySaved),
     card("다가오는 절기·명절", h("ul", { class: "days" }, ...seasons.map((s) =>
       h("li", {}, h("strong", {}, `${s.kind} · ${s.name}`), h("span", { class: "dday" }, s.dday === 0 ? "오늘" : `${s.dday}일 남음`), h("p", {}, niceDate(s.date)))))),
     card("하루 안부", h("p", {}, "잘 지내고 있다고 가족에게 알려 보세요."), withIcon(button("오늘 안부 보내기", hello, "btn big"), "love")),
@@ -278,14 +283,31 @@ export async function renderToday(): Promise<HTMLElement[]> {
     .sort((x, y) => Number(y.a.key === state.focus) - Number(x.a.key === state.focus) || y.score - x.score)[0];
   const month = new Date().getMonth();
   const nextGood = days.slice(i + 1).find((d) => d.score >= 70);
+  const yesterday = days[i - 1];
+  const week = chart.week_un.days;
+  const weekAverage = week.length ? Math.round(week.reduce((sum, d) => sum + d.score, 0) / week.length) : score;
+  const scoreTrend = h("div", { class: "score-trend" },
+    h("div", {},
+      h("small", {}, "어제와 비교"),
+      h("b", {}, yesterday ? (score === yesterday.score
+        ? "어제와 비슷해요"
+        : `어제보다 ${Math.abs(score - yesterday.score)}점 ${score > yesterday.score ? "올랐어요" : "낮아요"}`) : "첫 기록이에요")),
+    h("div", {},
+      h("small", {}, "이번 주 평균"),
+      h("b", {}, `${weekAverage}점 · ${softLevel(weekAverage)}`)),
+    h("div", {},
+      h("small", {}, "이번 주 흐름"),
+      h("b", {}, score >= weekAverage + 4 ? "회복 중" : score <= weekAverage - 4 ? "쉬어 갈 때" : "안정적")));
+  hero.querySelector(".total")?.after(scoreTrend);
   // 「더 보기」 안에서 고르는 세 칸
   const others = () => h("nav", { class: "nav-strip", ariaLabel: "더 보기 메뉴" },
     tileButton("오늘의 나", selfType.title, "spark", () => openType(mascot.image, profile.name, selfType, say.why, mascot.name, streakCount)),
     tileButton("좋은 날", nextGood ? `다음 ${monthDay(nextGood.date)}` : "날짜 고르기", "check", () => (location.hash = "#calendar")),
-    tileButton("이번 달", "흐름 살펴보기", "calendar", () => openReading("month")));
+    tileButton("포춘쿠키", state.cookies[profile.id] === localDate() ? "오늘 열었어요" : "한마디 뽑기", "🥠",
+      () => sheet(`${profile.name}님의 포춘쿠키`, cookieCard(profile))));
   const detail = async () => [others(), ...(await buildDetail()), h("p", { class: "note" }, chart.disclaimer)];
   const detailNodes = full ? await detail() : [];
-  const more = tileButton("더 보기", "일주일·좋은 날", "go", () => {
+  const more = tileButton("이번 주·자세히", "자세한 흐름과 기록", "go", () => {
     more.disabled = true;
     void detail().then((nodes) => {
       more.disabled = false;
@@ -295,10 +317,11 @@ export async function renderToday(): Promise<HTMLElement[]> {
       toast((error as Error).message);
     });
   });
+  diaryTile = tileButton("오늘 기록", state.diary[profile.id]?.[localDate()] ? "기록을 남겼어요" : "한 줄 메모하기", "chat",
+    () => sheet("오늘 기록", diaryCard(profile, score, markDiarySaved)));
   const tiles = h("nav", { class: "nav-strip", ariaLabel: "바로 가기 메뉴" },
-    tileButton("다섯 가지 운", `${topArea.a.label} ${topArea.score}점`, "love", () => openAreas(t.areas, t.advanced.areas)),
-    tileButton("포춘쿠키", state.cookies[profile.id] === localDate() ? "오늘 열었어요" : "아직 안 열었어요", "🥠",
-      () => sheet(`${profile.name}님의 포춘쿠키`, cookieCard(profile))),
+    tileButton("분야별 운세", `${topArea.a.label} ${topArea.score}점`, "love", () => openAreas(t.areas, t.advanced.areas)),
+    diaryTile,
     full ? null : more);
   // 10월~2월에만 점수 칸 아래에 크게 둔다. 누르면 「운세 → 연도별」의 그해가 열린다.
   const newYear = month < 2 || month >= 9

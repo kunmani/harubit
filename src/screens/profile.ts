@@ -106,10 +106,11 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
     done();
   }, "btn big");
 
-  const form = card(existing ? "정보 고치기" : "태어난 날을 알려주세요",
+  const identity = h("div", { class: "profile-step" },
     field("이름 또는 별명", name),
     h("p", { class: "label" }, "성별"),
-    choices<Profile["gender"]>("성별", [["여", "여성"], ["남", "남성"]], p.gender, (v) => (p.gender = v)),
+    choices<Profile["gender"]>("성별", [["여", "여성"], ["남", "남성"]], p.gender, (v) => (p.gender = v)));
+  const birthday = h("div", { class: "profile-step" },
     h("p", { class: "label" }, "생일은"),
     choices<Profile["calendar"]>("달력", [["solar", "양력"], ["lunar", "음력"]], p.calendar, (v) => {
       p.calendar = v;
@@ -120,15 +121,61 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
     field("태어난 해", year),
     yearNote,
     field("월", select(numbers(1, 12, "월"), String(p.month), (v) => { p.month = Number(v); describeYear(); })),
-    field("일", select(numbers(1, 31, "일"), String(p.day), (v) => { p.day = Number(v); describeYear(); })),
+    field("일", select(numbers(1, 31, "일"), String(p.day), (v) => { p.day = Number(v); describeYear(); })));
+  const optional = h("div", { class: "profile-step" },
     field("태어난 시간", select(SIJIN, timeMode, (v) => {
       timeMode = v;
       exactField.hidden = v !== "exact";
     })),
     exactField,
     field("태어난 곳", select([...new Set([...CITIES, p.city])].map((c) => [c, c]), p.city, (v) => (p.city = v))),
-    submit,
-    h("p", { class: "note" }, icon("lock"), " 입력한 정보는 이 휴대폰에만 저장되고 밖으로 보내지 않습니다."));
+    h("p", { class: "note" }, "태어난 시간과 장소를 모르거나 나중에 넣어도 괜찮아요."),
+    submit);
+
+  const steps = [identity, birthday, optional];
+  let at = 0;
+  const stepNote = h("p", { class: "profile-progress-note", ariaLive: "polite" });
+  const dots = h("div", { class: "profile-progress", ariaLabel: "입력 단계" },
+    ...["누구인가요", "생년월일", "선택 정보"].map((label) => h("span", {}, label)));
+  const back = button("이전", () => showStep(at - 1), "btn outline");
+  const next = button("다음", () => {
+    if (at === 0 && !name.value.trim()) {
+      name.focus();
+      return toast("이름(또는 별명)을 적어 주세요.");
+    }
+    if (at === 1 && typedYear() === null) {
+      year.focus();
+      return toast("태어난 해를 네 자리 숫자로 적어 주세요. 예: 1948");
+    }
+    showStep(at + 1);
+  }, "btn");
+  const stepActions = h("div", { class: "profile-step-actions" }, back, next);
+  const showStep = (nextAt: number) => {
+    at = Math.max(0, Math.min(steps.length - 1, nextAt));
+    steps.forEach((step, index) => { step.hidden = index !== at; });
+    [...dots.children].forEach((dot, index) => {
+      dot.classList.toggle("current", index === at);
+      dot.classList.toggle("done", index < at);
+      if (index === at) dot.setAttribute("aria-current", "step");
+      else dot.removeAttribute("aria-current");
+    });
+    stepNote.textContent = `${at + 1} / ${steps.length} · ${["기본 정보", "생년월일", "태어난 시간과 장소"][at]}`;
+    next.textContent = at === 0 ? "다음: 생년월일" : "다음: 선택 정보";
+    back.hidden = at === 0;
+    next.hidden = at === steps.length - 1;
+    stepActions.classList.toggle("last", at === steps.length - 1);
+    steps[at].querySelector<HTMLElement>("input, select, button")?.focus();
+  };
+  const all = h("div", { class: "profile-fields" }, ...steps);
+  if (existing) steps.forEach((step) => { step.hidden = false; });
+  else showStep(0);
+
+  const form = card(existing ? "정보 고치기" : "나를 알려주세요",
+    existing ? null : h("p", { class: "profile-intro" }, "세 가지만 차례로 적으면 첫 운세를 준비해요."),
+    existing ? null : h("div", { class: "profile-step-head" }, stepNote, dots),
+    all,
+    existing ? null : stepActions,
+    h("p", { class: "note privacy-line" }, icon("lock"), " 입력한 정보는 이 휴대폰에만 저장되고 밖으로 보내지 않습니다."));
   form.classList.add("profile-form");
   return form;
 }

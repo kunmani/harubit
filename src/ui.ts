@@ -43,10 +43,23 @@ export function brandMark(): HTMLElement {
 export function sheet(title: string, ...children: Child[]): () => void {
   const box = h("dialog", { class: "sheet" });
   const close = () => box.close();
+  const behind = [...document.querySelectorAll<HTMLDialogElement>("dialog.sheet[open]")].at(-1);
+  if (behind) {
+    behind.setAttribute("aria-hidden", "true");
+    behind.inert = true;
+  }
   box.append(h("div", { class: "sheet-body" }, h("h2", {}, title), ...children.filter((c): c is Node | string => typeof c === "string" || !!c), button("닫기", close, "btn big outline")));
   box.setAttribute("aria-label", title);
   box.onclick = (e) => { if (e.target === box) close(); };
-  box.onclose = () => { stopSpeaking(); box.remove(); };
+  box.onclose = () => {
+    stopSpeaking();
+    box.remove();
+    const front = [...document.querySelectorAll<HTMLDialogElement>("dialog.sheet[open]")].at(-1);
+    if (front) {
+      front.removeAttribute("aria-hidden");
+      front.inert = false;
+    }
+  };
   document.body.append(box);
   box.showModal();
   return close;

@@ -18,6 +18,14 @@
 .nav-chip b { font-size: min(0.85rem, 3.9vw); word-break: keep-all; }
 .nav-chip small { color: var(--sub); font-size: min(0.7rem, 3.3vw); font-weight: 600; word-break: keep-all; }
 .today-hero .guide { margin-top: 0.6rem; }
+.score-trend {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem;
+  margin: 0.55rem 0 0; padding: 0.55rem 0.5rem; border-radius: 1rem; background: color-mix(in srgb, var(--card) 76%, transparent);
+}
+.score-trend > div { min-width: 0; text-align: center; padding-inline: 0.2rem; }
+.score-trend > div + div { border-left: 1px solid var(--line); }
+.score-trend small { display: block; color: var(--sub); font-size: 0.68rem; font-weight: 600; }
+.score-trend b { display: block; margin-top: 0.08rem; font-size: 0.76rem; line-height: 1.25; word-break: keep-all; }
 .today-hero .guide ul { border-radius: 1rem; background: var(--card); padding: 0.2rem 0.7rem; }
 .today-hero .guide li:first-child { padding-top: 0.4rem; }
 .today-hero .guide .actions { margin: 0.6rem 0 0; }
@@ -29,6 +37,25 @@
 .backup-box h2 { font-size: 0.85rem; color: var(--sub); text-align: center; margin: 0; }
 .today-side > .nav-strip { margin-bottom: 0.55rem; }
 .today-side > .backup-line { margin-bottom: 0.2rem; }
+.diary-month-fold { margin-top: 0.8rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
+.diary-month-fold > summary { color: var(--brand); }
+.diary-month-title { display: grid; grid-template-columns: auto 1fr auto; gap: 0.4rem; align-items: center; margin: 0.45rem 0 0.7rem; }
+.diary-month-title strong { text-align: center; font-size: 0.9rem; }
+.diary-month-title .btn { padding-inline: 0.45rem; font-size: 0.72rem; }
+.diary-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.28rem; }
+.diary-weekday { color: var(--sub); font-size: 0.72rem; font-weight: 700; text-align: center; }
+.diary-day {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 2.8rem;
+  padding: 0.12rem; border: 1px solid var(--line); border-radius: 0.7rem; background: var(--soft); color: var(--text);
+}
+.diary-day b { font-size: 0.8rem; line-height: 1; }
+.diary-day i, .diary-day span { margin-top: 0.16rem; font-size: 0.55rem; font-style: normal; line-height: 1.1; color: var(--sub); }
+.diary-day.empty { border: 0; background: transparent; }
+.diary-day.today { box-shadow: inset 0 0 0 2px var(--text); }
+.diary-day.mood-good { background: var(--go-bg); color: var(--go); border-color: color-mix(in srgb, var(--go) 35%, var(--line)); }
+.diary-day.mood-hard { background: var(--stop-bg); color: var(--stop); border-color: color-mix(in srgb, var(--stop) 35%, var(--line)); }
+.diary-day.mood-soso { background: var(--brand-soft); color: var(--brand); }
+.diary-note { min-height: 2.5em; margin: 0.65rem 0 0; padding: 0.55rem 0.7rem; border-radius: 0.8rem; background: var(--soft); font-size: 0.78rem; line-height: 1.4; }
 
 /* 화면별 색감 — 구조와 기본 조작법은 같게 유지한다. */
 #app[data-route="today"] { --route-brand: #5b3fe0; --route-brand-soft: #eeeaff; --route-dark-brand: #a996ff; --route-dark-brand-soft: #2b2647; }
@@ -74,6 +101,9 @@
 :root[data-size="xlarge"] .nav-strip > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 :root[data-size="xlarge"] .nav-chip b { font-size: 1rem; }
 :root[data-size="xlarge"] .nav-chip small { font-size: 0.78rem; }
+:root[data-size="xlarge"] .score-trend { grid-template-columns: 1fr; }
+:root[data-size="xlarge"] .score-trend > div + div { border-left: 0; border-top: 1px solid var(--line); padding-top: 0.35rem; }
+:root[data-size="xlarge"] .diary-grid { gap: 0.18rem; }
 :root[data-size="xlarge"] .choices.seg { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
 :root[data-size="xlarge"] .seg .choice { min-height: 3rem; font-size: 0.9rem; }
 :root[data-size="xlarge"] .guide li { align-items: flex-start; }
