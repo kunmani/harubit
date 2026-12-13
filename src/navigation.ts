@@ -15,7 +15,7 @@ const threshold = () => ({ roomy: 90, normal: 58, quick: 36 })[state.swipeSensit
 
 export function renderTabs(tabs: HTMLElement, route: () => string, active: TabKey): void {
   tabs.replaceChildren(...TAB_ITEMS.map(([key, mark, label]) => {
-    const a = h("a", { href: `#${key}` }, h("span", { class: "tab-icon" }, icon(mark as IconName)), label);
+    const a = h("a", { href: `#${key}` }, h("span", { class: "tab-icon" }, icon(mark as IconName)), h("span", { class: "tab-label" }, label));
     if (key === active) a.setAttribute("aria-current", "page");
     let hold = 0;
     let held = false;

@@ -137,8 +137,14 @@ export function field(label: string, control: HTMLElement): HTMLLabelElement {
 }
 
 let toastTimer = 0;
+let toastObserver: ResizeObserver | null = null;
 export function toast(message: string): void {
   const box = document.getElementById("toast")!;
+  const updateHeight = () => document.documentElement.style.setProperty("--toast-height", `${box.offsetHeight}px`);
+  if (!toastObserver) {
+    toastObserver = new ResizeObserver(updateHeight);
+    toastObserver.observe(box);
+  }
   box.dataset.kind = message.length > 70 ? "long" : "short";
   const hide = () => {
     clearTimeout(toastTimer);
@@ -152,6 +158,7 @@ export function toast(message: string): void {
   box.removeAttribute("aria-hidden");
   box.removeAttribute("inert");
   box.classList.add("show");
+  updateHeight();
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(hide, 3000);
 }

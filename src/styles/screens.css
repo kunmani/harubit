@@ -18,6 +18,8 @@
 .nav-chip b { font-size: min(0.85rem, 3.9vw); word-break: keep-all; }
 .nav-chip small { color: var(--sub); font-size: min(0.7rem, 3.3vw); font-weight: 600; word-break: keep-all; }
 .today-hero .guide { margin-top: 0.6rem; }
+.today-trend { margin-top: 0.45rem; border-top: 1px solid color-mix(in srgb, var(--brand) 18%, transparent); }
+.today-trend > summary { min-height: 44px; padding: 0.55rem 0; color: var(--brand); font-size: 0.88rem; }
 .score-trend {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem;
   margin: 0.55rem 0 0; padding: 0.55rem 0.5rem; border-radius: 1rem; background: color-mix(in srgb, var(--card) 76%, transparent);
@@ -113,7 +115,6 @@
 :root[data-size="xlarge"] .guide li { align-items: flex-start; }
 :root[data-size="xlarge"] #tabs a { font-size: 0.72rem; }
 :root[data-size="xlarge"] #tabs .tab-icon { height: 1.45rem; }
-:root[data-size="xlarge"] #app { padding-bottom: calc(env(safe-area-inset-bottom) + 5rem); }
 
 .area-row { display: grid; grid-template-columns: auto auto minmax(2rem, 1fr) auto; align-items: center; gap: 0.6rem; width: 100%; min-height: 3rem; padding: 0.35rem 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); text-align: left; cursor: pointer; }
 .area-row:first-child { border-top: 0; }
@@ -194,6 +195,9 @@ img[src*="/mascots/"] { border-radius: 50%; }
 .zodiac-hero > div:not(.ring) { flex: 0 1 auto; }
 .zodiac-hero .hero-level { line-height: 1.25; }
 .zodiac-picture { display: block; width: 3rem; height: 3rem; flex: none; }
+.mascot-img, .mytype-img, .discovery-mascot img, .zodiac-picture {
+  border: 1px solid var(--line); border-radius: 50%; padding: 0.15rem; background: var(--card); object-fit: contain;
+}
 .zodiac-hero .zodiac-picture { width: 4rem; height: 4rem; }
 .zodiac-intro { margin: 0.7rem 0; padding: 0.4rem 0.8rem; border-radius: 0.8rem; background: var(--soft); }
 .zodiac-intro > summary { min-height: 2.4rem; padding: 0.4rem 0; color: var(--brand); }

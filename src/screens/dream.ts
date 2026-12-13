@@ -39,7 +39,8 @@ export function dreamView(): HTMLElement[] {
   const feedback = h("p", { class: "note" });
   feedback.setAttribute("aria-live", "polite");
   const output = h("div", {}, feedback, result);
-  const input = h("input", { type: "text", maxLength: 60, placeholder: "예: 돼지, 이빨, 강아지가 나오는 꿈", ariaLabel: "꿈 검색" });
+  const input = h("input", { type: "text", maxLength: 60, placeholder: "예: 돼지", ariaLabel: "꿈 검색" });
+  input.setAttribute("aria-describedby", "dream-search-hint");
   const category = choices<string>("꿈 주제", [["all", "전체"], ...DREAM_GROUPS.map((group): [string, string] => [group.name, group.name])], "", (value) => {
     input.value = "";
     const group = DREAM_GROUPS.find((item) => item.name === value);
@@ -65,7 +66,9 @@ export function dreamView(): HTMLElement[] {
   }, "choice")));
   const popular = h("details", { class: "dream-popular" },
     h("summary", {}, `많이 찾는 꿈 ${POPULAR.length}가지`), chips);
-  const searchCard = card("어떤 꿈을 꾸셨어요?", input, h("p", { class: "label" }, "주제별로 둘러보기"), category, popular);
+  const searchCard = card("어떤 꿈을 꾸셨어요?", input,
+    h("p", { id: "dream-search-hint", class: "note dream-search-hint" }, "꿈에 나온 것 또는 상황을 적어 보세요."),
+    h("p", { class: "label" }, "주제별로 둘러보기"), category, popular);
   searchCard.classList.add("dream-search");
   return [
     searchCard,

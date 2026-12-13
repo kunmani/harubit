@@ -98,6 +98,34 @@ try {
   await shot("0-landing");
   await page.getByRole("button", { name: "시작하기" }).click();
   await shot("1-first");
+  const originalSize = await page.evaluate(() => document.documentElement.getAttribute("data-size"));
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 640 });
+    for (const size of ["normal", "large", "xlarge"]) {
+      await page.evaluate((value) => {
+        document.documentElement.setAttribute("data-size", value);
+        window.dispatchEvent(new Event("storage-error"));
+      }, size);
+      const bounds = await page.locator("#toast").evaluate((toast) => {
+        const box = toast.getBoundingClientRect();
+        const text = toast.querySelector("span").getBoundingClientRect();
+        const close = toast.querySelector("button").getBoundingClientRect();
+        const content = document.querySelector("#app").firstElementChild.getBoundingClientRect();
+        return { left: box.left, right: box.right, bottom: box.bottom, contentTop: content.top,
+          textLeft: text.left, textRight: text.right, closeLeft: close.left, closeRight: close.right };
+      });
+      if (bounds.left < -0.5 || bounds.right > width + 0.5 || bounds.textLeft < bounds.left - 0.5 ||
+          bounds.textRight > bounds.right + 0.5 || bounds.closeLeft < bounds.left - 0.5 || bounds.closeRight > bounds.right + 0.5 ||
+          bounds.bottom > bounds.contentTop + 1)
+        errors.push(`${width}px ${size} 알림 또는 닫기 버튼이 화면 밖에 있음: ${JSON.stringify(bounds)}`);
+      await page.getByRole("button", { name: "알림 숨기기" }).click();
+    }
+  }
+  await page.evaluate((value) => {
+    if (value === null) document.documentElement.removeAttribute("data-size");
+    else document.documentElement.setAttribute("data-size", value);
+  }, originalSize);
+  await page.setViewportSize(originalViewport);
   const primaryAppearance = await page.getByRole("button", { name: "다음: 생년월일" }).evaluate((node) => {
     const style = getComputedStyle(node);
     return [style.backgroundColor, style.color, style.borderRadius];
@@ -145,12 +173,16 @@ try {
   await must("1일째");
   await must("분야별 운세");
   await must("오늘 기록");
+  const trend = page.locator(".today-trend");
+  if (await trend.evaluate((node) => node.open)) errors.push("간단히 화면의 주간 비교가 처음부터 펼쳐져 있음");
+  await trend.locator("summary").click();
   await must("어제와 비교");
   await must("이번 주 평균");
   await must("이번 주 흐름");
   if (!(await page.locator(".today-hero").evaluate((hero) =>
-    !!(hero.querySelector(".guide").compareDocumentPosition(hero.querySelector(".score-trend")) & Node.DOCUMENT_POSITION_FOLLOWING))))
+    !!(hero.querySelector(".guide").compareDocumentPosition(hero.querySelector(".today-trend")) & Node.DOCUMENT_POSITION_FOLLOWING))))
     errors.push("오늘의 실천 내용보다 주간 비교가 먼저 표시됨");
+  await trend.locator("summary").click();
   await page.locator(".nav-strip").getByRole("button", { name: "오늘 기록" }).click();
   await page.getByRole("dialog", { name: "오늘 기록" }).getByRole("button", { name: "좋았어요" }).waitFor();
   await page.locator(".diary-month-fold summary").click();
@@ -181,6 +213,33 @@ try {
   const menuBox = await page.locator("#tabs").boundingBox();
   if (!lastTodayTile || !menuBox || lastTodayTile.y + lastTodayTile.height > menuBox.y)
     errors.push("오늘 화면의 마지막 바로가기가 하단 메뉴에 가려짐");
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 640 });
+    for (const size of ["normal", "large", "xlarge"]) {
+      await page.evaluate((value) => document.documentElement.setAttribute("data-size", value), size);
+      await page.locator(".today-side .nav-strip button").last().evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+      const layout = await page.evaluate(() => {
+        const tabs = document.querySelector("#tabs").getBoundingClientRect();
+        const last = document.querySelector(".today-side .nav-strip button:last-child").getBoundingClientRect();
+        const links = [...document.querySelectorAll("#tabs a")].map((link) => {
+          const box = link.getBoundingClientRect();
+          const label = link.querySelector(".tab-label").getBoundingClientRect();
+          return { width: box.width, height: box.height, left: box.left, right: box.right, top: box.top, bottom: box.bottom,
+            labelLeft: label.left, labelRight: label.right, labelTop: label.top, labelBottom: label.bottom };
+        });
+        return { tabsTop: tabs.top, lastBottom: last.bottom, links };
+      });
+      if (layout.lastBottom > layout.tabsTop + 1 || layout.links.some((link) =>
+        link.width < 44 || link.height < 44 || link.labelLeft < link.left - 0.5 || link.labelRight > link.right + 0.5 ||
+        link.labelTop < link.top - 0.5 || link.labelBottom > link.bottom + 0.5))
+        errors.push(`${width}px ${size} 하단 메뉴 또는 본문이 잘림: ${JSON.stringify(layout)}`);
+    }
+  }
+  await page.evaluate((value) => {
+    if (value === null) document.documentElement.removeAttribute("data-size");
+    else document.documentElement.setAttribute("data-size", value);
+  }, originalSize);
+  await page.setViewportSize(originalViewport);
   await page.evaluate(() => scrollTo(0, 0));
   const swipe = async (dx) => page.locator("#app").evaluate((node, distance) => {
     const start = { identifier: 7, target: node, clientX: distance < 0 ? 300 : 80, clientY: 260 };
@@ -753,6 +812,9 @@ try {
 
   // 꿈해몽
   await page.getByRole("button", { name: "꿈해몽", exact: true }).click();
+  if (await page.getByLabel("꿈 검색").getAttribute("placeholder") !== "예: 돼지" ||
+      !(await page.getByText("꿈에 나온 것 또는 상황을 적어 보세요.").isVisible()))
+    errors.push("꿈 검색의 짧은 예시 또는 안내가 없음");
   if (await page.locator(".dream-popular").evaluate((node) => node.open))
     errors.push("많이 찾는 꿈 목록이 처음부터 펼쳐져 있음");
   const dreamSearchHeight = await page.getByRole("heading", { name: "어떤 꿈을 꾸셨어요?" }).locator("..").evaluate((node) => node.getBoundingClientRect().height);
