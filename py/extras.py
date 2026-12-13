@@ -71,25 +71,29 @@ def match(a: dict, b: dict) -> dict:
         if mine[min(mine, key=mine.get)] == 0 and any(v == 0 and other[k] >= 2 for k, v in mine.items()):
             add(3, "부족한 기운을 상대가 채워 줘요.")
             break
-    return {"score": max(45, min(95, score)), "reasons": reasons, "sections": _sections(e1, e2, s1, s2, day, counts)}
+    animals = sorted((ANIMALS[BRANCHES.index(p["year"]["branch"]["hangul"])],
+                      ANIMALS[BRANCHES.index(q["year"]["branch"]["hangul"])]), key=ANIMALS.index)
+    return {"score": max(45, min(95, score)), "reasons": reasons,
+            "sections": _sections(e1, e2, s1, s2, day, year, animals, counts)}
 
 
 _NATURE = {"목": "새로 시작하고 키우기를 좋아하는", "화": "밝고 표현이 빠른", "토": "믿음직하고 중심을 잡는",
            "금": "맺고 끊음이 분명한", "수": "생각이 깊고 유연한"}
 
 
-def _sections(e1: str, e2: str, s1: dict, s2: dict, day: str | None, counts: list[dict]) -> list[dict]:
-    """성격·대화·돈·주의점. 순서를 바꿔도 같은 글이 되도록 두 사람의 값을 정렬해서 쓴다."""
+def _sections(e1: str, e2: str, s1: dict, s2: dict, day: str | None,
+              year: str | None, animals: list[str], counts: list[dict]) -> list[dict]:
+    """두 사람의 순서를 바꿔도 같은 풀이를 돌려준다."""
     first, second = sorted([e1, e2], key="목화토금수".index)
     if first == second:
-        nature = f"두 분 모두 {_NATURE[first]} 성향이라 서로를 잘 이해해요."
+        nature = f"두 분 모두 {_NATURE[first]} 기운으로 풀이해요. 비슷한 관심사를 찾기 쉽지만, 같은 방식만 고집하지 않도록 서로의 다른 생각도 물어보세요."
     else:
-        nature = f"{_NATURE[first]} 성향과 {_NATURE[second]} 성향이 만났어요. 다른 점이 서로의 빈자리를 비춰 줘요."
+        nature = f"{_NATURE[first]} 기운과 {_NATURE[second]} 기운이 만났어요. 서로 다른 방식이 도움이 될 수 있으니 함께할 일은 각자 편한 역할을 먼저 이야기해 보세요."
 
     yang = sum(s["yin_yang"] == "양" for s in (s1, s2))
-    talk = {2: "두 분 다 먼저 말하는 편이에요. 번갈아 듣는 시간을 정하면 좋아요.",
-            1: "한 분은 이끌고 한 분은 받쳐 주는 흐름이에요. 조용한 쪽의 말을 한 번 더 물어봐 주세요.",
-            0: "두 분 다 속으로 삭이는 편이에요. 고마움과 서운함을 말로 꺼내 주세요."}[yang]
+    talk = {2: "두 분 모두 생각을 바깥으로 표현하는 기운이 두드러져요. 의견이 다를 때는 한 사람씩 끝까지 듣고, 결정하기 전에 이해한 내용을 다시 말해 보세요.",
+            1: "표현하는 기운과 차분히 살피는 기운이 함께 있어요. 한쪽이 결정을 서두르기보다 서로 생각할 시간을 주고 의견을 물어보세요.",
+            0: "두 분 모두 차분히 생각을 모으는 기운으로 풀이해요. 마음을 짐작하기보다 고마웠던 일과 서운했던 일을 짧게 말로 나눠 보세요."}[yang]
 
     wood_to_water = "목화토금수"
     total = {k: counts[0][k] + counts[1][k] for k in wood_to_water}
@@ -105,8 +109,27 @@ def _sections(e1: str, e2: str, s1: dict, s2: dict, day: str | None, counts: lis
              "six": "편안한 만큼 고마움을 당연하게 여기지 않도록 해요.",
              "trine": "뜻이 잘 맞아 일을 키우기 쉬워요. 큰 결정은 한 번 더 확인하세요."}.get(
         day, "서로를 잘 안다고 짐작하지 말고 자주 물어봐 주세요.")
+    money += " 함께 쓰는 돈과 각자 자유롭게 쓸 돈을 구분하고, 부담 없는 선에서 계획을 맞춰 보세요."
+    watch += " 불편한 일이 생기면 누가 옳은지 따지기보다 바라는 점을 구체적으로 이야기해 보세요."
+    animal_names = "·".join(f"{animal}띠" for animal in animals)
+    year_text = {
+        "six": "전통적으로 두 띠가 서로 어울리는 짝인 육합으로 봐요. 서로에게 편안함을 느끼는지 이야기해 보세요.",
+        "trine": "전통적으로 같은 세 띠 무리인 삼합에 속해요. 공통의 관심사를 찾아 함께 즐겨 보세요.",
+        "same": "같은 띠로, 전통적으로 닮은 점을 살펴보는 조합이에요. 같은 띠라도 각자의 경험과 생각은 다를 수 있어요.",
+        "clash": "전통적으로 서로 마주 보는 띠로, 차이를 살펴보는 조합이에요. 다르다는 이유로 관계가 나쁘다는 뜻은 아니에요.",
+        None: "특별한 합이나 마주 보는 관계로 분류되지 않는 조합이에요. 잘 맞고 안 맞는 관계를 뜻하지는 않아요.",
+    }[year]
+    together = {
+        "six": "익숙한 일상을 함께 즐기며 서로 고마웠던 점을 하나씩 나눠 보세요.",
+        "trine": "작은 공동 목표를 정해 역할을 나누고, 중간에 서로의 생각도 확인해 보세요.",
+        "same": "둘이 좋아하는 일을 함께하되 새로운 방식도 번갈아 제안해 보세요.",
+        "clash": "서로 다른 생활 리듬을 적어 보고, 각자의 시간과 함께할 시간을 조율해 보세요.",
+        None: "산책이나 식사처럼 부담 없는 시간을 정하고 서로 요즘 관심사를 물어보세요.",
+    }[day]
     return [{"title": "성격", "text": nature}, {"title": "대화", "text": talk},
-            {"title": "돈", "text": money}, {"title": "주의할 점", "text": watch}]
+            {"title": "돈", "text": money}, {"title": "띠로 보는 관계", "text": f"{animal_names}. {year_text}"},
+            {"title": "함께하면 좋은 일", "text": together + " 서로 편안한 방법인지 확인하며 작은 약속부터 시작해 보세요."},
+            {"title": "주의할 점", "text": watch}]
 
 
 def zodiac(p: dict) -> dict:

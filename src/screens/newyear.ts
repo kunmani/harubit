@@ -9,7 +9,7 @@ import { activeProfile } from "../store";
 import { bandOf, homeReading, softLevel } from "../text";
 import { button, card, h, shareButton, speakButton } from "../ui";
 import { advice, areaCards, scoreHero, whyScore } from "./today";
-import { yearBanner } from "../zodiac";
+import { yearBanner, yearLore } from "../zodiac";
 
 /** 가을부터는 다음 해를, 그 전에는 올해를 보여준다. */
 export const reportYear = (today = new Date()): number => today.getFullYear() + (today.getMonth() >= 9 ? 1 : 0);
@@ -53,7 +53,10 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
     return { key, label, best, low: sorted[sorted.length - 1].month };
   });
 
+  const lore = yearLore(year);
+  const loreText = `${lore.color} ${lore.animal}의 해 · ${lore.ganji}`;
   const text = () => [
+    `${year}년은 ${loreText}.`,
     `${profile.name}님의 ${year}년: ${y.advanced.score}점, ${y.advanced.level}.`,
     `${overall.summary} ${overall.advice}`,
     `힘이 실리는 달: ${list(y.highlights.best_months)}`,
@@ -62,7 +65,7 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
     ...months.map((m) => `${m.month}월, ${m.level}. ${m.reading.advice}`),
   ].join("\n");
   const picture = () => void sendYearCard({
-    title: `${profile.name}님의 ${year}년`, score: y.advanced.score, level: y.advanced.level,
+    title: `${profile.name}님의 ${year}년`, lore: loreText, score: y.advanced.score, level: y.advanced.level,
     months: months.map((m) => m.score), peaks,
   });
 

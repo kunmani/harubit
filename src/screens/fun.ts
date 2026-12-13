@@ -27,11 +27,19 @@ function matchView(): HTMLElement[] {
   const options = state.profiles.map((p): [string, string] => [p.id, p.name]);
   const result = h("div", {});
   result.setAttribute("aria-live", "polite");
+  let matchTurn = 0;
+  const clearResult = () => {
+    matchTurn++;
+    result.replaceChildren();
+  };
   const run = button("궁합 보기", async () => {
     if (a === b) return toast("서로 다른 두 분을 골라 주세요.");
+    const turn = ++matchTurn;
+    result.replaceChildren(h("p", { class: "loading" }, "궁합을 확인하고 있어요…"));
     const [one, two] = [a, b].map((id) => state.profiles.find((p) => p.id === id)!);
     try {
       const r = await call<{ score: number; reasons: string[]; sections: { title: string; text: string }[] }>("match", { a: birthOf(one), b: birthOf(two) });
+      if (turn !== matchTurn) return;
       const level = r.score >= 80 ? "찰떡궁합" : r.score >= 68 ? "잘 어울려요" : "맞춰 가는 사이";
       const text = () => `${one.name}님과 ${two.name}님의 궁합: ${r.score}점, ${level}.\n${r.reasons.join("\n")}\n${r.sections.map((x) => `${x.title}. ${x.text}`).join("\n")}`;
       result.replaceChildren(
@@ -41,14 +49,16 @@ function matchView(): HTMLElement[] {
         withIcon(button("궁합 결과 그림으로 보내기", () => void sendMatchCard({ names: [one.name, two.name], score: r.score, level, reasons: [...r.reasons, ...r.sections.map((x) => x.text)] }), "btn big"), "spark"),
         card("두 분의 사이", ...r.reasons.map((x) => h("p", {}, x))),
         ...r.sections.map((x) => card(x.title, h("p", {}, x.text))),
-        h("p", { class: "note" }, "일주·띠·다섯 기운을 견준 이 앱의 간단한 재미용 점수입니다."));
+        h("p", { class: "note" }, "태어난 날과 띠, 다섯 기운을 견준 이 앱의 재미용 풀이예요. 점수나 띠가 실제 관계를 결정하지는 않아요."));
     } catch (error) {
+      if (turn !== matchTurn) return;
+      result.replaceChildren();
       toast((error as Error).message);
     }
   }, "btn big");
   return [card("누구와 누구의 궁합일까요?",
-    field("첫 번째", select(options, a, (v) => { a = v; result.replaceChildren(); })),
-    field("두 번째", select(options, b, (v) => { b = v; result.replaceChildren(); })),
+    field("첫 번째", select(options, a, (v) => { a = v; clearResult(); })),
+    field("두 번째", select(options, b, (v) => { b = v; clearResult(); })),
     run), result];
 }
 
@@ -133,12 +143,19 @@ async function zodiacView(): Promise<HTMLElement[]> {
   ];
   const allView = () => [
     card("열두 띠 이야기",
-      h("p", {}, "동물마다 전해 온 상징과 관계를 쉽게 정리했어요. 사람의 성격을 정하는 기준이 아니라 전통 이야기로 봐 주세요."),
-      h("div", { class: "zodiac-list" }, ...ZODIAC_INFO.map((item) => h("details", { class: `zodiac-item${item.animal === rows[0].animal ? " mine" : ""}` },
+      h("p", {}, "옛사람들은 시간과 방향을 나타낼 때 열두 가지 이름을 차례로 썼어요. 여기에 동물을 하나씩 붙여 해를 나타내면서 띠가 되었고, 열두 해마다 같은 동물이 돌아와요."),
+      h("p", {}, "동물들이 달리기 시합을 해서 순서가 정해졌다는 이야기도 전해져요. 여러 전승 가운데 하나이며, 실제 유래를 증명하는 이야기는 아니에요."),
+      h("div", { class: "zodiac-guide" },
+        h("p", {}, h("strong", {}, "잘 어울리는 띠"), " 전통적으로 뜻이 통한다고 보는 세 띠의 무리(삼합)와 서로 짝을 이루는 두 띠(육합)예요."),
+        h("p", {}, h("strong", {}, "차이를 살펴볼 띠"), " 열두 띠에서 서로 마주 보는 띠예요. 예전에는 부딪힐 수 있다고 보았지만, 실제로 잘 맞지 않는다는 뜻은 아니에요.")),
+      h("p", { class: "note" }, "띠 이야기는 전통을 즐기는 참고 자료예요. 사람의 성격이나 관계를 띠만으로 판단할 수는 없어요."),
+      h("div", { class: "zodiac-list" }, ...ZODIAC_INFO.map((item, index) => h("details", { class: `zodiac-item${item.animal === rows[0].animal ? " mine" : ""}` },
         h("summary", {}, h("b", {}, `${item.animal}띠`), h("span", {}, item.symbol), item.animal === rows[0].animal ? h("em", {}, "내 띠") : null),
         h("p", {}, item.origin),
         h("p", {}, item.trait),
-        h("p", { class: "note" }, `관계: ${item.friends}`))))),
+        h("div", { class: "zodiac-relations" },
+          h("p", {}, h("strong", {}, "잘 어울리는 띠"), item.friends),
+          h("p", {}, h("strong", {}, "차이를 살펴볼 띠"), `${ZODIAC_ANIMALS[(index + 6) % 12]}띠`)))))),
   ];
   const draw = () => {
     samjaeTurn++;
@@ -171,6 +188,7 @@ export async function renderFun(): Promise<HTMLElement[]> {
   let turn = 0;
   const draw = async () => {
     const mine = ++turn;
+    content.className = `fun-content fun-${tab}`;
     try {
       const nodes = tab === "zodiac" ? await zodiacView() : tab === "dream" ? dreamView() : tab === "match" ? matchView() : await renderTarot();
       if (mine === turn) content.replaceChildren(...nodes);

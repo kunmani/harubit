@@ -30,6 +30,19 @@ const noSideScroll = async (where) => {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (over > 0) errors.push(`${where}: 가로 넘침 ${over}px`);
 };
+const buttonContrast = async (locator) => locator.evaluate((node) => {
+  const style = getComputedStyle(node);
+  const rgb = (color) => (color.match(/[\d.]+/g) ?? []).map(Number);
+  const foreground = rgb(style.color);
+  const background = rgb(style.backgroundColor);
+  if (foreground.length < 3 || background.length < 3 || (background.length === 4 && background[3] < 1)) return 0;
+  const luminance = (values) => values.slice(0, 3).map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+  const [a, b] = [luminance(foreground), luminance(background)].sort((x, y) => y - x);
+  return (a + 0.05) / (b + 0.05);
+});
 const shot = async (name) => {
   await noSideScroll(name);
   await page.screenshot({ path: `${shots}/${name}.png` });
@@ -251,8 +264,25 @@ try {
   await must("먼저 골라 주세요");
   await page.getByRole("button", { name: "좋았어요" }).click();
   await page.getByLabel("한 줄 메모").fill("산책했다");
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "fortune.state.v1") throw new DOMException("저장 실패", "QuotaExceededError");
+      return original.call(this, key, value);
+    };
+    window.__restoreStorage = () => { Storage.prototype.setItem = original; };
+  });
+  await page.getByRole("button", { name: "일기 저장" }).click();
+  await must("저장 공간이 부족해");
+  if (await page.getByText("지난 기록 1일").count()) errors.push("일기 저장 실패 뒤 저장된 것으로 표시됨");
+  await page.evaluate(() => window.__restoreStorage());
   await page.getByRole("button", { name: "일기 저장" }).click();
   await must("지난 기록 1일");
+  await page.locator(".sheet .diary-month-fold summary").click();
+  const recordedDay = page.locator(".sheet .diary-day.today");
+  if (!(await recordedDay.innerText()).includes(`${total}점`)) errors.push("저장 직후 기록 달력에 오늘 점수가 표시되지 않음");
+  await recordedDay.click();
+  await must("산책했다");
   await page.getByRole("button", { name: "닫기" }).click();
   await must("기록을 남겼어요");
 
@@ -420,10 +450,25 @@ try {
 
   await tab("재미");
   await must("내 띠");
+  if (await page.locator(".zodiac-hero").evaluate((el) => el.getBoundingClientRect().height) > 110)
+    errors.push("내 띠 상단이 지나치게 높음");
   const funMenuLabels = await page.locator('[aria-label="재미 메뉴"] button').allTextContents();
   if (funMenuLabels.join("|") !== "띠·삼재|꿈해몽|궁합|타로") errors.push(`재미 메뉴 순서가 다름: ${funMenuLabels.join(",")}`);
   await page.getByRole("button", { name: "열두 띠", exact: true }).click();
   await must("쥐띠");
+  await must("동물들이 달리기 시합");
+  const animals = ["쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지"];
+  const zodiacItems = page.locator(".zodiac-item");
+  if (await zodiacItems.count() !== 12) errors.push("열두 띠 목록이 완전하지 않음");
+  for (let i = 0; i < animals.length; i++) {
+    const item = zodiacItems.nth(i);
+    await item.locator("summary").click();
+    const relationships = await item.locator(".zodiac-relations").innerText();
+    if (!relationships.includes("잘 어울리는 띠") || !relationships.includes(`${animals[(i + 6) % 12]}띠`))
+      errors.push(`${animals[i]}띠의 관계 설명이 잘못됨`);
+    await item.locator("summary").click();
+  }
+  await noSideScroll("열두 띠");
   await page.getByRole("button", { name: "삼재 확인", exact: true }).click();
   await must("누구의 삼재를 볼까요?");
   await page.getByRole("button", { name: "타로", exact: true }).click();
@@ -475,9 +520,28 @@ try {
   await shot("9-newyear-month");
   const [poster] = await Promise.all([
     page.waitForEvent("download"),
-    page.evaluate(() => { navigator.canShare = () => false; })
+    page.evaluate(() => {
+      navigator.canShare = () => false;
+      const original = CanvasRenderingContext2D.prototype.fillText;
+      window.__yearText = [];
+      CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...rest) {
+        window.__yearText.push({ text, x, y });
+        return original.call(this, text, x, y, ...rest);
+      };
+      window.__restoreYearText = () => { CanvasRenderingContext2D.prototype.fillText = original; };
+    })
       .then(() => page.getByRole("button", { name: "한 장 그림으로 보내기" }).click()),
   ]);
+  const expectedLore = await page.locator(".year-lore strong").first().innerText();
+  const yearText = await page.evaluate(() => { window.__restoreYearText(); return window.__yearText; });
+  if (!yearText.some((item) => item.text === expectedLore && item.y > 95 && item.y < 240))
+    errors.push(`신년 공유 그림에 해의 색과 띠가 없음: ${expectedLore}`);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "share", { configurable: true, value: async (data) => { window.__sharedYear = data.text; } });
+  });
+  await page.getByRole("button", { name: "가족에게 보내기" }).click();
+  if (!(await page.evaluate(() => window.__sharedYear)).includes(expectedLore)) errors.push("신년 공유 글에 해의 색과 띠가 없음");
+  await page.evaluate(() => { delete navigator.share; });
   await poster.saveAs(`${shots}/year-card.png`);
   await page.emulateMedia({ media: "print" });
   await page.pdf({ path: `${shots}/year-report.pdf`, format: "A4", printBackground: true });
@@ -509,6 +573,9 @@ try {
     errors.push("손짓 민감도가 저장되지 않음");
   const beforeFamilyId = await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).activeId);
   await page.getByRole("button", { name: "＋ 가족 추가" }).click();
+  await page.getByRole("heading", { name: "가족을 알려주세요" }).waitFor();
+  const lightContrast = await buttonContrast(page.getByRole("button", { name: "다음: 생년월일" }));
+  if (lightContrast < 4.5) errors.push(`밝은 설정 화면의 다음 버튼 명암비 부족: ${lightContrast.toFixed(2)}`);
   await page.getByLabel("이름 또는 별명").fill("영수");
   await page.getByRole("button", { name: "다음: 생년월일" }).click();
   await page.getByRole("button", { name: "다음: 선택 정보" }).click();
@@ -535,6 +602,9 @@ try {
   await page.getByRole("button", { name: "궁합 보기" }).click();
   await must("두 분의 사이");
   await must("주의할 점");
+  await must("띠로 보는 관계");
+  await must("함께하면 좋은 일");
+  await noSideScroll("궁합");
   await shot("8-match");
   const saveImage = async (name, file) => {
     await page.evaluate(() => { navigator.canShare = () => false; });
@@ -543,6 +613,27 @@ try {
     return got;
   };
   await saveImage("궁합 결과 그림으로 보내기", "match-card.png");
+  await page.evaluate(() => {
+    const original = Worker.prototype.postMessage;
+    window.__matchSettled = new Promise((resolve) => {
+      Worker.prototype.postMessage = function (message, ...args) {
+        if (message.name !== "match") return original.call(this, message, ...args);
+        Worker.prototype.postMessage = original;
+        const worker = this;
+        const onMessage = (event) => {
+          if (event.data.id !== message.id) return;
+          worker.removeEventListener("message", onMessage);
+          resolve();
+        };
+        worker.addEventListener("message", onMessage);
+        setTimeout(() => original.call(worker, message, ...args), 500);
+      };
+    });
+  });
+  await page.getByRole("button", { name: "궁합 보기" }).click();
+  await page.getByLabel("첫 번째", { exact: true }).selectOption(await page.getByLabel("두 번째", { exact: true }).inputValue());
+  await page.evaluate(() => window.__matchSettled);
+  if (await page.locator(".fun-match .hero").count()) errors.push("대상을 바꾼 뒤 이전 궁합 결과가 다시 표시됨");
   await page.getByRole("button", { name: "띠·삼재" }).click();
   await page.getByRole("button", { name: "삼재 확인", exact: true }).click();
   await page.getByLabel("가족 또는 띠").evaluate((select) => {
@@ -634,6 +725,13 @@ try {
   await tab("가족");
   await must("모두에게 좋은 날");
   if ((await page.locator(".members li").count()) !== 2) errors.push("가족 목록이 2명이 아님");
+  if ((await page.locator(".members .family-flow").count()) !== 2) errors.push("가족별 이번 달·다음 달 점수가 없음");
+  for (const flow of await page.locator(".members .family-flow").allInnerTexts()) {
+    const match = flow.match(/이번 달 (\d+)점 → 다음 달 (\d+)점 \(([+-]?\d+)점\)/);
+    if (!match || Number(match[2]) - Number(match[1]) !== Number(match[3])) errors.push(`가족 점수 변화가 맞지 않음: ${flow}`);
+  }
+  if ((await page.locator(".members").getByText("앞으로 30일 좋은 날:", { exact: false }).count()) !== 2)
+    errors.push("가족별 좋은 날이 없음");
   if ((await page.locator(".map-cell").count()) !== 24) errors.push("가족 지도 칸이 24개가 아님");
   await shot("10-family");
   await page.locator(".map-cell").first().click();
@@ -655,10 +753,34 @@ try {
   await page.getByText("민수", { exact: true }).first().waitFor({ timeout: 60000 });
   if (await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).activeId) !== familyViewer)
     errors.push("가족 탭에서 추가한 뒤 보던 사람이 바뀜");
-  await tab("설정");
-  const addedFamily = page.locator(".settings-family details.row", { hasText: "민수" });
+  let addedFamily = page.locator(".family-manage details.row", { hasText: "민수" });
   await addedFamily.locator("summary").click();
+  await addedFamily.getByRole("button", { name: "고치기" }).click();
+  await page.getByLabel("이름 또는 별명").fill("민준");
+  await page.getByRole("button", { name: "저장하기" }).click();
+  addedFamily = page.locator(".family-manage details.row", { hasText: "민준" });
+  await addedFamily.locator("summary").click();
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).activeId) !== familyViewer)
+    errors.push("가족 수정 뒤 보던 사람이 바뀜");
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "fortune.state.v1") throw new DOMException("저장 실패", "QuotaExceededError");
+      return original.call(this, key, value);
+    };
+    window.__restoreStorage = () => { Storage.prototype.setItem = original; };
+  });
   await addedFamily.getByRole("button", { name: "지우기" }).click();
+  await must("저장 공간이 부족해");
+  if (!(await addedFamily.count()) || !(await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).profiles.some((p) => p.name === "민준"))))
+    errors.push("삭제 저장 실패 뒤 가족이 사라짐");
+  await page.evaluate(() => window.__restoreStorage());
+  const [confirmation] = await Promise.all([page.waitForEvent("dialog"), addedFamily.getByRole("button", { name: "지우기" }).click()]);
+  if (!confirmation.message().includes("일기") || !confirmation.message().includes("관상"))
+    errors.push("가족 삭제 시 함께 지워지는 기록 안내가 없음");
+  await addedFamily.waitFor({ state: "detached" });
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem("fortune.state.v1")).profiles.some((p) => p.name === "민준")))
+    errors.push("가족 탭에서 삭제한 가족이 저장소에 남음");
   await tab("오늘");
   await page.getByLabel("누구의 운세").selectOption({ label: "순자님" });
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
@@ -725,6 +847,10 @@ try {
   await page.getByRole("button", { name: "아주 크게" }).click();
   await page.getByText("화면 색").click();
   await page.getByRole("button", { name: "어둡게" }).click();
+  await page.getByRole("button", { name: "＋ 가족 추가" }).click();
+  const darkContrast = await buttonContrast(page.getByRole("button", { name: "다음: 생년월일" }));
+  if (darkContrast < 4.5) errors.push(`어두운 설정 화면의 다음 버튼 명암비 부족: ${darkContrast.toFixed(2)}`);
+  await page.getByRole("button", { name: "◀ 돌아가기" }).click();
   await shot("6-settings");
   for (const name of ["오늘", "운세", "나", "재미"]) {
     await tab(name);
@@ -748,6 +874,11 @@ try {
   // 360px보다 좁은 휴대폰
   await page.setViewportSize({ width: 320, height: 640 });
   await noSideScroll("320px");
+  await tab("가족");
+  await must("가족 관리");
+  await noSideScroll("320px 가족 관리");
+  await tab("오늘");
+  await page.locator(".today-hero").waitFor();
 
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(() => navigator.serviceWorker.controller);

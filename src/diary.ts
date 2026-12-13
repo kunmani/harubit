@@ -5,7 +5,7 @@ import { button, card, h, toast } from "./ui";
 
 export const MOODS: Record<Mood, string> = { good: "좋았어요", soso: "보통", hard: "힘들었어요" };
 
-function monthReview(book: Record<string, { mood: Mood; memo: string; score: number }>): HTMLElement {
+function monthReview(book: Record<string, { mood: Mood; memo: string; score: number }>): { root: HTMLElement; draw: () => void } {
   let cursor = new Date();
   cursor = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
   const root = h("div", { class: "diary-month" });
@@ -36,7 +36,7 @@ function monthReview(book: Record<string, { mood: Mood; memo: string; score: num
               ? `${day}일 · ${MOODS[entry.mood]} · 운세 ${entry.score}점${entry.memo ? ` · ${entry.memo}` : ""}`
               : `${day}일에는 기록이 없어요.`;
           },
-        }, h("b", {}, String(day)), entry ? h("i", {}, MOODS[entry.mood]) : h("span", {}, "·"));
+        }, h("b", {}, String(day)), entry ? h("small", {}, `${entry.score}점`) : h("span", {}, "·"), entry ? h("i", {}, MOODS[entry.mood]) : null);
         cell.setAttribute("aria-label", entry
           ? `${month + 1}월 ${day}일, ${MOODS[entry.mood]}, ${entry.score}점${entry.memo ? `, ${entry.memo}` : ""}`
           : `${month + 1}월 ${day}일, 기록 없음`);
@@ -60,15 +60,16 @@ function monthReview(book: Record<string, { mood: Mood; memo: string; score: num
       note);
   };
   draw();
-  return root;
+  return { root, draw };
 }
 
 export function diaryCard(profile: Profile, score: number, onSaved?: () => void): HTMLElement {
-  const book = (state.diary[profile.id] ??= {});
+  const book = state.diary[profile.id] ?? {};
   const today = localDate();
   let mood: Mood | null = book[today]?.mood ?? null;
   const memo = h("input", { type: "text", maxLength: 60, value: book[today]?.memo ?? "", placeholder: "한 줄 메모 (안 써도 돼요)", ariaLabel: "한 줄 메모" });
   const history = h("div", {});
+  const calendar = monthReview(book);
 
   const drawHistory = () => {
     const rows = Object.entries(book).sort(([a], [b]) => b.localeCompare(a));
@@ -100,14 +101,17 @@ export function diaryCard(profile: Profile, score: number, onSaved?: () => void)
     memo,
     button("일기 저장", () => {
       if (!mood) return toast("오늘이 어땠는지 먼저 골라 주세요.");
-      book[today] = { mood, memo: memo.value.trim(), score };
-      save();
+      const entry = { mood, memo: memo.value.trim(), score };
+      if (!save({ ...state, diary: { ...state.diary, [profile.id]: { ...book, [today]: entry } } })) return;
+      book[today] = entry;
+      state.diary[profile.id] = book;
       drawHistory();
+      calendar.draw();
       toast("오늘의 기록을 남겼어요.");
       onSaved?.();
     }, "btn big"),
     h("details", { class: "diary-month-fold" },
       h("summary", {}, "기록 달력으로 보기"),
-      monthReview(book)),
+      calendar.root),
     history);
 }

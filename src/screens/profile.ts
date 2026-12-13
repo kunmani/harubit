@@ -178,8 +178,8 @@ export function profileForm(existing: Profile | null, done: () => void, keepActi
   if (existing) steps.forEach((step) => { step.hidden = false; });
   else showStep(0);
 
-  const form = card(existing ? "정보 고치기" : "나를 알려주세요",
-    existing ? null : h("p", { class: "profile-intro" }, "세 가지만 차례로 적으면 첫 운세를 준비해요."),
+  const form = card(existing ? "정보 고치기" : keepActive ? "가족을 알려주세요" : "나를 알려주세요",
+    existing ? null : h("p", { class: "profile-intro" }, keepActive ? "가족의 정보를 차례로 적어 주세요." : "세 가지만 차례로 적으면 첫 운세를 준비해요."),
     existing ? null : h("div", { class: "profile-step-head" }, stepNote, dots),
     all,
     existing ? null : stepActions,

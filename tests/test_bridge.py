@@ -145,7 +145,19 @@ class BridgeTest(unittest.TestCase):
         self.assertTrue(45 <= one["score"] <= 95)
         self.assertTrue(one["reasons"])
         self.assertEqual(one["sections"], two["sections"])
-        self.assertEqual([s["title"] for s in one["sections"]], ["성격", "대화", "돈", "주의할 점"])
+        self.assertEqual([s["title"] for s in one["sections"]],
+                         ["성격", "대화", "돈", "띠로 보는 관계", "함께하면 좋은 일", "주의할 점"])
+        self.assertTrue(all(len(s["text"]) >= 45 for s in one["sections"]))
+
+    def test_match_explains_each_zodiac_relation(self):
+        stems = {"hangul": "갑", "yin_yang": "양"}
+        counts = [{element: 1 for element in "목화토금수"}] * 2
+        for relation, keyword in (("six", "육합"), ("trine", "삼합"), ("same", "같은 띠"),
+                                  ("clash", "마주 보는 띠"), (None, "분류되지 않는")):
+            with self.subTest(relation=relation):
+                sections = extras._sections("목", "목", stems, stems, relation, relation, ["쥐", "소"], counts)
+                self.assertIn(keyword, sections[3]["text"])
+                self.assertTrue(sections[4]["text"])
 
     def test_zodiac_and_samjae(self):
         # 1960년 6월생은 쥐띠(신자진) — 삼재는 인·묘·진년

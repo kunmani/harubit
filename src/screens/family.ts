@@ -6,7 +6,8 @@ import { icon, withIcon } from "../icons";
 import { share } from "../share";
 import { activeProfile, localDate, state, type Profile } from "../store";
 import { softLevel } from "../text";
-import { button, card, h } from "../ui";
+import { button, card, h, toast } from "../ui";
+import { familyRows } from "./family-manage";
 import { profileForm } from "./profile";
 import { reportYear } from "./newyear";
 
@@ -30,7 +31,7 @@ const MESSAGE: Record<AreaKey, string> = {
   friend: "요즘 어떻게 지내요? 목소리 듣고 싶어요.",
 };
 
-type Member = { p: Profile; score: number; weak: AreaKey; strong: AreaKey; days: DayRow[]; year: number[] };
+type Member = { p: Profile; score: number; nextScore: number; weak: AreaKey; strong: AreaKey; days: DayRow[]; year: number[] };
 
 async function load(p: Profile, mapYear: number): Promise<Member> {
   const now = new Date();
@@ -45,12 +46,15 @@ async function load(p: Profile, mapYear: number): Promise<Member> {
     .map((a) => ({ key: a.key as AreaKey, score: un.advanced.areas.find((x) => x.key === a.key)?.score ?? un.advanced.score }))
     .sort((a, b) => a.score - b.score);
   if (!areas.length) throw new Error(`${p.name}님의 분야별 점수를 계산하지 못했어요.`);
+  const days = [...month.month_calendar.days, ...after.month_calendar.days].filter((d) => d.date >= localDate()).slice(0, 30);
+  if (!days.length) throw new Error(`${p.name}님의 날짜별 점수를 계산하지 못했어요.`);
   return {
     p,
     score: un.advanced.score,
+    nextScore: after.month_un.advanced.score,
     weak: areas[0].key,
     strong: areas[areas.length - 1].key,
-    days: [...month.month_calendar.days, ...after.month_calendar.days].filter((d) => d.date >= localDate()).slice(0, 30),
+    days,
     year: map.year_un.months.map((m) => m.score),
   };
 }
@@ -68,14 +72,19 @@ function careCard(members: Member[]): HTMLElement {
     const kind = m.score < 54 ? "care" : m.score >= 70 ? "good" : "mid";
     const tag = kind === "care" ? "챙겨 주세요" : kind === "good" ? "좋은 달" : "무난해요";
     const line = kind === "good" ? GOOD[m.strong] : CARE[m.weak];
+    const change = m.nextScore - m.score;
+    const best = [...m.days].sort((a, b) => b.score - a.score || a.date.localeCompare(b.date)).slice(0, 2);
     return h("li", { class: kind },
       avatar(m.p.name, m.score),
       h("div", {},
         h("p", {}, h("b", {}, `${m.p.name}님`), h("span", { class: `tag ${kind}` }, tag)),
-        h("p", { class: "line" }, line)),
+        h("p", { class: "line" }, line),
+        h("p", { class: "family-flow" }, `이번 달 ${m.score}점 → 다음 달 ${m.nextScore}점 (${change > 0 ? "+" : ""}${change}점)`),
+        h("p", { class: "line" }, `앞으로 30일 좋은 날: ${best.map((d) => `${monthDay(d.date)} ${d.score}점`).join(" · ")}`)),
       m.p.id === viewer ? null : withIcon(button("안부 보내기", () => void share(MESSAGE[kind === "good" ? m.strong : m.weak]), "btn secondary"), "share"));
   });
-  return card(`${new Date().getMonth() + 1}월, 우리 가족`, h("ul", { class: "members" }, ...rows));
+  return card(`${new Date().getMonth() + 1}월, 우리 가족`, h("ul", { class: "members" }, ...rows),
+    h("p", { class: "note" }, "좋은 날은 앞으로 30일 중 점수가 높은 날을 참고로 보여 줍니다."));
 }
 
 /** 가장 낮은 사람의 점수가 높은 날일수록 모두에게 좋은 날이다. */
@@ -134,15 +143,20 @@ function mapCard(members: Member[], year: number): HTMLElement {
 
 export async function renderFamily(): Promise<HTMLElement[]> {
   const root = h("div", { class: "family-content" });
-  const addMember = () => {
+  const editMember = (id: string | null) => {
     root.replaceChildren(
       button("◀ 돌아가기", () => dispatchEvent(new Event("redraw")), "btn secondary"),
-      profileForm(null, () => {
+      profileForm(state.profiles.find((p) => p.id === id) ?? null, () => {
         dispatchEvent(new Event("redraw"));
+        toast(id === null ? "가족을 추가했어요." : "가족 정보를 고쳤어요.");
       }, true));
     scrollTo(0, 0);
   };
+  const addMember = () => editMember(null);
   const add = withIcon(button("가족 추가", addMember, "btn family-add compact"), "friend");
+  const management = card("가족 관리", h("p", { class: "note" }, "이름을 누르면 정보를 고치거나 지울 수 있어요."), ...familyRows(editMember), add);
+  management.classList.add("family-manage");
+  root.append(management);
 
   if (state.profiles.length < 2) {
     root.append(h("section", { class: "card invite" },
@@ -159,16 +173,17 @@ export async function renderFamily(): Promise<HTMLElement[]> {
   const year = reportYear();
   // 지도가 좁아지지 않게 여섯 명까지 보여준다.
   const shown = state.profiles.slice(0, 6);
-  const loaded = await Promise.all(shown.map((p) => load(p, year).catch(() => null)));
-  const members = loaded.filter((m): m is Member => !!m);
+  const loaded = await Promise.allSettled(shown.map((p) => load(p, year)));
+  const members = loaded.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
+  const failed = shown.filter((_, index) => loaded[index].status === "rejected");
+  if (failed.length) root.append(h("p", { class: "error" }, `${failed.map((p) => p.name).join(", ")}님의 운세를 계산하지 못했어요. 가족 관리에서 생년월일을 확인해 주세요.`));
   if (members.length < 2) {
     root.append(h("section", { class: "card invite" },
       h("h2", {}, "계산할 수 없는 가족이 있어요"),
-      h("p", {}, "설정에서 가족의 생년월일을 확인해 고쳐 주세요."),
-      button("설정으로 가기", () => (location.hash = "#settings"), "btn big")));
+      h("p", {}, "가족 관리에서 생년월일을 확인해 고쳐 주세요.")));
     return [root];
   }
-  root.append(careCard(members), togetherCard(members), mapCard(members, year), add,
-    ...(state.profiles.length > shown.length ? [h("p", { class: "note" }, "지도에는 먼저 넣은 여섯 분까지 보여요.")] : []));
+  root.append(careCard(members), togetherCard(members), mapCard(members, year),
+    ...(state.profiles.length > shown.length ? [h("p", { class: "note" }, "운세 비교와 좋은 날에는 먼저 넣은 여섯 분까지 보여요.")] : []));
   return [root];
 }

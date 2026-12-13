@@ -4,11 +4,12 @@ import { icon, withIcon } from "../icons";
 import { kakaoApp } from "../kakao";
 import { installBox } from "../install";
 import { share, shareApp, smsApp } from "../share";
-import { activeProfile, save, state } from "../store";
+import { save, state } from "../store";
 import { openReminder } from "../reminder";
 import { button, choices, FOCUS, h, segmented, sheet, speakButton, toast } from "../ui";
 import { clearUsage, readUsage, usageReport } from "../usage";
 import { profileForm } from "./profile";
+import { familyRows } from "./family-manage";
 
 export function applyAppearance(): void {
   const root = document.documentElement;
@@ -120,38 +121,8 @@ const group = (title: string, ...rows: (Node | null)[]) =>
 export async function renderSettings(): Promise<HTMLElement[]> {
   const root = h("div", {});
   const draw = () => {
-    const current = activeProfile();
-    const family = state.profiles.map((p) => {
-      const box = row(p.name, p.id === current?.id ? "보는 중" : "",
-        h("div", { class: "actions" },
-          p.id === current?.id ? null : button("이 사람 보기", () => {
-            state.activeId = p.id;
-            save();
-            dispatchEvent(new Event("redraw"));
-          }, "btn secondary"),
-          button("고치기", () => edit(p.id), "btn secondary"),
-          button("지우기", () => {
-            if (!confirm(`${p.name}님의 정보를 지울까요?`)) return;
-            state.profiles = state.profiles.filter((x) => x.id !== p.id);
-            delete state.diary[p.id];
-            delete state.cookies[p.id];
-            delete state.discoveries[p.id];
-            delete state.mascotCache[p.id];
-            if (state.activeId === p.id) state.activeId = state.profiles[0]?.id ?? null;
-            save();
-            if (state.profiles.length) dispatchEvent(new Event("redraw"));
-            else dispatchEvent(new Event("profiles-empty"));
-          }, "btn secondary")));
-      const name = box.querySelector("summary span")!;
-      name.append(h("small", {}, `${p.calendar === "lunar" ? "음력" : "양력"} ${p.year}.${p.month}.${p.day}`));
-      const mark = h("b", { class: "avatar" }, [...p.name][0] ?? "");
-      mark.setAttribute("aria-hidden", "true");
-      name.before(mark);
-      return box;
-    });
-
     const familyGroup = group("가족·백업",
-      ...family,
+      ...familyRows(edit),
       button("＋ 가족 추가", () => edit(null), "row add"),
       row("백업·옮기기", state.lastBackup ? `최근: ${state.lastBackup}` : "한 번 저장해 주세요", ...backupBody(() => dispatchEvent(new Event("redraw")))));
     familyGroup[1].classList.add("settings-family");
@@ -205,7 +176,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
         draw();
         toast(id === null ? "가족을 추가했어요." : "가족 정보를 고쳤어요.");
         scrollTo(0, 0);
-      }, id === null));
+      }, true));
     scrollTo(0, 0);
   };
   draw();
