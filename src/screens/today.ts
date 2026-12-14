@@ -206,8 +206,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
     h("p", { class: "lead total-lead" }, gist),
     h("div", { class: "guide total-guide" },
       h("ul", {},
-        guideRow("go", "check", "해 보세요", overall.advice),
-        guideRow("stop", "warn", "조심하세요", overall.caution))),
+        guideRow("go", "check", "하나 더 해 보면", overall.advice),
+        guideRow("stop", "warn", "이것도 살펴요", overall.caution))),
     part("tip", "왜 이런 날일까요", h("p", {}, say.why)),
     part("reading", "자세한 풀이", h("div", { class: "long" }, ...long.map((p) => h("p", {}, p)))),
     part("chat", "가족에게 한마디",
@@ -216,7 +216,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
   ];
   // 「더 읽기」로 올라오는 창은 점수와 결론을 그림처럼 먼저 보여 준다.
   const openTotal = () => {
-    const words = () => `${profile.name}님의 ${dateText}. ${say.title}. ${gist} ${long.join(" ")} 해 보세요. ${overall.advice} 조심하세요. ${overall.caution}`;
+    const words = () => `${profile.name}님의 ${dateText}. ${say.title}. ${gist} ${long.join(" ")} 하나 더 해 보면, ${overall.advice} 이것도 살펴요. ${overall.caution}`;
     sheet("오늘의 총운",
       h("div", { class: `total-hero ${band(score)}` },
         scoreRing(score, true),
