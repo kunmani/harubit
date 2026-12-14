@@ -17,11 +17,12 @@ import { renderReading } from "./screens/reading";
 import { renderMe } from "./screens/me";
 import { applyAppearance, backupPicker, renderSettings } from "./screens/settings";
 import { renderFun } from "./screens/fun";
+import { starsPaint } from "./paint";
 import { landing } from "./screens/landing";
 import { renderToday } from "./screens/today";
 import { activeProfile, localDate, recoveredStorage, save, state } from "./store";
 import { recordError, track, watchErrors } from "./usage";
-import { brandMark, button, card, h, segmented, settingsLink, stopSpeaking, toast, whoPicker } from "./ui";
+import { button, card, h, segmented, settingsLink, stopSpeaking, toast, whoPicker } from "./ui";
 
 const ROUTES = {
   today: { label: "오늘", title: "오늘의 운세", render: renderToday },
@@ -66,10 +67,10 @@ const route = (): Route => {
 };
 
 const skeleton = () => {
-  const box = h("div", { class: "loading", role: "status" },
-    h("div", { class: "bone tall" }), h("div", { class: "bone" }), h("div", { class: "bone" }),
-    loadingBar() ?? h("p", {}, "잠시만 기다려 주세요…"));
-  return box;
+  // 처음 준비하는 동안에는 빛이 오는 그림을, 그 뒤의 짧은 기다림에는 빈 칸을 보여 준다.
+  const bar = loadingBar();
+  return h("div", { class: "loading", role: "status" },
+    ...(bar ? [bar] : [h("div", { class: "bone tall" }), h("div", { class: "bone" }), h("div", { class: "bone" }), h("p", {}, "잠시만 기다려 주세요…")]));
 };
 
 /** 처음 쓰는 화면에서 먼저 보기 편한 글자 크기를 고른다. */
@@ -122,9 +123,9 @@ async function show(): Promise<void> {
   if (!activeProfile()) {
     tabs.hidden = true;
     app.replaceChildren(h("header", { class: "welcome" },
-      brandMark(),
+      h("div", { class: "welcome-stars" }, starsPaint()),
       h("h1", {}, "반갑습니다"),
-      h("p", {}, "당신의 하루를 밝힐 첫걸음이에요")), textSizeCard(), ...restore(), profileForm(null, () => {
+      h("p", {}, "내일의 빛을 여는 첫걸음이에요")), textSizeCard(), ...restore(), profileForm(null, () => {
       location.hash = "#today";
       void show();
     }));

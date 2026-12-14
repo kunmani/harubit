@@ -240,7 +240,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     window.setTimeout(() => {
       // 다른 화면으로 갔거나 다른 창을 쓰는 중이면 덕담을 겹쳐 열지 않는다.
       if (!hero.isConnected || document.querySelector("dialog[open]")) return;
-      sheet("오늘의 덕담", ...wishBody());
+      sheet("내일의 내가 보낸 한마디", ...wishBody());
     }, 0);
   }
 
@@ -262,7 +262,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
   };
   // 더 자세한 풀이 — 간단히(기본)에서는 눌러야 나오는 시트, 자세히 설정에서는 바로 펼쳐 보인다.
   const buildDetail = async (): Promise<HTMLElement[]> => [
-    card("오늘의 덕담", ...wishBody()),
+    card("내일의 내가 보낸 한마디", ...wishBody()),
     card("오늘의 총운", ...totalBody()),
     card("쉽게 풀면",
       h("p", { class: "lead" }, t.insight.tone_text),

@@ -6,7 +6,7 @@ import {
 } from "lucide";
 
 const ICONS = {
-  today: Sun, reading: BookOpen, calendar: CalendarDays, tarot: WalletCards, settings: Settings,
+  today: Sparkles, reading: BookOpen, calendar: CalendarDays, tarot: WalletCards, settings: Settings,
   health: HeartPulse, money: Coins, family: House, love: Heart, friend: Users,
   tip: Lightbulb, speak: Volume2, share: Send, spark: Sparkles, cake: Cake, lock: Lock, mail: Mail, chat: MessageCircle, phone: Smartphone,
   clear: Sun, cloud: Cloud, rain: CloudRain, match: HeartHandshake, zodiac: PawPrint, newyear: Sunrise, go: ChevronRight, check: CircleCheck, warn: TriangleAlert,

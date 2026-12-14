@@ -253,6 +253,8 @@ img[src*="/mascots/"] { border-radius: 50%; }
 .vs .year-lore p, .vs .year-lore small, .vs .year-lore-label { display: none; }
 .load { margin: 0.8rem 0; text-align: center; }
 .load p { margin: 0.4rem 0 0; font-size: 0.9rem; font-weight: 700; color: var(--sub); }
+.load-orbit { width: min(100%, 15rem); margin: 1.5rem auto 0.5rem; }
+.load-orbit canvas { display: block; width: 100%; }
 .load-bar { height: 0.7rem; overflow: hidden; border-radius: 99px; background: var(--line); }
 .load-bar i { display: block; height: 100%; border-radius: 99px; background: var(--brand); transition: width 0.3s; }
 

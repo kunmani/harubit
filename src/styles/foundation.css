@@ -106,11 +106,6 @@ details.card[open] > summary::after { content: "－" / ""; }
 .s5 { --c: #12b878; } .s4 { --c: #4c7dff; } .s3 { --c: #f0a500; } .s2 { --c: #f97a2b; } .s1 { --c: #ee4f6b; }
 .points, .fact em { font-style: normal; font-weight: 800; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
 
-/* 로고: 지평선 위로 떠오르는 해 */
-/* 로고 그림은 src/paint.ts가 캔버스에 그린다. */
-.logo { width: 5.5rem; aspect-ratio: 1; border-radius: 30%; box-shadow: 0 16px 40px rgb(106 76 240 / 0.35); }
-.logo canvas { display: block; width: 100%; height: 100%; }
-
 /* 오늘 화면 */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin: 0 0.3rem 0.8rem; }
 .top p { margin: 0; line-height: 1.35; }

@@ -52,7 +52,7 @@ export function usageReport(version: string): string {
   const u = readUsage();
   const { os, inApp } = device();
   return [
-    `하루빛 ${version} 사용 기록 (${u.since} ~ ${localDate()})`,
+    `내일빛 ${version} 사용 기록 (${u.since} ~ ${localDate()})`,
     `휴대폰: ${os}${inApp ? ` / ${inApp}` : ""}`,
     "많이 본 화면",
     ...Object.entries(u.counts).sort((a, b) => b[1] - a[1]).map(([name, n]) => `- ${name}: ${n}번`),

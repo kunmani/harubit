@@ -1,6 +1,6 @@
 {
-  "name": "하루빛 · 당신의 하루를 밝혀요",
-  "short_name": "하루빛",
+  "name": "내일빛 · 미래의 내가 보낸 빛",
+  "short_name": "내일빛",
   "lang": "ko",
   "start_url": "./",
   "display": "standalone",

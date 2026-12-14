@@ -36,7 +36,7 @@ export function toCalendar(rows: Occurrence[], now = new Date()): string {
       `DTSTART;VALUE=DATE:${compact(r.next)}`,
       `DTEND;VALUE=DATE:${compact(nextDay(r.next))}`,
       `SUMMARY:${title}`,
-      `DESCRIPTION:${r.calendar === "lunar" ? "음력" : "양력"} ${r.month}월 ${r.day}일 (하루빛)`,
+      `DESCRIPTION:${r.calendar === "lunar" ? "음력" : "양력"} ${r.month}월 ${r.day}일 (내일빛)`,
       ...alarm("-PT15H"),
       ...alarm("PT9H"),
       "END:VEVENT",
@@ -52,7 +52,7 @@ export const saveCalendar = (rows: Occurrence[]): void =>
 export function dailyCalendar(hour: number, url: string, now = new Date()): string {
   const stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, "");
   const day = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
-  const title = "오늘의 운세 보기 (하루빛)";
+  const title = "오늘의 운세 보기 (내일빛)";
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//harubit//KO", "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT", "UID:daily@harubit", `DTSTAMP:${stamp}`,
     `DTSTART:${day}T${String(hour).padStart(2, "0")}0000`, "DURATION:PT5M", "RRULE:FREQ=DAILY",

@@ -40,7 +40,7 @@ function place(ctx: Ctx, ...nodes: (Node | null)[]): void {
 function actions(ctx: Ctx, record: Discovery): HTMLElement {
   const label = titleOf(record);
   return h("div", { class: "actions discovery-result-actions" },
-    shareButton(() => `${record.title}\n${record.text}\n하루빛에서 재미로 살펴본 ${label} 결과예요.`),
+    shareButton(() => `${record.title}\n${record.text}\n내일빛에서 재미로 살펴본 ${label} 결과예요.`),
     withIcon(button("그림으로 보내기", () => void sendDiscoveryCard({
       profileName: ctx.profile.name, title: record.title, text: record.text, mascotImage: ctx.mine.image, mascotName: ctx.mine.name, label,
     }), "btn secondary"), "spark"));

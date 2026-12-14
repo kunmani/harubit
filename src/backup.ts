@@ -7,7 +7,7 @@ export const BACKUP_MAX_BYTES = 2_000_000;
 
 export function exportBackup(): void {
   const data = { app: "harubit", version: 1, profiles: state.profiles, anniversaries: state.anniversaries, diary: state.diary, discoveries: state.discoveries };
-  download(new Blob([JSON.stringify(data)], { type: "application/json" }), `하루빛-백업-${localDate()}.json`);
+  download(new Blob([JSON.stringify(data)], { type: "application/json" }), `내일빛-백업-${localDate()}.json`);
   state.lastBackup = localDate();
   state.backupDismissed = "";
   save();
@@ -63,7 +63,7 @@ export async function importBackup(json: string): Promise<{ profiles: number; an
       !data.profiles.every(isProfile) || !data.anniversaries.every(isAnniversary) ||
       (data.diary !== undefined && !isDiary(data.diary)) ||
       (data.discoveries !== undefined && !isDiscoveries(data.discoveries)))
-    throw new Error("하루빛에서 만든 백업 파일이 아닙니다.");
+    throw new Error("내일빛에서 만든 백업 파일이 아닙니다.");
   const errors = await call<string[]>("validate_backup", { profiles: data.profiles, anniversaries: data.anniversaries });
   if (errors.length) throw new Error(errors[0]);
   const merge = <T extends { id: string }>(old: T[], next: T[]) => [...new Map([...old, ...next].map((x) => [x.id, x])).values()];

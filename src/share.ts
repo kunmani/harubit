@@ -14,11 +14,11 @@ export async function share(text: string, url?: string): Promise<void> {
   }
 }
 
-export const shareApp = () => share("당신의 하루를 밝히는 운세 앱 '하루빛'이에요. 눌러서 열어 보세요.", new URL("./", document.baseURI).href);
+export const shareApp = () => share("미래의 내가 보낸 빛, 운세 앱 '내일빛'이에요. 눌러서 열어 보세요.", new URL("./", document.baseURI).href);
 
 /** 문자 앱을 글과 주소가 채워진 채로 연다. 받는 사람은 문자 앱에서 고른다. */
 export function smsApp(): void {
-  const text = `제가 쓰는 운세 앱 '하루빛'이에요. 한번 보세요.
+  const text = `제가 쓰는 운세 앱 '내일빛'이에요. 한번 보세요.
 ${new URL("./", document.baseURI).href}`;
   const { os } = device();
   // 문자를 보낼 수 없는 기기에서는 복사한다.

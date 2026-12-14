@@ -64,7 +64,7 @@ const tab = async (name) => {
 try {
   let t = Date.now();
   await page.goto(url);
-  await must("시작하기");
+  await must("빛 받기");
   const startButton = page.locator(".landing .btn.start");
   const originalTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
   for (const [theme, scheme] of [["light", "light"], ["dark", "light"], ["auto", "dark"]]) {
@@ -94,9 +94,12 @@ try {
     page.getByRole("button", { name: "업데이트하기" }).click(),
   ]);
   await must("지금 보이는 화면이 최신입니다");
-  await page.getByRole("img", { name: "하루빛 로고" }).waitFor();
+  await page.getByRole("img", { name: "내일빛 별" }).waitFor();
   await shot("0-landing");
-  await page.getByRole("button", { name: "시작하기" }).click();
+  await page.getByRole("button", { name: "빛 받기" }).click();
+  await must("빛이");
+  await shot("0-letter");
+  await page.getByRole("button", { name: "알려주기" }).click();
   await shot("1-first");
   const originalSize = await page.evaluate(() => document.documentElement.getAttribute("data-size"));
   for (const width of [320, 360]) {
@@ -157,12 +160,12 @@ try {
     page.waitForEvent("framenavigated"),
     page.getByRole("button", { name: "저장하기" }).click(),
   ]);
-  await must("시작하기");
-  await page.getByRole("button", { name: "시작하기" }).click();
+  await must("빛 받기");
+  await page.getByRole("button", { name: "빛 받기" }).click();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`첫 계산까지 ${Date.now() - t}ms`);
   // 앱을 연 첫날에는 덕담이 한 번 올라온다.
-  const wish = page.getByRole("dialog", { name: "오늘의 덕담" });
+  const wish = page.getByRole("dialog", { name: "내일의 내가 보낸 한마디" });
   await wish.getByText("순자님").first().waitFor();
   await shot("2-wish");
   await wish.getByRole("button", { name: "닫기" }).click();
@@ -915,7 +918,7 @@ try {
       image.onload = () => done({ width: image.naturalWidth, height: image.naturalHeight });
       image.onerror = () => done({ width: 0, height: 0 });
     });
-    image.src = "./share-v2.png";
+    image.src = "./share-v3.png";
     window.Kakao = {
       init() {},
       isInitialized: () => true,
@@ -926,7 +929,7 @@ try {
   if (preview.width !== 800 || preview.height !== 400) errors.push(`카카오 미리보기 그림 크기 ${preview.width}×${preview.height}`);
   await page.getByRole("button", { name: "카카오톡으로 보내기" }).click();
   const kakao = await page.evaluate(() => window.__kakaoSent);
-  if (kakao?.content?.imageUrl !== new URL("./share-v2.png", url).href || kakao?.content?.imageWidth !== 800 || kakao?.content?.imageHeight !== 400)
+  if (kakao?.content?.imageUrl !== new URL("./share-v3.png", url).href || kakao?.content?.imageWidth !== 800 || kakao?.content?.imageHeight !== 400)
     errors.push("카카오 미리보기 그림 주소나 크기가 다름");
   const iconOk = await page.evaluate(() => new Promise((done) => {
     const image = new Image();
@@ -1046,7 +1049,7 @@ try {
   // 한 번 써 본 사람이면 저장해 둔 캐릭터와 이름으로 바로 인사한다.
   await page.locator(".landing img.landing-hero-img").waitFor();
   await must("어서 오세요");
-  await page.getByRole("button", { name: "시작하기" }).click();
+  await page.getByRole("button", { name: "빛 받기" }).click();
   await page.locator(".today-hero").waitFor();
 
   await tab("설정");
@@ -1085,7 +1088,7 @@ try {
   });
   await page.goto(url + "#today");
   await page.reload();
-  await page.getByRole("button", { name: "시작하기" }).click();
+  await page.getByRole("button", { name: "빛 받기" }).click();
   await page.getByRole("button", { name: "이번 주·자세히" }).waitFor({ timeout: 60000 });
 
   // 360px보다 좁은 휴대폰
@@ -1106,7 +1109,7 @@ try {
   // 다시 열면 늘 시작 화면부터 나온다 (써 본 적 있으면 캐릭터와 이름으로 인사).
   await page.locator(".landing .btn.start").waitFor();
   await page.locator(".recommended-tab").waitFor();
-  await page.getByRole("button", { name: "시작하기" }).click();
+  await page.getByRole("button", { name: "빛 받기" }).click();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`오프라인 다시 열기 ${Date.now() - t}ms`);
   await tab("재미");
@@ -1142,7 +1145,8 @@ try {
     }));
   });
   await page.reload();
-  await page.getByRole("button", { name: "시작하기" }).click();
+  await page.getByRole("button", { name: "빛 받기" }).click();
+  await page.getByRole("button", { name: "알려주기" }).click();
   await must("나를 알려주세요");
 } catch (e) {
   errors.push(e.message);

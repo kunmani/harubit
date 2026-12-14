@@ -1,4 +1,4 @@
-# 하루빛 — 어르신도 편한 운세·사주 앱 (v0.2)
+# 내일빛 — 어르신도 편한 운세·사주 앱 (v0.2)
 
 휴대폰 전용 설치형 웹앱(PWA)입니다. 계산은 모두 휴대폰 안에서 하며 서버가 없습니다.
 
@@ -23,12 +23,12 @@
 이미 설치한 휴대폰에서 같은 주소를 다시 열면 「업데이트하기」 또는 「최신 화면 열기」가 나타납니다. 기존 홈 화면 아이콘과 가족 정보는 지우지 않으며 최신 화면과 저장 파일만 확인한 뒤 다시 엽니다. 확인이 끝나면 「지금 보이는 화면이 최신입니다」 문구를 남겨 완료 여부를 알려 줍니다. 카카오톡에서 연 경우에는 먼저 바깥 브라우저로 넘깁니다.
 10~2월에는 오늘 화면의 점수 칸 아래에 신년운세 버튼이 나옵니다. 좋은 날의 가족 생신·제사는 휴대폰 달력 파일(.ics)로 저장할 수 있습니다. 시작 화면의 「휴대폰에 설치하기」는 기종과 브라우저에 맞춰 설치하거나 방법을 안내합니다(`src/install.ts`).
 오늘 화면에는 가족 전환과 「보내기」(카카오톡·글·그림, 아래에서 올라오는 창)가 있습니다. 결론 문구는 `src/headline.ts`에 있으며 그날의 십신과 점수 구간으로 고릅니다. 자세히에서는 오늘의 달력, 좋은 날 3일, 가족 한눈에, 영역별 풀이, 점수 근거, 운세 일기, 절기·명절, 하루 안부까지 나옵니다.
-로고는 `src/ui.ts`의 `brandMark`(화면)와 `public/icon.svg`(앱 아이콘 — 바꾸면 `node scripts/make-icons.mjs`)입니다.
+화면의 별은 `src/paint.ts`(캔버스), 앱 아이콘은 `public/icon.svg`(바꾸면 `node scripts/make-icons.mjs`)입니다.
 
 ## 카카오톡 공유
-`src/kakao.ts`의 `KEY`(또는 환경 변수 `VITE_KAKAO_KEY`)에 Kakao Developers의 **JavaScript 키**를 넣으면 버튼이 나타납니다(현재 하루빛 앱의 키가 들어 있습니다).
+`src/kakao.ts`의 `KEY`(또는 환경 변수 `VITE_KAKAO_KEY`)에 Kakao Developers의 **JavaScript 키**를 넣으면 버튼이 나타납니다(현재 내일빛 앱의 키가 들어 있습니다).
 콘솔에서 JavaScript SDK 도메인과 제품 링크의 웹 도메인에 `https://kunmani.github.io`를 등록해야 합니다.
-카드 그림은 `public/share-v2.png`이며 `node scripts/make-share.mjs`로 다시 만듭니다.
+카드 그림은 `public/share-v3.png`이며 `node scripts/make-share.mjs`로 다시 만듭니다.
 
 ## 실행
 ```

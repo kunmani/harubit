@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
 <defs>
-<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6a4cf0"/><stop offset=".6" stop-color="#b265e0"/><stop offset="1" stop-color="#ff9a6b"/></linearGradient>
-<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff7d6"/><stop offset="1" stop-color="#ffc857"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8f7cf2"/><stop offset=".5" stop-color="#c9b4f6"/><stop offset=".85" stop-color="#ffd3c2"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff"/><stop offset=".35" stop-color="#fff0be" stop-opacity=".85"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
 </defs>
-<rect width="200" height="200" fill="url(#bg)"/>
-<path d="M52 122a48 48 0 0 1 96 0z" fill="url(#sun)"/>
-<rect x="42" y="134" width="116" height="10" rx="5" fill="#fff"/>
-<rect x="68" y="154" width="64" height="10" rx="5" fill="#fff" opacity=".65"/>
+<rect width="200" height="200" fill="url(#sky)"/>
+<circle cx="100" cy="76" r="76" fill="url(#glow)"/>
+<circle cx="100" cy="345" r="200" fill="#fff3e6" stroke="#fff" stroke-width="4"/>
+<g transform="translate(100 76) scale(1.12)"><path d="M0-50C4-14 10-6 38 0C10 6 4 14 0 50C-4 14-10 6-38 0C-10-6-4-14 0-50Z" fill="#ffc35a"/><path d="M0 0V-50C4-14 10-6 38 0Z" fill="#ffb14e"/><path d="M0 0H-38C-10-6-4-14 0-50Z" fill="#ffeaa6"/><path d="M0 0V50C-4 14-10 6-38 0Z" fill="#ffc968"/><path d="M0 0H38C10 6 4 14 0 50Z" fill="#f98f4a"/><circle r="1.6" fill="#fff"/></g>
+<g transform="translate(46 112) scale(0.44)"><path d="M0-50C4-14 10-6 38 0C10 6 4 14 0 50C-4 14-10 6-38 0C-10-6-4-14 0-50Z" fill="#ffc35a"/><path d="M0 0V-50C4-14 10-6 38 0Z" fill="#ffb14e"/><path d="M0 0H-38C-10-6-4-14 0-50Z" fill="#ffeaa6"/><path d="M0 0V50C-4 14-10 6-38 0Z" fill="#ffc968"/><path d="M0 0H38C10 6 4 14 0 50Z" fill="#f98f4a"/><circle r="1.6" fill="#fff"/></g>
+<g transform="translate(154 112) scale(0.44)"><path d="M0-50C4-14 10-6 38 0C10 6 4 14 0 50C-4 14-10 6-38 0C-10-6-4-14 0-50Z" fill="#ffc35a"/><path d="M0 0V-50C4-14 10-6 38 0Z" fill="#ffb14e"/><path d="M0 0H-38C-10-6-4-14 0-50Z" fill="#ffeaa6"/><path d="M0 0V50C-4 14-10 6-38 0Z" fill="#ffc968"/><path d="M0 0H38C10 6 4 14 0 50Z" fill="#f98f4a"/><circle r="1.6" fill="#fff"/></g>
 </svg>

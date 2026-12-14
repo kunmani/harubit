@@ -50,8 +50,8 @@ function send(message: KakaoMessage): void {
     if (!kakao.isInitialized()) kakao.init(KEY);
     kakao.Share.sendDefault({
       objectType: "feed",
-      content: { ...message, imageUrl: new URL("./share-v2.png", url).href, imageWidth: 800, imageHeight: 400, link },
-      buttons: [{ title: "하루빛 열기", link }],
+      content: { ...message, imageUrl: new URL("./share-v3.png", url).href, imageWidth: 800, imageHeight: 400, link },
+      buttons: [{ title: "내일빛 열기", link }],
     });
   } catch {
     fallback();
@@ -67,6 +67,6 @@ export function kakaoShare(message: () => KakaoMessage, note = true): HTMLElemen
     note ? h("p", { class: "note" }, "보내는 내용은 카카오를 거칩니다. 생년월일은 보내지 않아요.") : null);
 }
 
-const appMessage = (): KakaoMessage => ({ title: "하루빛 · 당신의 하루를 밝혀 드려요", description: "사주 · 운세 · 좋은 날 · 타로" });
+const appMessage = (): KakaoMessage => ({ title: "내일빛 · 미래의 내가 보낸 빛", description: "사주 · 운세 · 좋은 날 · 타로" });
 
 export const kakaoApp = () => kakaoShare(appMessage, false);

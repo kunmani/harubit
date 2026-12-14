@@ -49,25 +49,84 @@ export function ringPaint(score: number, color: string, width: number, center?: 
   return el;
 }
 
-/** 해가 떠오르는 모양의 로고 */
-export function logoPaint(): HTMLCanvasElement {
-  const size = 400;
-  const [el, g] = canvas(size, size);
+/** 면마다 밝기를 달리해 입체로 보이는 네 갈래 별 */
+export function gemStar(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  g.save();
+  g.translate(x, y);
+  g.scale(r / 50, r / 50);
+  const path = new Path2D("M0-50C4-14 10-6 38 0C10 6 4 14 0 50C-4 14-10 6-38 0C-10-6-4-14 0-50Z");
+  g.shadowColor = "rgba(232,120,47,0.4)";
+  g.shadowBlur = 24;
+  g.shadowOffsetY = 10;
+  g.fillStyle = "#ffc35a";
+  g.fill(path);
+  g.shadowColor = "transparent";
+  g.clip(path);
+  for (const [sx, sy, color] of [[-1, -1, "#ffeaa6"], [1, -1, "#ffb14e"], [-1, 1, "#ffc968"], [1, 1, "#f98f4a"]] as const) {
+    g.fillStyle = color;
+    g.fillRect(sx < 0 ? -50 : 0, sy < 0 ? -50 : 0, 50, 50);
+  }
+  g.fillStyle = "#fff";
+  g.beginPath();
+  g.arc(0, 0, 1.6, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+
+/** 큰 별과 작은 별 둘, 둘레의 고리 — 첫 화면과 생일 입력 화면 */
+export function starsPaint(): HTMLCanvasElement {
+  const [el, g] = canvas(720, 520);
   if (!g) return el;
-  const gradient = (top: number, bottom: number, stops: [number, string][]) => {
-    const fill = g.createLinearGradient(0, top, 0, bottom);
-    for (const [at, color] of stops) fill.addColorStop(at, color);
-    return fill;
+  g.scale(2, 2); // 아래 좌표는 360×260 기준
+  const glow = g.createRadialGradient(180, 120, 10, 180, 120, 130);
+  glow.addColorStop(0, "rgba(255,255,255,0.95)");
+  glow.addColorStop(0.3, "rgba(255,240,190,0.75)");
+  glow.addColorStop(1, "rgba(255,213,138,0)");
+  g.fillStyle = glow;
+  g.fillRect(0, 0, 360, 260);
+  g.beginPath();
+  g.ellipse(180, 135, 148, 46, -0.21, 0, Math.PI * 2);
+  g.strokeStyle = "rgba(255,255,255,0.6)";
+  g.lineWidth = 1.5;
+  g.stroke();
+  gemStar(g, 180, 120, 90);
+  gemStar(g, 75, 158, 27);
+  gemStar(g, 284, 66, 23);
+  return el;
+}
+
+/** 기다리는 동안 별 하나가 ∞ 길을 천천히 돈다. 화면에서 사라지면 멈춘다. */
+export function orbitPaint(): HTMLCanvasElement {
+  const [el, g] = canvas(480, 200);
+  if (!g) return el;
+  const point = (t: number): [number, number] => {
+    const d = 1 + Math.sin(t) ** 2;
+    return [240 + (200 * Math.cos(t)) / d, 100 + (200 * Math.sin(t) * Math.cos(t)) / d];
   };
-  const shape = (fill: string | CanvasGradient, draw: () => void) => {
-    g.fillStyle = fill;
+  const draw = (t: number) => {
+    g.clearRect(0, 0, 480, 200);
+    g.lineWidth = 3;
+    g.strokeStyle = "rgba(139,115,245,0.3)";
     g.beginPath();
-    draw();
-    g.fill();
+    for (let i = 0; i <= 120; i++) g.lineTo(...point((i / 120) * Math.PI * 2));
+    g.stroke();
+    for (let i = 24; i > 0; i--) { // 지나온 길의 꼬리
+      g.fillStyle = `rgba(255,177,78,${(1 - i / 25) * 0.7})`;
+      g.beginPath();
+      g.arc(...point(t - i * 0.05), 7 * (1 - i / 30), 0, Math.PI * 2);
+      g.fill();
+    }
+    gemStar(g, ...point(t), 30);
   };
-  shape(gradient(0, size, [[0, "#6a4cf0"], [0.6, "#b265e0"], [1, "#ff9a6b"]]), () => g.roundRect(0, 0, size, size, size * 0.3));
-  // 해: 아래가 평평한 반원
-  shape(gradient(size * 0.37, size * 0.61, [[0, "#fff7d6"], [1, "#ffc857"]]), () => g.arc(size / 2, size * 0.61, size * 0.24, Math.PI, 0));
-  shape("#ffffff", () => g.roundRect(size * 0.21, size * 0.67, size * 0.58, size * 0.05, size * 0.025));
+  draw(0.6);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return el;
+  let shown = false;
+  const frame = (now: number) => {
+    shown ||= el.isConnected;
+    if (shown && !el.isConnected) return;
+    draw(now / 700);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
   return el;
 }
