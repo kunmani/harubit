@@ -357,10 +357,14 @@ export async function renderToday(): Promise<HTMLElement[]> {
       icon("spark"))
     : null;
   const backupBox = backup ? h("section", { class: "backup-box" }, h("h2", {}, "가족 정보 챙기기"), backup) : null;
-  const side = h("aside", { class: "today-side" }, h("h2", { class: "side-title" }, "오늘의 바로가기"), newYear, tiles, backupBox);
+  const side = h("aside", { class: "today-side" }, h("h2", { class: "side-title" }, "오늘의 바로가기"), state.textSize === "xlarge" ? null : newYear, tiles, backupBox);
 
+  // 「아주 크게」에서는 아래에 두면 밀어야 보여서, 점수 칸 위의 얇은 띠로 올린다.
+  const onTop = state.textSize === "xlarge" ? newYear : null;
+  if (onTop) onTop.classList.add("slim");
   return [
     head,
+    ...(onTop ? [onTop] : []),
     h("div", { class: "today-layout" }, hero, side),
     ...detailNodes,
   ].filter((node): node is HTMLElement => !!node);

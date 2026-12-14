@@ -367,3 +367,14 @@ span.map-cell { display: flex; align-items: center; justify-content: center; cur
 .zodiac-year-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin-bottom: 0.6rem; }
 .zodiac-year-head .zodiac-picture { flex: none; width: 3rem; height: 3rem; }
 .zodiac-year-head h2 { flex: 1 1 0; min-width: 4.5em; margin: 0; }
+
+/* 관상·손금의 내 캐릭터: 그림을 위에, 글을 아래에 넓게 둔다. */
+.me-hero { flex-direction: column; text-align: center; gap: 0.4rem; }
+.me-hero > img { width: 6rem; height: 6rem; }
+.me-hero h2, .me-hero p { word-break: keep-all; }
+
+.fun-picture { display: block; width: 2.8rem; height: 2.8rem; flex: none; }
+
+.newyear-banner.slim { min-height: 44px; padding-block: 0.3rem; margin-bottom: 0.4rem; }
+.newyear-banner.slim .banner-title-line small, .newyear-banner.slim .banner-tip { display: none; }
+.newyear-banner.slim b { white-space: nowrap; }

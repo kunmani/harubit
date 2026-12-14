@@ -70,11 +70,12 @@ function weekView(c: Chart, who: string): HTMLElement[] {
     if (d.date === best.date) bar.classList.add("best");
     bar.style.height = `${(d.score * 0.06).toFixed(2)}rem`;
     bar.append(swatch(BAND_COLOR[band(d.score)]));
-    return h("span", {}, h("em", {}, String(d.score)), bar, h("i", {}, d.weekday));
+    const today = d.date === localDate();
+    return h("span", { class: today ? "now" : "" }, h("em", {}, String(d.score)), bar, h("i", {}, today ? "오늘" : d.weekday));
   }));
   columns.setAttribute("aria-hidden", "true");
   const rows = days.map((d) => h("li", { class: `${band(d.score)}${d.date === localDate() ? " today" : ""}` },
-    h("div", {}, h("b", {}, `${Number(d.date.slice(8))}일`), h("small", {}, d.weekday)),
+    h("div", {}, h("b", {}, `${Number(d.date.slice(8))}일`), h("small", {}, d.date === localDate() ? "오늘" : d.weekday)),
     skyIcon(d.score),
     h("p", {}, d.summary, h("small", {}, softLevel(d.score))),
     h("span", { class: "points" }, String(d.score))));

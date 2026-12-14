@@ -3,7 +3,7 @@ import { chartFor, type DayRow } from "../chart";
 import { call } from "../engine";
 import { niceDate, purposeFacts } from "../facts";
 import { activeProfile, localDate, newId, save, state, type Anniversary } from "../store";
-import { button, card, choices, field, h, select, toast } from "../ui";
+import { button, card, choices, field, h, select, sheet, toast } from "../ui";
 
 type LunarRow = { date: string; lunar_month: number; lunar_day: number; sonless: boolean };
 type Upcoming = Anniversary & { next: string; dday: number };
@@ -56,25 +56,27 @@ async function monthCard(): Promise<HTMLElement> {
           button("빼기", () => { candidates = candidates.filter((x) => x.date !== d.date); showCompare(); }, "btn text")))),
     ] : []));
   };
-  const detail = h("div", { class: "day-detail" });
-  detail.setAttribute("aria-live", "polite");
-  const showDetail = () => {
+  // 누른 날의 설명은 아래에서 올라오는 창에 보여, 밀지 않고 바로 읽는다.
+  const openDetail = () => {
     const i = days.findIndex((d) => d.date === picked);
     const d = days[i];
     const l = lunar[i];
     // 목적을 골랐으면 달력 표시와 같은 목적별 등급을 보여준다.
     const rating = d.purposes[purpose] ?? d;
-    detail.replaceChildren(
-      h("h3", {}, `${month}월 ${i + 1}일 (${d.weekday}) · 음력 ${l.lunar_month}월 ${l.lunar_day}일`),
-      h("p", {}, `${rating.tone_label} (${rating.score}점)${l.sonless ? " · 손 없는 날" : ""}`),
-      h("p", {}, d.summary),
-      purposeFacts(d),
-      button("비교에 담기", () => {
-        if (candidates.some((x) => x.date === d.date)) return toast("이미 담은 날짜예요.");
-        if (candidates.length >= 3) return toast("세 날짜까지 견줄 수 있어요.");
-        candidates.push(d);
-        showCompare();
-      }, "btn secondary"));
+    const close = sheet(`${month}월 ${i + 1}일 (${d.weekday})`,
+      h("div", { class: "day-detail" },
+        h("p", { class: "note" }, `음력 ${l.lunar_month}월 ${l.lunar_day}일${l.sonless ? " · 손 없는 날" : ""}`),
+        h("p", { class: "lead" }, `${rating.tone_label} (${rating.score}점)`),
+        h("p", {}, d.summary),
+        purposeFacts(d),
+        button("비교에 담기", () => {
+          close(); // 창이 열려 있으면 안내 말이 가려진다.
+          if (candidates.some((x) => x.date === d.date)) return toast("이미 담은 날짜예요.");
+          if (candidates.length >= 3) return toast("세 날짜까지 견줄 수 있어요.");
+          candidates.push(d);
+          showCompare();
+          toast("담았어요. 달력 아래에서 견줄 수 있어요.");
+        }, "btn big secondary")));
   };
 
   const grid = h("div", { class: "grid" }, ...["일", "월", "화", "수", "목", "금", "토"].map((w) => h("span", { class: "week" }, w)));
@@ -85,14 +87,13 @@ async function monthCard(): Promise<HTMLElement> {
       picked = d.date;
       grid.querySelector("[aria-current]")?.removeAttribute("aria-current");
       cell.setAttribute("aria-current", "date");
-      showDetail();
+      openDetail();
     }, `cell${good ? " good" : ""}${d.date === today ? " today" : ""}`);
     cell.append(h("span", {}, String(i + 1)), h("small", {}, good ? "◎" : " "));
     cell.setAttribute("aria-label", `${i + 1}일${good ? " 추천" : ""}`);
     if (d.date === picked) cell.setAttribute("aria-current", "date");
     grid.append(cell);
   });
-  showDetail();
   showCompare();
 
   const redraw = async () => {
@@ -125,7 +126,6 @@ async function monthCard(): Promise<HTMLElement> {
     h("p", { class: "note" }, purpose === "sonless"
       ? "◎ 손 없는 날: 음력 끝자리가 9·0인 날 (이사·집수리에 많이 고릅니다)"
       : "◎ 표시가 추천하는 날입니다. 날짜를 누르면 설명이 나옵니다."),
-    detail,
     compare);
   section.classList.add("month");
   return section;

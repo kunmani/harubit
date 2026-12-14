@@ -3,7 +3,7 @@ import { birthOf } from "../chart";
 import { call } from "../engine";
 import { scoreRing } from "../graphics";
 import { sendMatchCard } from "../card-image";
-import { icon, withIcon, type IconName } from "../icons";
+import { withIcon } from "../icons";
 import { dreamView } from "./dream";
 import { activeProfile, localDate, state } from "../store";
 import { button, card, choices, field, h, select, stopSpeaking, toast, talkButtons } from "../ui";
@@ -12,7 +12,7 @@ import { SAMJAE_LABELS, samjaeOf, zodiacPicture, ZODIAC_ANIMALS, ZODIAC_INFO } f
 
 type Tab = "zodiac" | "dream" | "match" | "tarot";
 let tab: Tab = "zodiac";
-const MENU: [Tab, IconName, string][] = [["zodiac", "zodiac", "띠·삼재"], ["dream", "dream", "꿈해몽"], ["match", "match", "궁합"], ["tarot", "tarot", "타로"]];
+const MENU: [Tab, string][] = [["zodiac", "띠·삼재"], ["dream", "꿈해몽"], ["match", "궁합"], ["tarot", "타로"]];
 
 const actions = (text: () => string) =>
   talkButtons(text);
@@ -217,14 +217,14 @@ export async function renderFun(): Promise<HTMLElement[]> {
     }
   };
   await draw();
-  const picker = choices<Tab>("재미 메뉴", MENU.map(([v, , label]): [Tab, string] => [v, label]), tab, (v) => {
+  const picker = choices<Tab>("재미 메뉴", MENU, tab, (v) => {
     tab = v;
     stopSpeaking();
     content.replaceChildren(h("p", { class: "loading" }, "잠시만 기다려 주세요…"));
     void draw();
   });
   picker.querySelectorAll("button").forEach((b, i) => {
-    b.prepend(icon(MENU[i][1]));
+    b.prepend(h("img", { class: "fun-picture", src: new URL(`./fun/${MENU[i][0]}.svg`, document.baseURI).href, alt: "" }));
   });
   return [picker, content];
 }

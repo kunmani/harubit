@@ -548,7 +548,8 @@ try {
   await page.getByRole("button", { name: "다음 ▶" }).click();
   await must("2027년 1월");
   await must("계약·큰 결정");
-  await page.locator(".day-detail .fact").first().waitFor();
+  await page.locator(".month .cell", { hasText: "5" }).first().click();
+  await page.locator(".sheet[open] .day-detail .fact").first().waitFor();
   await page.getByRole("button", { name: "비교에 담기" }).click();
   await page.locator(".cell", { hasText: "7" }).first().click();
   await page.getByRole("button", { name: "비교에 담기" }).click();
