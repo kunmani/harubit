@@ -1,6 +1,6 @@
 import { BACKUP_MAX_BYTES, exportBackup, importBackup } from "../backup";
 import { leaveButton } from "../handoff";
-import { icon, withIcon } from "../icons";
+import { icon, withIcon, type IconName } from "../icons";
 import { kakaoApp } from "../kakao";
 import { installBox } from "../install";
 import { share, shareApp, smsApp } from "../share";
@@ -98,17 +98,24 @@ const about = (): HTMLElement[] => [
     button("이용약관·오픈소스", () => void openDocument("terms.html", "이용약관"), "btn secondary")),
 ];
 
+/** 줄 앞의 작은 그림. 펼침 표시(화살표)와 섞이지 않게 따로 감싼다. */
+const mark = (name: IconName) => h("i", { class: "row-mark" }, icon(name));
+const withMark = (button: HTMLButtonElement, name: IconName) => {
+  button.prepend(mark(name));
+  return button;
+};
+
 /** 목록의 한 줄 — 누르면 아래에 펼쳐진다. */
-function row(label: string, value: string, ...body: (Node | null)[]): HTMLDetailsElement {
+function row(picture: IconName, label: string, value: string, ...body: (Node | null)[]): HTMLDetailsElement {
   return h("details", { class: "row" },
-    h("summary", {}, h("span", {}, label), h("em", {}, value), icon("go")),
+    h("summary", {}, mark(picture), h("span", {}, label), h("em", {}, value), icon("go")),
     h("div", { class: "row-body" }, ...body.filter((n): n is Node => !!n)));
 }
 
 /** 펼친 줄에서 하나를 고르면 오른쪽의 값도 함께 바꾼다. */
-function pickRow<T extends string | number>(label: string, name: string, options: [T, string][], value: T, onpick: (v: T) => void, ...more: (Node | null)[]): HTMLDetailsElement {
+function pickRow<T extends string | number>(picture: IconName, label: string, name: string, options: [T, string][], value: T, onpick: (v: T) => void, ...more: (Node | null)[]): HTMLDetailsElement {
   const nameOf = (v: T) => options.find(([o]) => o === v)?.[1] ?? "";
-  const box: HTMLDetailsElement = row(label, nameOf(value), choices<T>(name, options, value, (v) => {
+  const box: HTMLDetailsElement = row(picture, label, nameOf(value), choices<T>(name, options, value, (v) => {
     box.querySelector("em")!.textContent = nameOf(v);
     onpick(v);
   }), ...more);
@@ -124,50 +131,50 @@ export async function renderSettings(): Promise<HTMLElement[]> {
     const familyGroup = group("가족·백업",
       ...familyRows(edit),
       button("＋ 가족 추가", () => edit(null), "row add"),
-      row("백업·옮기기", state.lastBackup ? `최근: ${state.lastBackup}` : "한 번 저장해 주세요", ...backupBody(() => dispatchEvent(new Event("redraw")))));
+      row("archive", "백업·옮기기", state.lastBackup ? `최근: ${state.lastBackup}` : "한 번 저장해 주세요", ...backupBody(() => dispatchEvent(new Event("redraw")))));
     familyGroup[1].classList.add("settings-family");
 
     root.replaceChildren(
       ...group("보기 편하게",
-        h("div", { class: "row-body open" }, h("p", { class: "label" }, "글자 크기"),
+        h("div", { class: "row-body open" }, h("p", { class: "label" }, mark("textsize"), "글자 크기"),
           segmented<typeof state.textSize>("글자 크기", [["normal", "보통"], ["large", "크게"], ["xlarge", "아주 크게"]], state.textSize, (v) => {
             state.textSize = v;
             save();
             applyAppearance();
           })),
-        pickRow<typeof state.depth>("오늘 화면", "오늘 화면", [["short", "간단히"], ["full", "자세히"]], state.depth, (v) => {
+        pickRow<typeof state.depth>("layout", "오늘 화면", "오늘 화면", [["short", "간단히"], ["full", "자세히"]], state.depth, (v) => {
           state.depth = v;
           state.shortToday = true;
           save();
         }, h("p", { class: "note" }, "간단히(기본): 핵심만 보여주고, 「이번 주·자세히」를 누르면 나머지 풀이가 나와요. 자세히: 모든 풀이를 화면에 펼쳐서 보여줘요.")),
-        pickRow<typeof state.theme>("화면 색", "화면 색", [["light", "밝게"], ["dark", "어둡게"], ["auto", "휴대폰 따라"]], state.theme, (v) => {
+        pickRow<typeof state.theme>("palette", "화면 색", "화면 색", [["light", "밝게"], ["dark", "어둡게"], ["auto", "휴대폰 따라"]], state.theme, (v) => {
           state.theme = v;
           save();
           applyAppearance();
         }, h("p", { class: "note" }, "「밝게」인데도 어둡게 보이면 인터넷 앱이 색을 바꾸는 거예요. 삼성 인터넷은 메뉴(≡) → 설정에서 「다크 모드」를 꺼 주세요."), leaveButton("btn big secondary")),
-        pickRow<typeof state.swipeSensitivity>("손짓 움직임", "손짓 민감도", [["roomy", "넉넉하게"], ["normal", "보통"], ["quick", "빠르게"]], state.swipeSensitivity, (v) => {
+        pickRow<typeof state.swipeSensitivity>("hand", "손짓 움직임", "손짓 민감도", [["roomy", "넉넉하게"], ["normal", "보통"], ["quick", "빠르게"]], state.swipeSensitivity, (v) => {
           state.swipeSensitivity = v;
           save();
         }, h("p", { class: "note" }, "좌우로 밀어 탭을 바꿀 때 필요한 움직임 거리를 고릅니다. 위아래 스크롤은 그대로예요.")),
-        pickRow<typeof state.focus>("관심 분야", "관심 분야", FOCUS, state.focus, (v) => {
+        pickRow<typeof state.focus>("star", "관심 분야", "관심 분야", FOCUS, state.focus, (v) => {
           state.focus = v;
           save();
         }, h("p", { class: "note" }, "고른 분야를 먼저 보여 드려요.")),
-        pickRow<number>("읽어 주는 빠르기", "읽기 속도", [[0.7, "천천히"], [0.85, "보통"], [1.05, "빠르게"]], state.speechRate, (v) => {
+        pickRow<number>("speak", "읽어 주는 빠르기", "읽기 속도", [[0.7, "천천히"], [0.85, "보통"], [1.05, "빠르게"]], state.speechRate, (v) => {
           state.speechRate = v;
           save();
         }, speakButton(() => "이 빠르기로 읽어 드립니다."))),
       ...familyGroup,
       ...group("관리",
-        button("매일 아침 알림 받기", openReminder, "row"),
-        row("휴대폰에 설치·업데이트", "", installBox()),
-        row("앱 알려주기", "",
+        withMark(button("매일 아침 알림 받기", openReminder, "row"), "bell"),
+        row("phone", "휴대폰에 설치·업데이트", "", installBox()),
+        row("share", "앱 알려주기", "",
           kakaoApp(),
           withIcon(button("문자로 보내기", smsApp, "btn big secondary"), "share"),
           button("다른 방법으로 공유", () => void shareApp(), "btn big secondary")),
-        button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "row"),
-        row("앱 사용 기록", "", ...usageBody()),
-        row("앱 정보·개인정보", __BUILT__.replace(/ \d+:\d+$/, ""), ...about())));
+        withMark(button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "row"), "spark"),
+        row("graph", "앱 사용 기록", "", ...usageBody()),
+        row("info", "앱 정보·개인정보", __BUILT__.replace(/ \d+:\d+$/, ""), ...about())));
   };
   const edit = (id: string | null) => {
     root.replaceChildren(

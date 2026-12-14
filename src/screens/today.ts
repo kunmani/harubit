@@ -199,14 +199,32 @@ export async function renderToday(): Promise<HTMLElement[]> {
       withIcon(button("그림으로 보내기", () => { close(); picture(); }, "btn big secondary"), "spark"));
   };
 
+  const talkLine = say.talk.replace(/^[“"]|[”"]$/g, "");
+  const part = (mark: IconName, title: string, ...nodes: HTMLElement[]) =>
+    h("section", { class: "total-part" }, h("h3", {}, icon(mark), title), ...nodes);
   const totalBody = (): HTMLElement[] => [
-    h("p", { class: "lead" }, overall.summary),
-    h("p", {}, say.why),
-    h("p", { class: "note" }, `가족에게 한마디 ${say.talk}`),
-    h("div", { class: "long" }, ...long.map((p) => h("p", {}, p))),
-    advice(overall.advice),
-    careful(overall.caution),
+    h("p", { class: "lead total-lead" }, gist),
+    h("div", { class: "guide total-guide" },
+      h("ul", {},
+        guideRow("go", "check", "해 보세요", overall.advice),
+        guideRow("stop", "warn", "조심하세요", overall.caution))),
+    part("tip", "왜 이런 날일까요", h("p", {}, say.why)),
+    part("reading", "자세한 풀이", h("div", { class: "long" }, ...long.map((p) => h("p", {}, p)))),
+    part("chat", "가족에게 한마디",
+      h("p", { class: "total-talk" }, talkLine),
+      withIcon(button("이 말 보내기", () => void share(talkLine), "btn secondary total-send"), "share")),
   ];
+  // 「더 읽기」로 올라오는 창은 점수와 결론을 그림처럼 먼저 보여 준다.
+  const openTotal = () => {
+    const words = () => `${profile.name}님의 ${dateText}. ${say.title}. ${gist} ${long.join(" ")} 해 보세요. ${overall.advice} 조심하세요. ${overall.caution}`;
+    sheet("오늘의 총운",
+      h("div", { class: `total-hero ${band(score)}` },
+        scoreRing(score, true),
+        h("div", {}, h("small", {}, dateText), h("b", {}, t.advanced.level), h("p", {}, say.title)),
+        h("img", { src: mascot.image, alt: "" })),
+      ...totalBody(),
+      talkButtons(words));
+  };
 
   const head = h("header", { class: "top" },
     h("div", {},
@@ -216,12 +234,12 @@ export async function renderToday(): Promise<HTMLElement[]> {
 
   const hero = h("section", { class: `today-hero ${band(score)}` },
     h("div", { class: "hero-score" },
-      scoreRing(score),
+      scoreRing(score, true),
       h("p", {}, h("small", {}, `${profile.name}님의 오늘 · ${streakCount}일째`), h("b", {}, t.advanced.level)),
       h("img", { src: mascot.image, alt: "", class: "mascot-img" })),
     h("h2", {}, say.title),
     h("p", { class: "total" }, h("b", {}, "총운 "), gist, " ",
-      full ? null : button("더 읽기", () => sheet("오늘의 총운", ...totalBody()), "total-more")),
+      full ? null : button("더 읽기", openTotal, "total-more")),
     h("div", { class: "guide" },
       h("ul", {},
         guideRow("go", "check", "해 보세요", say.todo),

@@ -25,7 +25,7 @@ export function swatch(color: string): HTMLCanvasElement {
 }
 
 /** 점수 고리. width는 지름에 대한 두께 비율, center는 안쪽 바탕색 */
-export function ringPaint(score: number, color: string, width: number, center?: string): HTMLCanvasElement {
+export function ringPaint(score: number, color: string, width: number, center?: string, grow = false): HTMLCanvasElement {
   const size = 240, line = size * width, r = (size - line) / 2;
   const [el, g] = canvas(size, size);
   if (!g) return el;
@@ -35,17 +35,39 @@ export function ringPaint(score: number, color: string, width: number, center?: 
     g.strokeStyle = style;
     g.stroke();
   };
-  if (center) {
-    g.beginPath();
-    g.arc(size / 2, size / 2, r, 0, Math.PI * 2);
-    g.fillStyle = center;
-    g.fill();
+  const draw = (value: number) => {
+    g.clearRect(0, 0, size, size);
+    if (center) {
+      g.beginPath();
+      g.arc(size / 2, size / 2, r, 0, Math.PI * 2);
+      g.fillStyle = center;
+      g.fill();
+    }
+    g.lineWidth = line;
+    g.lineCap = "butt";
+    arc(0, Math.PI * 2, "rgba(128,128,145,0.22)");
+    g.lineCap = "round";
+    const top = -Math.PI / 2;
+    if (value > 0) arc(top, top + (Math.PI * 2 * Math.max(0, Math.min(100, value))) / 100, color);
+  };
+  if (!grow || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    draw(score);
+    return el;
   }
-  g.lineWidth = line;
-  arc(0, Math.PI * 2, "rgba(128,128,145,0.22)");
-  g.lineCap = "round";
-  const top = -Math.PI / 2;
-  arc(top, top + (Math.PI * 2 * Math.max(0, Math.min(100, score))) / 100, color);
+  // 화면에 붙은 뒤부터 0.9초 동안 차오른다. 붙지 않으면 다 찬 그림으로 둔다.
+  draw(score);
+  let start = 0, waited = 0;
+  const frame = (now: number) => {
+    if (!el.isConnected) {
+      if (++waited < 600) requestAnimationFrame(frame);
+      return;
+    }
+    start ||= now;
+    const t = Math.min(1, (now - start) / 900);
+    draw(score * (1 - (1 - t) ** 3));
+    if (t < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
   return el;
 }
 

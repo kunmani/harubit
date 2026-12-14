@@ -3,6 +3,7 @@ import { sendFamilyCard } from "../card-image";
 import { chartFor, homeAreas, type DayRow } from "../chart";
 import { band, monthDay } from "../facts";
 import { icon, withIcon } from "../icons";
+import { BAND_COLOR, swatch } from "../paint";
 import { share } from "../share";
 import { activeProfile, localDate, state, type Profile } from "../store";
 import { softLevel } from "../text";
@@ -106,6 +107,13 @@ function togetherCard(members: Member[]): HTMLElement {
     withIcon(button("약속 날짜 보내기", () => void share(`우리 ${label(weekend)}에 같이 밥 먹을까요?`), "btn big"), "share"));
 }
 
+/** 지도 칸 색의 뜻 */
+const legend = () => h("ul", { class: "map-legend" }, ...[80, 70, 54, 43, 0].map((from) => {
+  const dot = h("i", {}, swatch(BAND_COLOR[band(from)]));
+  dot.setAttribute("aria-hidden", "true");
+  return h("li", {}, dot, `${softLevel(from)} ${from ? `${from}점~` : "~42점"}`);
+}));
+
 function mapCard(members: Member[], year: number): HTMLElement {
   const note = h("p", { class: "week-line" }, "칸을 누르면 설명이 나와요.");
   note.setAttribute("aria-live", "polite");
@@ -131,6 +139,7 @@ function mapCard(members: Member[], year: number): HTMLElement {
   const family = sums.sort((a, b) => b.low - a.low || b.sum - a.sum)[0].month;
   return card(`${year}년 우리 가족 지도`,
     h("p", { class: "best-time" }, `가족 여행이나 큰 행사는 ${family}월이 가장 좋아요.`),
+    legend(),
     table,
     note,
     withIcon(button("지도를 그림으로 보내기", () => void sendFamilyCard({
@@ -154,7 +163,9 @@ export async function renderFamily(): Promise<HTMLElement[]> {
   };
   const addMember = () => editMember(null);
   const add = withIcon(button("가족 추가", addMember, "btn family-add compact"), "friend");
-  const management = card("가족 관리", h("p", { class: "note" }, "이름을 누르면 정보를 고치거나 지울 수 있어요."), ...familyRows(editMember), add);
+  // 혼자일 때는 아래 안내 카드의 「가족 추가하기」 하나만 보인다.
+  const management = card("가족 관리", h("p", { class: "note" }, "이름을 누르면 정보를 고치거나 지울 수 있어요."), ...familyRows(editMember),
+    state.profiles.length < 2 ? null : add);
   management.classList.add("family-manage");
   root.append(management);
 

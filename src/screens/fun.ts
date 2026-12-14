@@ -103,6 +103,8 @@ async function zodiacView(): Promise<HTMLElement[]> {
   const calm = rows.every((r) => !r.samjae);
   const calmText = `앞으로 세 해는 삼재가 아니에요. 다음 삼재는 ${rows[0].next_samjae}년부터예요. 평소처럼 생활하고, 중요한 일은 사실을 확인해 천천히 진행하세요.`;
   const lines = rows.map((r) => ({
+    animal: r.year_animal,
+    tag: r.samjae ? ["care", r.samjae] : r.relation === "clash" ? ["mid", "천천히"] : r.relation ? ["good", "잘 맞는 해"] : ["mid", "무난"],
     title: `${r.year}년 ${r.year_animal}의 해${r.year === now ? " (지금)" : ""}`,
     flow: r.relation ? RELATION[r.relation] : "무난하게 내 흐름을 지키기 좋아요.",
     samjae: r.samjae ? `${r.samjae}에 해당해요. ${SAMJAE[r.samjae]}` : calm ? "" : "삼재가 아니에요.",
@@ -150,7 +152,9 @@ async function zodiacView(): Promise<HTMLElement[]> {
     h("section", { class: "hero zodiac-hero" }, zodiacPicture(rows[0].animal),
       h("div", {}, h("p", { class: "hero-title" }, `${profile.name}님의 띠`), h("p", { class: "hero-level" }, `${rows[0].animal}띠`))),
     actions(text),
-    ...lines.map((l) => card(l.title, h("p", {}, l.flow), l.samjae ? h("p", {}, l.samjae) : null)),
+    ...lines.map((l) => h("section", { class: "card zodiac-year" },
+      h("div", { class: "zodiac-year-head" }, zodiacPicture(l.animal), h("h2", {}, l.title), h("span", { class: `tag ${l.tag[0]}` }, l.tag[1])),
+      h("p", {}, l.flow), l.samjae ? h("p", {}, l.samjae) : null)),
     ...(calm ? [card("삼재", h("p", {}, calmText))] : []),
     h("p", { class: "note" }, "띠는 사주 방식(입춘 기준)으로 정합니다. 삼재는 민속 풍습이며 참고로만 보세요."),
   ];

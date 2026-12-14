@@ -22,14 +22,17 @@ function hero(name: string | null, element: ElementKey | null): HTMLElement {
   const stars = h("div", { class: "landing-stars" }, starsPaint());
   stars.setAttribute("role", "img");
   stars.setAttribute("aria-label", "내일빛 별");
+  const twinkles = h("div", { class: "landing-twinkles" }, ...Array.from({ length: 7 }, () => h("i", {})));
+  twinkles.setAttribute("aria-hidden", "true");
   return h("div", { class: "landing-main" },
+    twinkles,
     stars,
     h("p", { class: "brand" }, "내일빛"),
     name && element
       ? h("h1", {}, `${name}님,`, h("br"), "어서 오세요")
       : h("h1", {}, "미래의 ", h("em", {}, "내"), "가", h("br"), "보낸 ", h("em", {}, "빛")),
     h("p", { class: "sub" }, name && element ? "내일의 내가 보낸 빛이 기다려요" : "내일의 내가 오늘의 나에게"),
-    h("div", { class: "landing-stage" }, img));
+    h("div", { class: "landing-stage" }, h("i", { class: "landing-pool" }), img));
 }
 
 /** auto: 아무것도 누르지 않으면 저절로 넘어갈지. target이 있으면 그 탭으로 연다. */

@@ -8,8 +8,11 @@
 .row span { flex: 1; text-align: left; word-break: keep-all; overflow-wrap: break-word; }
 .row summary small { display: block; font-size: 0.74rem; font-weight: 500; color: var(--sub); line-height: 1.3; white-space: nowrap; }
 .row em { font-style: normal; font-weight: 600; font-size: 0.85rem; color: var(--sub); }
-.row summary .icon { color: var(--sub); transition: transform 0.15s; }
-.row[open] > summary .icon { transform: rotate(90deg); }
+.row summary > .icon { color: var(--sub); transition: transform 0.15s; }
+.row[open] > summary > .icon { transform: rotate(90deg); }
+.row-mark { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.65rem; background: var(--brand-soft); color: var(--brand); font-style: normal; }
+.row-mark .icon { width: 1.15rem; height: 1.15rem; }
+.label .row-mark { display: inline-grid; vertical-align: middle; margin-right: 0.6rem; }
 button.row { width: 100%; background: none; border-width: 1px 0 0; border-style: solid; border-color: var(--line); cursor: pointer; }
 button.row.add { justify-content: center; color: var(--brand); }
 .row-body { padding-bottom: 0.8rem; }

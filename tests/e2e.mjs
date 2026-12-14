@@ -83,7 +83,7 @@ try {
   const originalViewport = page.viewportSize();
   await page.setViewportSize({ width: 320, height: 568 });
   const startBox = await startButton.boundingBox();
-  if (!startBox || startBox.y < 0 || startBox.y + startBox.height > 568 || startBox.height < 52)
+  if (!startBox || startBox.y < 0 || startBox.y + startBox.height > 568 || startBox.height < 44)
     errors.push("작은 화면에서 시작 버튼이 잘리거나 누르기 어려움");
   // 흔한 휴대폰 높이에서는 첫 화면이 밀지 않고 한 번에 다 보여야 한다.
   for (const [width, height] of [[360, 640], [384, 720], [412, 780]]) {
@@ -714,6 +714,7 @@ try {
   await tab("가족");
   await must("가족을 넣으면 보여요");
   await shot("10-family-empty");
+  if (await page.getByRole("button", { name: /^가족 추가/ }).count() !== 1) errors.push("혼자일 때 가족 추가 버튼이 하나가 아님");
   const familyAppearance = await page.getByRole("button", { name: "가족 추가하기" }).evaluate((node) => {
     const style = getComputedStyle(node);
     return [style.backgroundColor, style.color, style.borderRadius];

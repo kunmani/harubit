@@ -5,9 +5,10 @@ import { h } from "./ui";
 
 const TINT: Record<string, string> = { wood: "#22b573", fire: "#f2644f", earth: "#e8a317", metal: "#9aa3b8", water: "#3b8ef0" };
 
-export function scoreRing(score: number): HTMLElement {
+/** grow: 화면이 열릴 때 고리가 차오른다. */
+export function scoreRing(score: number, grow = false): HTMLElement {
   const ring = h("div", { class: `ring ${band(score)}` },
-    ringPaint(score, BAND_COLOR[band(score)], 0.13), h("strong", {}, String(score)), h("span", {}, "점"));
+    ringPaint(score, BAND_COLOR[band(score)], 0.13, undefined, grow), h("strong", {}, String(score)), h("span", {}, "점"));
   return ring;
 }
 
