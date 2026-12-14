@@ -504,7 +504,9 @@ try {
   const sparkBars = await page.locator(".spark-bar").count();
   if (sparkBars < 6 || sparkBars > 7) errors.push(`월간 그래프 한 구간 막대 수가 다름: ${sparkBars}`);
   const barWidth = await page.locator(".spark-bar").first().evaluate((node) => node.getBoundingClientRect().width);
-  if (barWidth < 44) errors.push(`월간 그래프 누르는 폭이 좁음: ${Math.round(barWidth)}px`);
+  if (barWidth < 32) errors.push(`월간 그래프 누르는 폭이 좁음: ${Math.round(barWidth)}px`);
+  const barsCut = await page.locator(".spark").evaluate((node) => node.scrollWidth > node.clientWidth + 1);
+  if (barsCut) errors.push("월간 그래프 막대가 화면 밖으로 잘림");
   while (await page.getByRole("button", { name: "◀ 이전 7일" }).isEnabled())
     await page.getByRole("button", { name: "◀ 이전 7일" }).click();
   await page.locator(".spark-bar").first().click();

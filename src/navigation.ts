@@ -46,7 +46,7 @@ type Start = { x: number; y: number; time: number; id: number; horizontal: boole
 export function enableTabSwipes(app: HTMLElement, tabs: HTMLElement, route: () => string): void {
   let start: Start | null = null;
   let lastMove = 0;
-  const blocked = "a, input, select, textarea, summary, dialog, canvas, .deck, .fan, .scan-view.editing, .strip, .toc, [data-no-swipe]";
+  const blocked = "a, input, select, textarea, summary, dialog, canvas, .deck, .fan, .scan-view.editing, .spark, .strip, .toc, [data-no-swipe]";
   const hint = (key: TabKey, direction: "left" | "right") => {
     const link = tabs.querySelector<HTMLAnchorElement>(`a[href="#${key}"]`);
     if (!link) return;

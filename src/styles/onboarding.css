@@ -88,7 +88,7 @@
 
 /* 연도별 운세(신년 리포트) */
 .peaks { list-style: none; margin: 0; padding: 0; }
-.peaks li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 0.7rem; padding: 0.55rem 0; border-top: 1px solid var(--line); }
+.peaks li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 0.7rem; padding: 0.55rem 0; border-top: 1px solid var(--line); overflow-wrap: break-word; }
 .peaks li:first-child { border-top: 0; }
 .peaks small { display: block; font-size: 0.68rem; font-weight: 600; color: var(--sub); }
 .peak-good, .peak-care { text-align: center; font-weight: 800; line-height: 1.35; min-width: 2.8rem; }

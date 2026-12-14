@@ -193,14 +193,6 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
       bar.classList.toggle("picked", index === at);
       bar.setAttribute("aria-pressed", String(index === at));
     });
-    requestAnimationFrame(() => {
-      const selected = spark.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if (!selected || !spark.isConnected) return;
-      const graph = spark.getBoundingClientRect();
-      const bar = selected.getBoundingClientRect();
-      if (bar.left < graph.left) spark.scrollLeft -= graph.left - bar.left;
-      else if (bar.right > graph.right) spark.scrollLeft += bar.right - graph.right;
-    });
     note.show(`${monthDay(d.date)} (${d.weekday}) ${d.score}점 ${softLevel(d.score)}`, d.summary);
   };
   const drawSpark = () => {
@@ -237,7 +229,7 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   const ranges = h("div", { class: "spark-range" }, pagePrev, rangeLabel, pageNext);
   const steps = h("div", { class: "month-nav" }, button("◀ 전날", () => pick(at - 1), "btn secondary"), button("다음 날 ▶", () => pick(at + 1), "btn secondary"));
   const [best, rest] = [sorted[0], sorted[sorted.length - 1]];
-  const key = h("p", { class: "spark-key" }, "막대를 눌러 자세히 볼 수 있어요. 그래프를 좌우로 밀면 다른 날도 보여요. 별표는 가장 좋은 날, 두 줄 테두리는 오늘이에요.");
+  const key = h("p", { class: "spark-key" }, "막대를 눌러 자세히 볼 수 있어요. 다른 날은 「이전 7일·다음 7일」을 눌러 보세요. 별표는 가장 좋은 날, 두 줄 테두리는 오늘이에요.");
   drawSpark();
   pick(at);
   return card(`${month}월 점수 흐름`, ranges, spark, key, note.box, steps, h("div", { class: "facts" },

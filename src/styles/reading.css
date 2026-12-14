@@ -65,13 +65,12 @@
 .bars .current small { background: var(--brand); color: var(--on-brand); }
 .bars li > button[aria-pressed="true"] .track { outline: 3px solid var(--brand); }
 
-.spark-range { display: grid; grid-template-columns: auto 1fr auto; gap: 0.4rem; align-items: center; margin: 0.2rem 0 0.6rem; }
-.spark-range strong { text-align: center; font-size: 0.85rem; white-space: nowrap; }
+.spark-range { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; align-items: center; margin: 0.2rem 0 0.6rem; }
+.spark-range strong { grid-column: 1 / -1; order: -1; text-align: center; font-size: 0.85rem; white-space: nowrap; }
 .spark-range .btn { min-height: 2.5rem; padding-inline: 0.55rem; font-size: 0.78rem; }
 .spark {
-  display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); align-items: end; gap: 0.3rem;
-  min-width: 0; height: 7.2rem; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden;
-  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--brand) 35%, var(--line)) transparent;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 0.1rem;
+  min-width: 0; height: 7.2rem; margin-inline: -0.6rem; border-bottom: 1px solid var(--line);
 }
 .spark-bar { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.25rem; min-width: 0; height: 100%; cursor: pointer; border-radius: 0.8rem 0.8rem 0 0; }
 .spark-bar i { display: block; width: min(1.35rem, 72%); height: calc(var(--score) * 0.055rem); border-radius: 99px 99px 0 0; position: relative; overflow: hidden; }

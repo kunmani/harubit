@@ -41,8 +41,8 @@
 .today-side > .backup-line { margin-bottom: 0.2rem; }
 .diary-month-fold { margin-top: 0.8rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
 .diary-month-fold > summary { color: var(--brand); }
-.diary-month-title { display: grid; grid-template-columns: auto 1fr auto; gap: 0.4rem; align-items: center; margin: 0.45rem 0 0.7rem; }
-.diary-month-title strong { text-align: center; font-size: 0.9rem; }
+.diary-month-title { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; align-items: center; margin: 0.45rem 0 0.7rem; }
+.diary-month-title strong { grid-column: 1 / -1; order: -1; text-align: center; font-size: 0.9rem; }
 .diary-month-title .btn { padding-inline: 0.45rem; font-size: 0.72rem; }
 .diary-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.28rem; }
 .diary-weekday { color: var(--sub); font-size: 0.72rem; font-weight: 700; text-align: center; }
@@ -223,7 +223,7 @@ img[src*="/mascots/"] { border-radius: 50%; }
 .zodiac-item > summary::-webkit-details-marker { display: none; }
 .zodiac-item > summary::after { content: "+"; color: var(--brand); font-size: 1.2rem; }
 .zodiac-item[open] > summary::after { content: "−"; }
-.zodiac-list-title { min-width: 0; }
+.zodiac-list-title { min-width: 0; overflow-wrap: break-word; }
 .zodiac-list-title b, .zodiac-list-title small { display: block; }
 .zodiac-list-title small { color: var(--sub); font-size: 0.78rem; font-weight: 400; }
 .zodiac-item summary em { border-radius: 99px; padding: 0.1rem 0.45rem; background: var(--brand-soft); color: var(--brand); font-size: 0.7rem; font-style: normal; }
@@ -250,7 +250,7 @@ img[src*="/mascots/"] { border-radius: 50%; }
 .year-lore small { color: var(--sub); font-size: 0.7rem; }
 .vs .year-lore { width: 100%; padding: 0.6rem 0.45rem; text-align: left; }
 .vs .year-lore strong { font-size: 0.85rem; }
-.vs .year-lore p { display: none; }
+.vs .year-lore p, .vs .year-lore small, .vs .year-lore-label { display: none; }
 .load { margin: 0.8rem 0; text-align: center; }
 .load p { margin: 0.4rem 0 0; font-size: 0.9rem; font-weight: 700; color: var(--sub); }
 .load-bar { height: 0.7rem; overflow: hidden; border-radius: 99px; background: var(--line); }

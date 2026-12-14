@@ -296,8 +296,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
       h("small", {}, "이번 주 평균"),
       h("b", {}, `${weekAverage}점 · ${softLevel(weekAverage)}`)),
     h("div", {},
-      h("small", {}, "이번 주 흐름"),
-      h("b", {}, score >= weekAverage + 4 ? "회복 중" : score <= weekAverage - 4 ? "쉬어 갈 때" : "안정적")));
+      h("small", {}, "오늘은"),
+      h("b", {}, score >= weekAverage + 4 ? "평균보다 좋아요" : score <= weekAverage - 4 ? "평균보다 낮아요" : "평균과 비슷해요")));
   hero.append(h("details", { class: "today-trend", open: full },
     h("summary", {}, "어제·이번 주 흐름"), scoreTrend));
   // 「더 보기」 안에서 고르는 세 칸
