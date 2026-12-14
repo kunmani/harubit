@@ -42,7 +42,7 @@ function periodView(title: string, period: Period, extra: HTMLElement[] = []): H
     h("div", { class: "actions" }, speakButton(text), shareButton(text)),
     ...extra,
     whyScore(period.advanced.factors, score),
-    ...areaCards(period.areas, period.advanced.areas),
+    ...areaCards(period.areas, period.advanced.areas, true),
   ];
 }
 

@@ -66,10 +66,14 @@ const areaTitle = (a: Area, score: number | null): HTMLElement =>
   h("h2", {}, h("span", { class: "badge" }, icon(a.key as IconName)), a.label,
     score === null ? null : h("span", { class: `area-score ${band(score)}` }, `${score}점 ${softLevel(score)}`));
 
-export const areaCards = (areas: Area[], scores?: Scores): HTMLElement[] =>
+/** folded: 제목과 한 줄 요약만 보이고, 누르면 나머지가 펼쳐진다. */
+export const areaCards = (areas: Area[], scores?: Scores, folded = false): HTMLElement[] =>
   homeAreas(areas).map((a) => {
     const score = scores ? scoreOf(scores, a.key) : null;
-    return h("section", { class: `card area area-${a.key}` }, areaTitle(a, score), ...readingParts(a, score));
+    const [lead, ...rest] = readingParts(a, score);
+    return folded
+      ? h("details", { class: `card area fold area-${a.key}` }, h("summary", {}, areaTitle(a, score), lead), ...rest)
+      : h("section", { class: `card area area-${a.key}` }, areaTitle(a, score), lead, ...rest);
   });
 
 export const readingText = (title: string, head: string, areas: Area[]): string =>

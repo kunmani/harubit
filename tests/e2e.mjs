@@ -501,6 +501,9 @@ try {
   await page.getByRole("button", { name: "이번 달", exact: true }).click();
   await must("점수 흐름");
   await must("쉽게 풀면");
+  if ((await page.locator("#app details.area.fold:not([open])").count()) !== 5) errors.push("이번 달 분야별 풀이가 접혀 있지 않음");
+  await page.locator("#app details.area.fold > summary").first().click();
+  if (!(await page.locator("#app details.area.fold[open] .long").first().isVisible())) errors.push("분야별 풀이가 펼쳐지지 않음");
   const sparkBars = await page.locator(".spark-bar").count();
   if (sparkBars < 6 || sparkBars > 7) errors.push(`월간 그래프 한 구간 막대 수가 다름: ${sparkBars}`);
   const barWidth = await page.locator(".spark-bar").first().evaluate((node) => node.getBoundingClientRect().width);

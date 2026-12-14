@@ -99,12 +99,15 @@ async function zodiacView(): Promise<HTMLElement[]> {
   }
   const now = beforeSpring ? calendarYear - 1 : calendarYear;
   const rows = await Promise.all([now, now + 1, now + 2].map((year) => call<Zodiac>("zodiac", { birth: birthOf(profile), year })));
+  // 세 해 모두 삼재가 아니면 같은 말을 해마다 되풀이하지 않고 아래에 한 번만 적는다.
+  const calm = rows.every((r) => !r.samjae);
+  const calmText = `앞으로 세 해는 삼재가 아니에요. 다음 삼재는 ${rows[0].next_samjae}년부터예요. 평소처럼 생활하고, 중요한 일은 사실을 확인해 천천히 진행하세요.`;
   const lines = rows.map((r) => ({
     title: `${r.year}년 ${r.year_animal}의 해${r.year === now ? " (지금)" : ""}`,
     flow: r.relation ? RELATION[r.relation] : "무난하게 내 흐름을 지키기 좋아요.",
-    samjae: r.samjae ? `${r.samjae}에 해당해요. ${SAMJAE[r.samjae]}` : `삼재가 아니에요. 다음 삼재는 ${r.next_samjae}년부터예요. 평소처럼 생활하고, 중요한 일은 사실을 확인해 천천히 진행하세요.`,
+    samjae: r.samjae ? `${r.samjae}에 해당해요. ${SAMJAE[r.samjae]}` : calm ? "" : "삼재가 아니에요.",
   }));
-  const text = () => [`${profile.name}님은 ${rows[0].animal}띠.`, ...lines.map((l) => `${l.title}. ${l.flow} ${l.samjae}`)].join("\n");
+  const text = () => [`${profile.name}님은 ${rows[0].animal}띠.`, ...lines.map((l) => `${l.title}. ${l.flow} ${l.samjae}`.trim()), ...(calm ? [calmText] : [])].join("\n");
   type View = "mine" | "all" | "samjae";
   const body = h("div", { class: "zodiac-content" });
   let view: View = "mine";
@@ -147,7 +150,8 @@ async function zodiacView(): Promise<HTMLElement[]> {
     h("section", { class: "hero zodiac-hero" }, zodiacPicture(rows[0].animal),
       h("div", {}, h("p", { class: "hero-title" }, `${profile.name}님의 띠`), h("p", { class: "hero-level" }, `${rows[0].animal}띠`))),
     actions(text),
-    ...lines.map((l) => card(l.title, h("p", {}, l.flow), h("p", {}, l.samjae))),
+    ...lines.map((l) => card(l.title, h("p", {}, l.flow), l.samjae ? h("p", {}, l.samjae) : null)),
+    ...(calm ? [card("삼재", h("p", {}, calmText))] : []),
     h("p", { class: "note" }, "띠는 사주 방식(입춘 기준)으로 정합니다. 삼재는 민속 풍습이며 참고로만 보세요."),
   ];
   const allView = () => [

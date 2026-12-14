@@ -106,7 +106,7 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
           ...longReading(a.key, a.shipsin, null).map((t) => h("p", {}, t)),
           h("p", { class: "tip-line" }, h("b", {}, "해 보세요 "), a.reading.advice)))))),
     whyScore(y.advanced.factors, y.advanced.score),
-    ...areaCards(y.areas, y.advanced.areas),
+    ...areaCards(y.areas, y.advanced.areas, true),
     h("section", { class: "card keep" },
       h("h2", {}, "리포트 간직하기"),
       withIcon(button("한 장 그림으로 보내기", picture, "btn big"), "spark"),
