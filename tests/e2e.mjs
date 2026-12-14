@@ -1090,10 +1090,15 @@ try {
     const s = JSON.parse(localStorage.getItem("fortune.state.v1"));
     s.depth = "full";
     delete s.shortToday;
+    s.theme = "dark";
+    delete s.brightOnce;
     localStorage.setItem("fortune.state.v1", JSON.stringify(s));
   });
   await page.goto(url + "#today");
   await page.reload();
+  // 저장돼 있던 「어둡게」는 업데이트 뒤 한 번 「밝게」로 돌아온다.
+  if (await page.evaluate(() => document.documentElement.dataset.theme) !== "light")
+    errors.push("예전 화면 색이 「밝게」로 돌아오지 않음");
   await page.getByRole("button", { name: "빛 받기" }).click();
   await page.getByRole("button", { name: "이번 주·자세히" }).waitFor({ timeout: 60000 });
 

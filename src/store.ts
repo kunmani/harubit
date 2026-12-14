@@ -49,6 +49,8 @@ export type State = {
   depth: "full" | "short";
   /** 예전 기본값(자세히)이 남은 휴대폰을 한 번 간단히로 되돌렸는지 */
   shortToday: boolean;
+  /** 저장돼 있던 화면 색(어둡게·휴대폰 따라)을 한 번 「밝게」로 되돌렸는지 */
+  brightOnce: boolean;
   /** 오늘 뽑은 타로: "장수:주제" → 카드 */
   draws: { date: string; byKey: Record<string, TarotCard[]> };
   diary: Diary;
@@ -84,6 +86,7 @@ const DEFAULTS: State = {
   theme: "light",
   depth: "short",
   shortToday: true,
+  brightOnce: true,
   draws: { date: "", byKey: {} },
   diary: {},
   cookies: {},
@@ -202,6 +205,8 @@ function recover(saved: unknown): State {
   if (saved.discoveries === undefined) next.discoveries = {};
   else if (isDiscoveryMap(saved.discoveries)) next.discoveries = saved.discoveries;
   else storageRecovered = true;
+  // 모든 휴대폰의 화면 색을 한 번만 「밝게」로 되돌린다. 그 뒤에 설정에서 고른 값은 지킨다.
+  if (saved.brightOnce !== true) next.theme = "light";
   // 예전 기본(자세히)을 한 번만 간단히로 옮긴다. 옮긴 뒤에는 설정에서 고른 값을 지킨다.
   if (!next.shortToday) {
     next.depth = DEFAULTS.depth;
