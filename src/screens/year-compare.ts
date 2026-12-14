@@ -6,7 +6,7 @@ import { scoreRing } from "../graphics";
 import { icon, type IconName } from "../icons";
 import { activeProfile, type Profile } from "../store";
 import { FACTOR_NAMES, softLevel } from "../text";
-import { card, field, h, select, shareButton, speakButton, stopSpeaking } from "../ui";
+import { card, field, h, select, stopSpeaking, talkButtons } from "../ui";
 import { yearBanner } from "../zodiac";
 import { advice } from "./today-detail";
 
@@ -181,7 +181,7 @@ function result(name: string, a: Year, b: Year): HTMLElement[] {
       yearBanner(y.year), h("h2", {}, `${y.year}년`), scoreRing(y.score), h("p", { class: "vs-level" }, softLevel(y.score))))),
     card("한눈에 보면", h("p", { class: "lead" }, verdict),
       ...points.map(([title, value]) => h("p", {}, h("b", {}, `${title}: `), value))),
-    h("div", { class: "actions" }, speakButton(text), shareButton(text)),
+    talkButtons(text),
     reasonCard(a, b),
     overallCard(a, b),
     ...a.areas.map((from, i) => areaCard(a, b, from, b.areas[i])),

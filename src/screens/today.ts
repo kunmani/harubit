@@ -20,7 +20,7 @@ import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
 import { reportYear } from "./newyear";
 import { openReading } from "./reading";
 import { advice, extraCards, hoursCard, luckyCard, weekCard, type Lunar } from "./today-detail";
-import { button, card, choices, FOCUS, h, settingsLink, sheet, speakButton, toast, whoPicker } from "../ui";
+import { button, card, choices, FOCUS, h, settingsLink, sheet, toast, whoPicker, talkButtons } from "../ui";
 
 export { advice, skyIcon } from "./today-detail";
 
@@ -226,14 +226,14 @@ export async function renderToday(): Promise<HTMLElement[]> {
       h("ul", {},
         guideRow("go", "check", "해 보세요", say.todo),
         guideRow("stop", "warn", "조심하세요", say.avoid)),
-      h("div", { class: "actions" }, speakButton(text), withIcon(button("보내기", send, "btn secondary"), "share"))));
+      talkButtons(text, withIcon(button("가족에게 보내기", send, "btn secondary"), "share"))));
 
   // 덕담은 앱을 연 날 처음 한 번 아래에서 올라온다. 다시 보려면 「더 보기」.
   const wishes = greeting(profile.name, t.date, seasons, chart.yong);
   const wishBody = (): HTMLElement[] => [
     ...wishes.map((line) => h("p", { class: "wish-line" }, line)),
-    speakButton(() => wishes.join("\n")),
-  ].filter((node): node is HTMLElement => !!node);
+    talkButtons(() => wishes.join("\n")),
+  ];
   if (state.greetingShown !== localDate()) {
     state.greetingShown = localDate();
     save();

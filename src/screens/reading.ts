@@ -1,7 +1,7 @@
 import { chartFor, type Chart, type Period } from "../chart";
 import { activeProfile, localDate, type Profile } from "../store";
 import { band, fact, monthDay } from "../facts";
-import { button, card, h, segmented, shareButton, speakButton, stopSpeaking } from "../ui";
+import { button, card, h, segmented, stopSpeaking, talkButtons } from "../ui";
 import { chartNote } from "../graphics";
 import { BAND_COLOR, swatch } from "../paint";
 import { softLevel } from "../text";
@@ -39,7 +39,7 @@ function periodView(title: string, period: Period, extra: HTMLElement[] = []): H
     card("쉽게 풀면",
       h("p", { class: "lead" }, period.insight.tone_text),
       period.insight.branch_text ? h("p", {}, period.insight.branch_text) : null),
-    h("div", { class: "actions" }, speakButton(text), shareButton(text)),
+    talkButtons(text),
     ...extra,
     whyScore(period.advanced.factors, score),
     ...areaCards(period.areas, period.advanced.areas, true),
@@ -83,7 +83,7 @@ function weekView(c: Chart, who: string): HTMLElement[] {
   return [
     card("이번 주 흐름", h("p", { class: "lead" }, summary), columns),
     goodDayButton(),
-    h("div", { class: "actions" }, speakButton(text), shareButton(text)),
+    talkButtons(text),
     h("section", { class: "card week-detail" }, h("ul", { class: "weeklist" }, ...rows)),
   ];
 }
@@ -150,7 +150,7 @@ function body(profile: Profile, c: Chart): HTMLElement[] {
     return [
       lifeGraphCard(profile, c),
       card("타고난 성향", h("p", {}, c.life_un.intro)),
-      h("div", { class: "actions" }, speakButton(text), shareButton(text)),
+      talkButtons(text),
       ...areaCards(c.life_un.areas),
       card("10년마다 바뀌는 흐름", ...c.life_un.daewoon_story.map((s, i) => {
         const { age, score } = c.life_graph[i];

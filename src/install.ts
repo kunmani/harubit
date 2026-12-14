@@ -1,5 +1,5 @@
 /** 「휴대폰에 설치하기」 — 기종과 브라우저를 알아보고, 할 수 있는 방법을 알려 준다. */
-import { leaveKakao } from "./handoff";
+import { leave } from "./handoff";
 import { share } from "./share";
 import { withIcon } from "./icons";
 import { button, h, tile } from "./ui";
@@ -44,8 +44,7 @@ const appUrl = () => new URL("./", document.baseURI).href;
 /** 카카오톡 같은 앱 안의 화면에서는 설치할 수 없어 바깥 브라우저로 연다. */
 function openOutside({ os, inApp }: Device): void {
   const url = appUrl();
-  if (inApp === "kakao") leaveKakao();
-  else if (os === "android") location.href = `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=com.android.chrome;end`;
+  if (inApp === "kakao" || os === "android") leave();
   else void share("Safari에서 열어 주세요.", url);
 }
 
@@ -75,6 +74,12 @@ export function installBox(compact = false): HTMLElement {
         : "밖의 브라우저에서 열리면 「설치하기」를 눌러 주세요."),
         ...steps("화면이 넘어가지 않으면 오른쪽 위나 아래의 메뉴를 누르세요.",
           os === "ios" ? "「Safari로 열기」를 누르세요." : "「다른 브라우저로 열기」를 누르세요."));
+    }
+    // 삼성 인터넷으로 설치한 앱은 열 때마다 크롬으로 넘어가므로, 처음부터 크롬에서 설치하게 한다.
+    // 「stay」는 크롬이 없어 되돌아온 주소라 그대로 설치한다.
+    if (os === "android" && /SamsungBrowser/.test(navigator.userAgent) && !marked() && !installed() && !new URLSearchParams(location.search).has("stay")) {
+      leave();
+      return show(h("p", {}, "크롬에서 열리면 「설치하기」를 눌러 주세요. 그래야 밝은 색 그대로 보여요."));
     }
     if (marked() || installed()) {
       status.textContent = "최신 화면을 확인하는 중이에요. 잠시만 기다려 주세요…";

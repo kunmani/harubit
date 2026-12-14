@@ -10,7 +10,7 @@ import { drawingView } from "../drawing";
 import { icon, withIcon } from "../icons";
 import { LINE_KEYS, smooth, suggest, warmPalm, type LineKey } from "../palm-lines";
 import { activeProfile, DISCOVERY_MAX, localDate, newId, save, state, type Discovery, type Profile } from "../store";
-import { button, card, choices, h, shareButton, toast } from "../ui";
+import { button, card, choices, h, toast, talkButtons } from "../ui";
 import { track } from "../usage";
 import { loadPhoto, readFace, readHand, warmVision, type HandScan, type Kind } from "../vision";
 import { basicInfo, fold, photoInput, privacyNote } from "./me-ui";
@@ -39,11 +39,12 @@ function place(ctx: Ctx, ...nodes: (Node | null)[]): void {
 
 function actions(ctx: Ctx, record: Discovery): HTMLElement {
   const label = titleOf(record);
-  return h("div", { class: "actions discovery-result-actions" },
-    shareButton(() => `${record.title}\n${record.text}\n내일빛에서 재미로 살펴본 ${label} 결과예요.`),
-    withIcon(button("그림으로 보내기", () => void sendDiscoveryCard({
+  const words = () => `${record.title}\n${record.text}\n내일빛에서 재미로 살펴본 ${label} 결과예요.`;
+  return h("div", { class: "discovery-result-actions" },
+    talkButtons(words),
+    h("div", { class: "actions" }, withIcon(button("그림으로 보내기", () => void sendDiscoveryCard({
       profileName: ctx.profile.name, title: record.title, text: record.text, mascotImage: ctx.mine.image, mascotName: ctx.mine.name, label,
-    }), "btn secondary"), "spark"));
+    }), "btn secondary"), "spark")));
 }
 
 function store(ctx: Ctx, kind: Discovery["kind"], reading: Reading, extra: Partial<Discovery>): Discovery {

@@ -6,7 +6,7 @@ import { sendMatchCard } from "../card-image";
 import { icon, withIcon, type IconName } from "../icons";
 import { dreamView } from "./dream";
 import { activeProfile, localDate, state } from "../store";
-import { button, card, choices, field, h, select, shareButton, speakButton, stopSpeaking, toast } from "../ui";
+import { button, card, choices, field, h, select, stopSpeaking, toast, talkButtons } from "../ui";
 import { renderTarot } from "./tarot";
 import { SAMJAE_LABELS, samjaeOf, zodiacPicture, ZODIAC_ANIMALS, ZODIAC_INFO } from "../zodiac";
 
@@ -15,7 +15,7 @@ let tab: Tab = "zodiac";
 const MENU: [Tab, IconName, string][] = [["zodiac", "zodiac", "띠·삼재"], ["dream", "dream", "꿈해몽"], ["match", "match", "궁합"], ["tarot", "tarot", "타로"]];
 
 const actions = (text: () => string) =>
-  h("div", { class: "actions" }, speakButton(text), shareButton(text));
+  talkButtons(text);
 
 function matchView(): HTMLElement[] {
   if (state.profiles.length < 2)

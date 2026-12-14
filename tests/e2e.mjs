@@ -85,6 +85,12 @@ try {
   const startBox = await startButton.boundingBox();
   if (!startBox || startBox.y < 0 || startBox.y + startBox.height > 568 || startBox.height < 52)
     errors.push("작은 화면에서 시작 버튼이 잘리거나 누르기 어려움");
+  // 흔한 휴대폰 높이에서는 첫 화면이 밀지 않고 한 번에 다 보여야 한다.
+  for (const [width, height] of [[360, 640], [384, 720], [412, 780]]) {
+    await page.setViewportSize({ width, height });
+    const over = await page.locator(".landing").evaluate((n) => n.scrollHeight - n.clientHeight);
+    if (over > 0) errors.push(`첫 화면 아래 잘림 ${width}x${height}: ${over}px`);
+  }
   await page.setViewportSize(originalViewport);
   await page.getByRole("button", { name: "업데이트하기" }).waitFor();
   if (await page.locator("#app").evaluate((node) => getComputedStyle(node).touchAction) !== "pan-y")
@@ -1011,7 +1017,7 @@ try {
   const [image] = await Promise.all([
     page.waitForEvent("download"),
     page.evaluate(() => { navigator.canShare = () => false; })
-      .then(() => page.getByRole("button", { name: "보내기", exact: true }).click())
+      .then(() => page.getByRole("button", { name: "가족에게 보내기", exact: true }).first().click())
       .then(() => page.getByRole("button", { name: "그림으로 보내기", exact: true }).click()),
   ]);
   await image.saveAs(`${shots}/card.png`);

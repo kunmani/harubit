@@ -1,6 +1,5 @@
 /** 시작 화면 — 별빛이 지평선에 선 캐릭터에게 내려오는 첫 장. 누를 것은 크게 두세 개만. */
 import { ELEMENTS, mascotOf, type ElementKey } from "../character";
-import { chromeButton } from "../chrome";
 import { leaveButton } from "../handoff";
 import { icon } from "../icons";
 import { installBox } from "../install";
@@ -70,7 +69,7 @@ export function landing(onStart: (target?: string) => void, auto = false): HTMLE
     button("빛 받기", () => start(), "btn big start"),
     recommended ? button(`자주 본 「${recommended.label}」 바로 열기`, () => start(recommended.key), "btn text recommended-tab") : null,
     install ? h("div", { class: "more" }, install) : null,
-    leaveButton("btn text to-chrome") ?? chromeButton("btn text to-chrome"),
+    leaveButton("btn text to-chrome"),
     h("p", { class: "privacy" }, icon("lock"), "입력한 정보는 이 휴대폰에만 저장됩니다."));
   // 버튼과 설치 안내를 뺀 빈 곳은 어디를 눌러도 시작한다.
   screen.addEventListener("click", (e) => {

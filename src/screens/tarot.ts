@@ -1,7 +1,7 @@
 import { call } from "../engine";
 import { icon, withIcon } from "../icons";
 import { localDate, save, state, type TarotCard } from "../store";
-import { button, card, choices, h, shareButton, speakButton, toast } from "../ui";
+import { button, card, choices, h, toast, talkButtons } from "../ui";
 import { advice } from "./today";
 
 const TOPICS: [string, string][] = [["오늘 하루", "오늘 하루"], ["건강", "건강"], ["금전", "금전"], ["인간관계", "가족·사람"], ["선택·결정", "선택"]];
@@ -208,7 +208,7 @@ function view(root: HTMLElement, fresh = false): void {
   const text = () => [`타로, ${topic}.`, ...cards.map((c) => `${count > 1 ? `${c.position}: ` : ""}${c.name}. ${c.summary} ${c.advice}`)].join("\n");
   root.replaceChildren(...pickers,
     ...(count === 3 ? spreadView(cards, fresh) : singleView(cards[0], fresh)),
-    h("div", { class: "actions" }, speakButton(text), shareButton(text)),
+    talkButtons(text),
     h("p", { class: "note" }, "같은 주제는 하루에 한 번 뽑습니다. 재미로 보는 안내이며 건강·투자 결정은 전문가와 상의하세요."));
 }
 

@@ -1,5 +1,6 @@
 /**
- * 카카오톡 안의 화면에서 열면 바깥 브라우저(안드로이드는 크롬, 아이폰은 Safari)로 넘긴다.
+ * 안드로이드에서 크롬이 아닌 곳(삼성 인터넷, 카카오톡 안의 화면 등)으로 열면 크롬으로 넘긴다.
+ * 아이폰은 카카오톡 안의 화면일 때만 Safari로 넘긴다. 삼성 인터넷은 다크 모드가 앱 색을 바꾼다.
  * 저장소는 브라우저마다 따로라서 넣어 둔 정보는 주소의 # 뒤에 실어 보낸다. # 뒤는 서버로 전송되지 않는다.
  */
 import { importBackup } from "./backup";
@@ -30,29 +31,56 @@ function packed(): string {
   return MOVE + (full.length <= MAX ? full : encode({ ...data, diary: {}, discoveries: {}, noDiary: true }));
 }
 
-/** 카카오톡 안의 화면이고 휴대폰일 때만 true */
-export function inKakao(): boolean {
-  const { os, inApp } = device();
-  return inApp === "kakao" && os !== "other";
+const TAPPED = "harubit2.tapped";
+/** 안드로이드에서 크롬인 척하는 다른 브라우저와 앱 안의 화면 */
+const NOT_CHROME = /SamsungBrowser|EdgA|Whale|OPR|Firefox|MiuiBrowser|YaBrowser|UCBrowser|KAKAOTALK|NAVER|DaumApps|Instagram|FBAN|FBAV|Line\/|; wv\)/i;
+
+/** 지금 화면이 다른 브라우저로 옮겨야 하는 곳인지 */
+export function outsideChrome(ua = navigator.userAgent): boolean {
+  const { os, inApp } = device(ua);
+  if (os === "android") return !/Chrome\//.test(ua) || NOT_CHROME.test(ua);
+  return os === "ios" && inApp === "kakao";
 }
 
-export function leaveKakao(): void {
-  const url = new URL("./", document.baseURI).href + packed();
-  location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
+export function leave(): void {
+  const base = new URL("./", document.baseURI).href;
+  const url = base + packed();
+  if (device().os !== "android") {
+    location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
+    return;
+  }
+  // 크롬이 없는 휴대폰은 「stay」를 붙인 주소로 돌아와 그대로 쓴다.
+  location.href = `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(`${base}?stay=1`)};end`;
 }
 
-/** 링크를 열자마자 한 번만 넘긴다. 되돌아온 사람은 그대로 쓸 수 있다. */
+/**
+ * 링크를 열자마자 넘긴다. 넘어가지 못해 돌아온 경우와 홈 화면에 설치해 연 앱은 그대로 둔다.
+ * 다만 삼성 인터넷으로 설치한 앱은 「밝게」를 골라도 어둡게 보여서 함께 넘긴다.
+ */
 export function autoLeave(): void {
-  if (!inKakao() || sessionStorage.getItem(TRIED)) return;
+  if (!outsideChrome()) return;
+  if (matchMedia("(display-mode: standalone)").matches && !/SamsungBrowser/.test(navigator.userAgent)) return;
+  if (new URLSearchParams(location.search).has("stay")) sessionStorage.setItem(TAPPED, "1");
+  if (sessionStorage.getItem(TRIED) || sessionStorage.getItem(TAPPED)) return;
   sessionStorage.setItem(TRIED, "1");
   // 화면이 다 뜨기 전에 넘기면 넘어가지 않았을 때 화면이 덜 그려진 채 남는다.
-  if (document.readyState === "complete") leaveKakao();
-  else addEventListener("load", () => setTimeout(leaveKakao, 300), { once: true });
+  if (document.readyState === "complete") leave();
+  else addEventListener("load", () => setTimeout(leave, 300), { once: true });
+  // 누르지 않은 이동은 막는 브라우저가 있어, 화면에 남아 있으면 처음 누를 때 한 번 더 넘긴다.
+  const again = () => {
+    if (sessionStorage.getItem(TAPPED)) return;
+    sessionStorage.setItem(TAPPED, "1");
+    leave();
+  };
+  addEventListener("click", again, { capture: true, once: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) sessionStorage.setItem(TAPPED, "1"); // 넘어간 것이다.
+  }, { once: true });
 }
 
 /** 저절로 넘어가지 않았을 때 누르는 버튼 */
 export const leaveButton = (cls: string): HTMLButtonElement | null =>
-  inKakao() ? button(device().os === "android" ? "크롬으로 열기" : "Safari로 열기", leaveKakao, cls) : null;
+  outsideChrome() ? button(device().os === "android" ? "크롬으로 열기" : "Safari로 열기", leave, cls) : null;
 
 /** 넘겨받은 정보를 저장한다. 이미 넣어 둔 가족이 있으면 덮어쓰지 않는다. */
 export async function receive(): Promise<void> {

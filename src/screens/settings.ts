@@ -1,5 +1,5 @@
 import { BACKUP_MAX_BYTES, exportBackup, importBackup } from "../backup";
-import { chromeButton } from "../chrome";
+import { leaveButton } from "../handoff";
 import { icon, withIcon } from "../icons";
 import { kakaoApp } from "../kakao";
 import { installBox } from "../install";
@@ -144,7 +144,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           state.theme = v;
           save();
           applyAppearance();
-        }, h("p", { class: "note" }, "「밝게」인데도 어둡게 보이면 인터넷 앱이 색을 바꾸는 거예요. 삼성 인터넷은 메뉴(≡) → 설정에서 「다크 모드」를 꺼 주세요."), chromeButton("btn big secondary")),
+        }, h("p", { class: "note" }, "「밝게」인데도 어둡게 보이면 인터넷 앱이 색을 바꾸는 거예요. 삼성 인터넷은 메뉴(≡) → 설정에서 「다크 모드」를 꺼 주세요."), leaveButton("btn big secondary")),
         pickRow<typeof state.swipeSensitivity>("손짓 움직임", "손짓 민감도", [["roomy", "넉넉하게"], ["normal", "보통"], ["quick", "빠르게"]], state.swipeSensitivity, (v) => {
           state.swipeSensitivity = v;
           save();
