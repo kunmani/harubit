@@ -339,6 +339,9 @@ section.tarot { overflow: hidden; }
 .vs, .vs-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
 .vs .card { display: flex; flex-direction: column; align-items: center; padding: 0.9rem 0.4rem; text-align: center; }
 .vs h2 { margin: 0 0 0.5rem; }
+.vs-area > summary .tag { display: inline-block; }
+.vs-year { margin: 0.8rem 0 0.2rem; font-weight: 800; color: var(--sub); }
+.vs-more > summary { color: var(--brand); font-weight: 700; }
 .vs-level { margin: 0.5rem 0 0; font-weight: 800; color: var(--brand); word-break: keep-all; }
 .vs-pick select { width: 100%; min-width: 0; padding-inline: 0.5rem 0; }
 span.map-cell { display: flex; align-items: center; justify-content: center; cursor: default; }

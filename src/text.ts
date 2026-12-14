@@ -269,6 +269,7 @@ export const dayLine = (score: number, date: string): string => {
 export const FACTOR_NAMES: Record<string, string> = {
   "기본 점수": "누구나 시작하는 점수", "천간 기운": "겉으로 오는 기운", "지지 기운": "바탕에 깔린 기운",
   "천간 십신": "겉의 일과 사람", "지지 십신": "속의 일과 사람", "원국 강약": "타고난 힘의 세기", "현재 대운": "요즘 10년의 흐름",
+  "일지 합": "나와 어울리는 기운", "일지 충": "나와 부딪히는 기운", "점수 범위": "점수 범위에 맞춤", "충 상한": "부딪힐 때의 점수 한도",
 };
 export const factorText = (label: string, impact: number): string =>
   label === "기본 점수" ? "여기에서 더하고 뺍니다." : impact > 0 ? "나에게 힘을 보태 줍니다." : "조금 부담이 되는 쪽입니다.";

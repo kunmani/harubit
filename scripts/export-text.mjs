@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const files = [
-  "src/headline.ts", "src/text.ts", "src/text-more.ts", "src/detail-text.ts", "src/mytype.ts",
+  "src/headline.ts", "src/text.ts", "src/text-more.ts", "src/detail-text.ts", "src/compare-text.ts", "src/mytype.ts",
   "src/discovery-text.ts", "src/dream-data.ts", "py/fortune_core/saju_fortune_text.py",
 ];
 const cell = (v) => `"${String(v).replaceAll('"', '""')}"`;

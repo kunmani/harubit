@@ -5,6 +5,7 @@ const files = [
   "src/text.ts",
   "src/text-more.ts",
   "src/detail-text.ts",
+  "src/compare-text.ts",
   "src/headline.ts",
   "src/greeting.ts",
   "src/mytype.ts",
