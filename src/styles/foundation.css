@@ -97,6 +97,9 @@ button.btn.talk, .actions.talk-pair > button.btn.talk { min-height: 2.1rem; padd
 .choices[aria-label="재미 메뉴"] .icon { width: 1.6rem; height: 1.6rem; }
 :root[data-size="xlarge"] .choices[aria-label="재미 메뉴"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
+/* 카드 밖에 놓인 선택 칩은 바탕과 구분되도록 흰 칸으로 */
+.choices:not(.card .choices, .group .choices, .seg, [aria-label="재미 메뉴"]) .choice:not([aria-pressed="true"]) { background: var(--card); box-shadow: var(--shadow); }
+
 .field { display: block; margin: 0.8rem 0; }
 .field > span, .label { display: block; font-weight: 700; font-size: 0.85rem; margin: 0.7rem 0 0.3rem; }
 select, input[type="text"], input[type="time"] { width: 100%; min-height: 3.1rem; background: var(--soft); border: 2px solid transparent; border-radius: var(--r-m); padding: 0.3rem 0.9rem; }
