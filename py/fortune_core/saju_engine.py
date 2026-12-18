@@ -19,11 +19,11 @@ from fortune_core.saju_analysis import (
     _period_advanced,
     _score_year_months,
     _sewoon_rows,
-    _sinsal_rows,
     _today_block,
     _year_block,
     _year_name,
 )
+from fortune_core.sinsal_explain import sinsal_rows
 from fortune_core.saju_birth import solar_from_lunar, to_standard_time
 from fortune_core.saju_cities import CITY_LONGITUDES, DEFAULT_CITY, resolve_city_name
 from fortune_core.saju_fortune import (
@@ -191,6 +191,7 @@ def compute_saju(
     shipsin_stem, shipsin_branch, unseong = _natal_shipsin_unseong(analysis)
 
     pillars = _natal_pillars(saju, hour_unknown)
+    sinsal = sinsal_rows(saju, hour_unknown)
     ohaeng_counts = _ohaeng_balance_counts(pillars)
 
     today = now.date()
@@ -284,7 +285,8 @@ def compute_saju(
         "day_master": master,
         "shipsin": {"stem": shipsin_stem, "branch": shipsin_branch},
         "sibiunseong": unseong,
-        "sinsal": _sinsal_rows(analysis),
+        "sinsal": sinsal["items"],
+        "sinsal_unchecked": sinsal["unchecked"],
         "gyeokguk": _gyeokguk_payload(jg),
         "yongsin": _yongsin_payload(ys),
         "hapchung": _hapchung(saju),

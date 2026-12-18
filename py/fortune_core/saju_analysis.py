@@ -7,7 +7,6 @@ from datetime import date, datetime
 from typing import Any
 
 from fortune_core.saju_fortune import (
-    SINSAL_NOTE,
     build_area_fortune,
     build_daily_insight,
     build_period_analysis,
@@ -76,28 +75,6 @@ def _natal_shipsin_unseong(
     )
     unseong = {_pos_key(pos): _stage_entry(item) for pos, item in (analysis.sibiunseong or {}).items()}
     return stem, branch, unseong
-
-
-def _sinsal_rows(analysis: Any) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
-    for det in analysis.sinsal or []:
-        s = det.sinsal
-        kind = getattr(s, "value", None)
-        kind_label = ""
-        if isinstance(kind, tuple) and len(kind) >= 4:
-            k = kind[2]
-            kind_label = getattr(k, "value", str(k)) if k is not None else ""
-        locs = [str(getattr(loc, "value", loc)) for loc in (det.locations or ())]
-        label = _enum_label(s)
-        rows.append(
-            {
-                **label,
-                "kind": kind_label,
-                "desc": SINSAL_NOTE.get(str(label.get("hangul") or ""), "전통적으로 붙이는 이름 가운데 하나입니다."),
-                "locations": locs,
-            }
-        )
-    return rows
 
 
 def _hapchung(saju: Any) -> dict[str, list[dict[str, Any]]]:

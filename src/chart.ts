@@ -34,7 +34,8 @@ export type Chart = {
   life_un: { intro: string; areas: Area[]; daewoon_story: { age_label: string; shipsin: string; summary: string; advice: string }[] };
   month_calendar: { days: DayRow[] };
   readings: { ilgan: string; pillar_notes: { title: string; meaning: string; items: { label: string; term: string; text: string }[] }[] };
-  sinsal: { hangul: string; desc: string; locations: string[] }[];
+  sinsal: SinsalRow[];
+  sinsal_unchecked: string[];
   hapchung: Record<"hap" | "chung_hyung", { kind: { hangul: string }; members: string }[]>;
   ohaeng_balance: { items: { element: string; count: number }[]; tips: string[] };
 };
@@ -95,3 +96,9 @@ export const homeAreas = (areas: Area[]) =>
   // 관심 분야를 골랐으면 맨 앞에 둔다.
   [...HOME_AREAS].sort((a, b) => Number(b === state.focus) - Number(a === state.focus))
     .map((key) => areas.find((a) => a.key === key)).filter((a): a is Area => !!a);
+
+/** 신살 한 줄: tone은 help(도움 쪽) / both(힘과 주의가 함께) / care(살펴 두면 좋은 쪽) */
+export type SinsalRow = {
+  hangul: string; hanja: string; tone: "help" | "both" | "care"; nick: string; desc: string; tip: string;
+  why: string[]; locations: string[]; spots: { pillar: "year" | "month" | "day" | "hour"; part: "stem" | "branch" }[];
+};

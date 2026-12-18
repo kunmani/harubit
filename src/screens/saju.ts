@@ -9,6 +9,7 @@ import { withIcon } from "../icons";
 import { activeProfile } from "../store";
 import { luckyOf } from "../lucky";
 import { fillCard } from "./fill";
+import { sinsalCard } from "./sinsal";
 import { button, card, h } from "../ui";
 
 const HAPCHUNG: Record<string, string> = {
@@ -208,9 +209,7 @@ export function sajuView(c: Chart): HTMLElement[] {
     card("글자끼리의 관계 (합·충)", ...(relations.length
       ? relations.map((r) => h("p", {}, h("b", {}, `${r.members} ${r.kind.hangul}: `), HAPCHUNG[r.kind.hangul] ?? "특별히 눈여겨보는 짝이에요."))
       : [h("p", {}, "눈에 띄는 합이나 충이 없어요.")])),
-    card("신살 (옛 이름으로 본 특징)",
-      ...(c.sinsal.length ? c.sinsal.map((s) => h("details", {}, h("summary", {}, `${s.hangul} · ${s.locations.join(", ")}`), h("p", {}, s.desc))) : [h("p", {}, "해당하는 신살이 없어요.")]),
-      h("p", { class: "note" }, "신살은 전통적으로 붙인 이름이며 좋고 나쁨을 정해 주지 않습니다.")),
+    sinsalCard(c),
     card("용어 풀이", ...GROUPS.map(([title, terms]) =>
       h("details", {},
         h("summary", {}, title),

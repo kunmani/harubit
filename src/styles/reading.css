@@ -230,3 +230,21 @@
 .best-now > div { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
 .best-part { min-height: 2.4rem; padding: 0.1rem 0.5rem; border: 0; border-radius: 0.8rem; background: none; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 0.2em; }
 .best-now[hidden] { display: none; }
+
+/* 신살 카드 */
+.sinsal-chip { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; line-height: 1.5; }
+.sinsal-chip.help { color: var(--go); background: var(--go-bg); }
+.sinsal-chip.both { color: var(--talk); background: var(--talk-bg); }
+.sinsal-chip.care { color: var(--stop); background: var(--stop-bg); }
+.sinsal-where { margin: 0.6rem 0; }
+.sinsal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; text-align: center; }
+.sinsal-col { background: var(--soft); border-radius: 1.1rem; padding: 0.5rem 0.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; }
+.sinsal-col > strong { font-size: 1.4rem; color: var(--brand); line-height: 1.2; }
+.sinsal-spot { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-height: 1.6rem; }
+.sinsal-group h3 { margin: 1rem 0 0.2rem; font-size: 1rem; }
+.sinsal-item > summary { cursor: pointer; padding: 0.4rem 0; }
+.sinsal-nick { color: var(--sub); }
+.sinsal-why { background: var(--soft); border-radius: 1rem; padding: 0.1rem 0.8rem; margin: 0.4rem 0; }
+.sinsal-why p { margin: 0.4rem 0; }
+.sinsal-spot .sinsal-chip { white-space: nowrap; font-size: 0.72rem; padding: 0.05rem 0.35rem; }
+.sinsal-col > b { font-size: 0.9rem; }
