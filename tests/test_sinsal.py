@@ -54,6 +54,15 @@ class SinsalTest(unittest.TestCase):
                 self.assertIn(row["tone"], ("help", "both", "care"))
             self.assertEqual(data["sinsal_unchecked"], ["격각살"] if birth["hour"] is None else [])
 
+    def test_year_and_month_incoming_sinsal(self):
+        # 갑(甲) 일간의 천을귀인 글자는 축(丑)·미(未). 그해 아래 글자가 미(未)면 들어온다.
+        s = fake((G.GAP, J.JA), (G.BYEONG, J.IN), (G.GAP, J.JA))
+        year = NS(ji_ji=J.MI, hangul="정미", hanja="丁未")
+        month = NS(ji_ji=J.IN, hangul="무인", hanja="戊寅")
+        now = E.sinsal_now(s, year, 2027, month, 1, set())
+        self.assertIn("천을귀인", [i["hangul"] for i in now["year"]["items"]])
+        self.assertNotIn("천을귀인", [i["hangul"] for i in now["month"]["items"]])
+
 
 if __name__ == "__main__":
     unittest.main()

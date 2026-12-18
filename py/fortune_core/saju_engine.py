@@ -23,7 +23,7 @@ from fortune_core.saju_analysis import (
     _year_block,
     _year_name,
 )
-from fortune_core.sinsal_explain import sinsal_rows
+from fortune_core.sinsal_explain import sinsal_now, sinsal_rows
 from fortune_core.saju_birth import solar_from_lunar, to_standard_time
 from fortune_core.saju_cities import CITY_LONGITUDES, DEFAULT_CITY, resolve_city_name
 from fortune_core.saju_fortune import (
@@ -287,6 +287,7 @@ def compute_saju(
         "sibiunseong": unseong,
         "sinsal": sinsal["items"],
         "sinsal_unchecked": sinsal["unchecked"],
+        "sinsal_now": sinsal_now(saju, year_pillar, fortune_year, month_pillar, fortune_month, {r["hangul"] for r in sinsal["items"]}),
         "gyeokguk": _gyeokguk_payload(jg),
         "yongsin": _yongsin_payload(ys),
         "hapchung": _hapchung(saju),

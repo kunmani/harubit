@@ -36,6 +36,7 @@ export type Chart = {
   readings: { ilgan: string; pillar_notes: { title: string; meaning: string; items: { label: string; term: string; text: string }[] }[] };
   sinsal: SinsalRow[];
   sinsal_unchecked: string[];
+  sinsal_now: Record<"year" | "month", { label: string; items: SinsalNow[] }>;
   hapchung: Record<"hap" | "chung_hyung", { kind: { hangul: string }; members: string }[]>;
   ohaeng_balance: { items: { element: string; count: number }[]; tips: string[] };
 };
@@ -102,3 +103,6 @@ export type SinsalRow = {
   hangul: string; hanja: string; tone: "help" | "both" | "care"; nick: string; desc: string; tip: string;
   why: string[]; locations: string[]; spots: { pillar: "year" | "month" | "day" | "hour"; part: "stem" | "branch" }[];
 };
+
+/** 그해·그달에 들어오는 신살 */
+export type SinsalNow = { hangul: string; tone: SinsalRow["tone"]; nick: string; tip: string; natal: boolean; line: string };

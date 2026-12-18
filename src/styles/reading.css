@@ -248,3 +248,12 @@
 .sinsal-why p { margin: 0.4rem 0; }
 .sinsal-spot .sinsal-chip { white-space: nowrap; font-size: 0.72rem; padding: 0.05rem 0.35rem; }
 .sinsal-col > b { font-size: 0.9rem; }
+.sinsal-famous, .sinsal-now { margin: 1rem 0; }
+.sinsal-famous-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+.sinsal-tag { padding: 0.35rem 0.6rem; border-radius: 0.9rem; font-size: 0.9rem; font-weight: 700; text-align: center; }
+.sinsal-tag.help { color: var(--go); background: var(--go-bg); }
+.sinsal-tag.both { color: var(--talk); background: var(--talk-bg); }
+.sinsal-tag.care { color: var(--stop); background: var(--stop-bg); }
+.sinsal-tag.none { color: var(--sub); background: var(--soft); font-weight: 500; }
+.sinsal-now-part { margin: 0.4rem 0 0.8rem; }
+.sinsal-tag { display: flex; flex-direction: column; align-items: center; } .sinsal-tag small { font-size: 0.8rem; font-weight: 500; }

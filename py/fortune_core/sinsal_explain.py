@@ -195,3 +195,35 @@ def sinsal_rows(saju: Any, hour_unknown: bool) -> dict[str, Any]:
         # 시주가 있어야 볼 수 있는 살. 시간을 모르면 확인하지 못했다고 알려 준다.
         "unchecked": ["격각살"] if hour_unknown else [],
     }
+
+
+def _incoming(saju: Any, gan_ji: Any, label: str, natal: set[str], with_year_rules: bool) -> dict[str, Any]:
+    """그해·그달의 아래 글자가 내 신살 글자와 맞는지. 내 사주에 없던 신살도 잠깐 들어올 수 있다."""
+    branch = gan_ji.ji_ji
+    stem = saju.day_stem
+    year_b = saju.year_pillar.ji_ji
+    cands: list[tuple[str, list[Any]]] = []
+    for name, table in _BY_DAY_STEM.items():
+        if stem in table:
+            cands.append((name, _as_list(table[stem])))
+    if with_year_rules:
+        cands += [("상문살", [JiJi.by_index(year_b.index + 2)]), ("조객살", [JiJi.by_index(year_b.index - 2 + 12)]),
+                  ("고신살", [S._go_sin_target_for(year_b)]), ("과숙살", [S._gwa_suk_target_for(year_b)])]
+    items = []
+    for name, targets in cands:
+        if branch in targets:
+            tone, nick, tip = SINSAL_INFO[name]
+            items.append({
+                "hangul": name, "tone": tone, "nick": nick, "tip": tip, "natal": name in natal,
+                "line": f"{label}의 아래 글자 {_ch(branch)} · {name}이 되는 글자 {_chs(targets)} 중 하나예요",
+            })
+    order = {"help": 0, "both": 1, "care": 2}
+    items.sort(key=lambda r: order[r["tone"]])
+    return {"label": f"{label} {gan_ji.hangul}({gan_ji.hanja})", "items": items}
+
+
+def sinsal_now(saju: Any, year_gj: Any, year: int, month_gj: Any, month: int, natal_names: set[str]) -> dict[str, Any]:
+    return {
+        "year": _incoming(saju, year_gj, f"{year}년", natal_names, True),
+        "month": _incoming(saju, month_gj, f"{month}월", natal_names, False),
+    }
