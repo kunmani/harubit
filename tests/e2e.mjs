@@ -706,6 +706,9 @@ try {
   await page.getByRole("button", { name: "두 해 비교" }).click();
   await must("달마다 점수");
   if ((await page.locator(".vs .card").count()) !== 2) errors.push("두 해가 나란히 나오지 않음");
+  if ((await page.locator(".vs .card .ring").count()) !== 2) errors.push("두 해 비교에 총점이 없음");
+  await must("총점:");
+  if (!/\d+점 → \d+점/.test(await page.locator(".vs-area > summary .vs-points").first().innerText())) errors.push("두 해 비교 분야 칸에 점수가 없음");
   await must("총운 비교");
   await must("무엇이 달라지나요");
   if ((await page.locator(".vs-area").count()) !== 6) errors.push("두 해 비교에 분야 칸 6개가 없음");

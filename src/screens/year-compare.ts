@@ -2,6 +2,7 @@
 import { chartFor, homeAreas, type Area, type Factor } from "../chart";
 import { yearFlow } from "../compare-text";
 import { band } from "../facts";
+import { scoreRing } from "../graphics";
 import { icon, type IconName } from "../icons";
 import { activeProfile, type Profile } from "../store";
 import { FACTOR_NAMES, periodWord, softLevel } from "../text";
@@ -45,6 +46,12 @@ type Scored = Area & { score: number };
 const shift = (from: number, to: number): string =>
   softLevel(from) === softLevel(to) ? softLevel(to) : `${softLevel(from)} → ${softLevel(to)}`;
 
+/** 「66점 → 80점」 */
+const points = (from: number, to: number): string => `${from}점 → ${to}점`;
+
+/** 「14점 높음」처럼 뒤 해가 앞 해보다 얼마나 다른지 */
+const gap = (diff: number): string => (diff === 0 ? "점수 같음" : `${Math.abs(diff)}점 ${diff > 0 ? "높음" : "낮음"}`);
+
 /** 이보다 적은 점수 차이는 비슷한 것으로 본다. */
 const SAME = 3;
 
@@ -66,7 +73,7 @@ function highlights(a: Year, b: Year): [string, string][] {
     .sort((x, y) => y.diff - x.diff);
   const up = rows.filter((r) => r.diff >= SAME);
   const down = rows.filter((r) => r.diff <= -SAME);
-  const line = (r: (typeof rows)[number]) => `${r.label} (${shift(r.from, r.to)})`;
+  const line = (r: (typeof rows)[number]) => `${r.label} ${points(r.from, r.to)} (${shift(r.from, r.to)})`;
   if (!up.length && !down.length) return [["분야별 흐름", "모든 분야가 비슷해요."]];
   const out: [string, string][] = [];
   if (up.length) out.push(["가장 좋아지는 분야", line(up[0])]);
@@ -155,6 +162,7 @@ function areaCard(a: Year, b: Year, from: Scored, to: Scored): HTMLElement {
       h("h2", {}, h("span", { class: "badge" }, icon(to.key as IconName)), to.label,
         h("span", { class: `area-score ${band(to.score)}` }, shift(from.score, to.score))),
       h("p", {}, h("span", { class: `tag ${kind}` }, label)),
+      h("p", { class: "vs-points" }, h("b", {}, points(from.score, to.score)), ` · ${gap(to.score - from.score)}`),
       ...pair(a, b, from.summary, to.summary),
       ...(to.caution ? [careful(to.caution)] : [])),
     ...advices(a, b, from.advice, to.advice));
@@ -162,28 +170,31 @@ function areaCard(a: Year, b: Year, from: Scored, to: Scored): HTMLElement {
 
 function result(name: string, a: Year, b: Year): HTMLElement[] {
   const verdict = verdictOf(a, b);
-  const points = highlights(a, b);
+  const notable = highlights(a, b);
+  const total = `${points(a.score, b.score)} · ${gap(b.score - a.score)}`;
   const text = () => [
     `${name}님의 ${a.year}년과 ${b.year}년.`,
     verdict,
-    ...points.map(([title, value]) => `${title}: ${value}.`),
+    `총점: ${a.year}년 ${a.score}점, ${b.year}년 ${b.score}점, ${gap(b.score - a.score)}.`,
+    ...notable.map(([title, value]) => `${title}: ${value}.`),
     yearFlow({ year: a.year, shipsin: a.overall.shipsin }, { year: b.year, shipsin: b.overall.shipsin }) ?? "",
     ...reasons(a, b).map(([title, value]) => `${title}: ${value}.`),
     halves(a, b),
     timing(b),
-    ...[a, b].map((y) => `${y.year}년 총운: ${periodWord(y.score, "해")}. ${y.overall.summary} ${y.overall.advice} 힘이 실리는 달: ${y.best}.`),
+    ...[a, b].map((y) => `${y.year}년 총운: ${y.score}점, ${periodWord(y.score, "해")}. ${y.overall.summary} ${y.overall.advice} 힘이 실리는 달: ${y.best}.`),
     ...a.areas.map((from, i) => {
       const to = b.areas[i];
       return `${to.label}, ${changeOf(to.score - from.score)[1]}. ${[[a.year, from] as const, [b.year, to] as const]
-        .map(([year, x]) => `${year}년 ${softLevel(x.score)}. ${x.summary} ${x.advice}`).join(" ")}`;
+        .map(([year, x]) => `${year}년 ${x.score}점, ${softLevel(x.score)}. ${x.summary} ${x.advice}`).join(" ")}`;
     }),
     `조심할 것은 ${b.overall.caution}.`,
   ].join("\n");
   return [
     h("div", { class: "vs" }, ...[a, b].map((y) => h("section", { class: `card ${band(y.score)}` },
-      yearBanner(y.year), h("h2", {}, `${y.year}년`), h("p", { class: "vs-level" }, periodWord(y.score, "해"))))),
+      yearBanner(y.year), h("h2", {}, `${y.year}년`), scoreRing(y.score), h("p", { class: "vs-level" }, periodWord(y.score, "해"))))),
     card("한눈에 보면", h("p", { class: "lead" }, verdict),
-      ...points.map(([title, value]) => h("p", {}, h("b", {}, `${title}: `), value))),
+      h("p", {}, h("b", {}, "총점: "), total),
+      ...notable.map(([title, value]) => h("p", {}, h("b", {}, `${title}: `), value))),
     talkButtons(text),
     reasonCard(a, b),
     overallCard(a, b),
