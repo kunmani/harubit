@@ -9,7 +9,7 @@ import "./styles/screens.css";
 import { call } from "./engine";
 import { autoLeave, receive } from "./handoff";
 import { loadingBar } from "./loading-bar";
-import { enableTabSwipes, recordTabVisit, renderTabs, TAB_ITEMS, type TabKey } from "./navigation";
+import { enableTabSwipes, enableTapFeel, recordTabVisit, renderTabs, TAB_ITEMS, type TabKey } from "./navigation";
 import { renderCalendar } from "./screens/calendar";
 import { renderFamily } from "./screens/family";
 import { profileForm } from "./screens/profile";
@@ -172,6 +172,7 @@ async function show(): Promise<void> {
 async function start(): Promise<void> {
   watchErrors();
   enableTabSwipes(app, tabs, route);
+  enableTapFeel();
   if (recoveredStorage()) toast("손상되거나 예전 자료 일부를 읽지 못해 기본값으로 복구했어요. 설정에서 가족 정보를 확인해 주세요.");
   // 시작 화면과 생일을 넣는 동안 계산 도구를 미리 받아 둔다.
   const warm = call("seasons", { today: localDate() }).catch(() => {});

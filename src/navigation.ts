@@ -134,3 +134,13 @@ export function recommendedTab(): { key: TabKey; label: string } | null {
     .sort((a, b) => b[1] - a[1])[0] ?? [];
   return key && count > 0 ? { key, label: tabName(key) } : null;
 }
+
+/** 누르면 폰이 아주 짧게 떨린다(지원하는 폰만). 「움직임 줄이기」를 켠 분에게는 떨지 않는다. */
+export function enableTapFeel(): void {
+  if (!("vibrate" in navigator)) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch" || reduce.matches) return;
+    if ((event.target as Element | null)?.closest?.(".btn, .choice, .nav-chip, #tabs a, .day")) navigator.vibrate(8);
+  }, { passive: true });
+}

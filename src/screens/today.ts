@@ -145,7 +145,7 @@ function openType(image: string, profileName: string, type: TypeEntry, why: stri
 /** 눌러서 보는 칸: 제목 한 줄과 궁금하게 하는 말 한 줄 */
 function tileButton(label: string, hint: string, mark: IconName | string, go: () => void): HTMLButtonElement {
   const b = button("", go, "nav-chip");
-  const picture = mark === "🥠" ? h("span", { class: "nav-emoji" }, mark) : icon(mark as IconName);
+  const picture = icon(mark as IconName);
   picture.setAttribute("aria-hidden", "true");
   b.append(picture, h("span", {}, h("b", {}, label), h("small", {}, hint)));
   return b;
@@ -327,7 +327,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
   const others = () => h("nav", { class: "nav-strip", ariaLabel: "더 보기 메뉴" },
     tileButton("오늘의 나", selfType.title, "spark", () => openType(mascot.image, profile.name, selfType, say.why, mascot.name, streakCount)),
     tileButton("좋은 날", nextGood ? `다음 ${monthDay(nextGood.date)}` : "날짜 고르기", "check", () => (location.hash = "#calendar")),
-    tileButton("포춘쿠키", state.cookies[profile.id] === localDate() ? "오늘 열었어요" : "한마디 뽑기", "🥠",
+    tileButton("포춘쿠키", state.cookies[profile.id] === localDate() ? "오늘 열었어요" : "한마디 뽑기", "cookie",
       () => sheet(`${profile.name}님의 포춘쿠키`, cookieCard(profile))));
   const detail = async () => [others(), ...(await buildDetail()), h("p", { class: "note" }, chart.disclaimer)];
   const detailNodes = full ? await detail() : [];

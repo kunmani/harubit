@@ -377,3 +377,22 @@ span.map-cell { display: flex; align-items: center; justify-content: center; cur
 .newyear-banner.slim { min-height: 44px; padding-block: 0.3rem; margin-bottom: 0.4rem; }
 .newyear-banner.slim .banner-title-line small, .newyear-banner.slim .banner-tip { display: none; }
 .newyear-banner.slim b { white-space: nowrap; }
+
+/* 디자인 고도화 3차 — 「벤토」 배치: 첫 칸은 가로로 크게, 나머지는 나란히. 칸마다 옅은 색을 깐다. */
+.nav-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nav-strip > :first-child { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 0.7rem; padding: 0.8rem 1rem; text-align: left; min-height: 3.8rem; }
+.nav-strip > :first-child > span:last-child { align-items: flex-start; }
+.nav-strip > :first-child .icon { width: 1.6rem; height: 1.6rem; }
+.nav-strip > :first-child b { font-size: min(1rem, 4.4vw); }
+.nav-strip > :first-child small { font-size: min(0.8rem, 3.6vw); }
+.nav-chip .icon { transition: transform 0.2s; }
+.nav-chip:active .icon { transform: scale(0.88); }
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .nav-chip { --t: var(--brand); background-image: linear-gradient(150deg, color-mix(in srgb, var(--t) 13%, transparent), transparent 70%); box-shadow: var(--shadow); }
+  .nav-chip:nth-child(2) { --t: #3b78e7; }
+  .nav-chip:nth-child(3) { --t: #e8853f; }
+  .nav-chip:nth-child(2) .icon { color: #3b78e7; }
+  .nav-chip:nth-child(3) .icon { color: #d9741f; }
+}
+:root[data-size="xlarge"] .nav-strip > :last-child:nth-child(odd) { grid-column: auto; }
+:root[data-size="xlarge"] .nav-chip { background-image: none; box-shadow: none; }

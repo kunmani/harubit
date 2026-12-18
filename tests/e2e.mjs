@@ -214,7 +214,7 @@ try {
   if (todayDot !== 0) errors.push("보고 있는 오늘 메뉴에 점이 붙음");
   await page.locator("#tabs").screenshot({ path: `${shots}/2-tab-dot.png` });
   const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
-  if (menuColumns !== 3) errors.push(`바로 가기 메뉴가 세 칸이 아님: ${menuColumns}`);
+  if (menuColumns !== 2) errors.push(`바로 가기 메뉴가 두 줄 배치(큰 칸 하나 + 작은 칸 둘)가 아님: ${menuColumns}`);
   if ((await page.locator(".nav-strip button").count()) !== 3) errors.push("바로 가기 메뉴가 세 칸이 아님");
   const tabsWidth = await page.locator("#tabs").evaluate((node) => node.getBoundingClientRect().width);
   const tabsSize = await page.locator("#tabs").evaluate((node) => ({
