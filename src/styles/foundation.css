@@ -217,3 +217,16 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
   :root[data-theme="auto"] .newyear-banner.season-start { color: #ddd2ff; border-color: #6f5c9e; background: linear-gradient(110deg, #2e2542, #402d32); }
 }
 
+
+/* 「아주 크게」 단순 화면 — 번짐 색과 그림자를 걷어 내고, 글씨 색을 더 진하게, 카드 테두리를 또렷하게 한다. */
+:root[data-size="xlarge"] { --sub: #3f3d4c; --line: #cfcbe0; --shadow: none; }
+:root[data-size="xlarge"][data-theme="dark"] { --sub: #d2d0dd; --line: #4a4b58; }
+@media (prefers-color-scheme: dark) { :root[data-size="xlarge"][data-theme="auto"] { --sub: #d2d0dd; --line: #4a4b58; } }
+:root[data-size="xlarge"] :is(.card, .tarot, .today-hero, .hero, .total-hero, .me-hero, .group) { background: var(--card); border: 2px solid var(--line); }
+:root[data-size="xlarge"] .today-hero { border-color: color-mix(in srgb, var(--c) 55%, var(--line)); }
+:root[data-size="xlarge"] #tabs { border-top: 2px solid var(--line); box-shadow: none; }
+:root[data-size="xlarge"] #tabs a { color: var(--sub); }
+:root[data-size="xlarge"] #tabs a[aria-current] { color: var(--brand); }
+:root[data-size="xlarge"] .btn.secondary, :root[data-size="xlarge"] .choice { box-shadow: inset 0 0 0 2px var(--line); }
+:root[data-size="xlarge"] .choice[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--brand); }
+:root[data-size="xlarge"] .note, :root[data-size="xlarge"] .hero-score small { font-size: 0.9rem; }
