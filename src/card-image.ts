@@ -1,4 +1,5 @@
 /** 오늘의 운세를 그림 한 장(1080×1350)으로 만들어 보낸다. */
+import { CAUTION_MIN, GOOD_MIN, GREAT_MIN, NEUTRAL_MIN } from "./grade";
 import { drawLife, type Decade } from "./life-draw";
 import { gemStar } from "./paint";
 import { toast } from "./ui";
@@ -173,7 +174,7 @@ export async function sendYearCard(data: YearData): Promise<void> {
 
 export type FamilyData = { title: string; tip: string; people: { name: string; months: number[] }[] };
 
-const CELL = (score: number) => (score >= 80 ? "#12b878" : score >= 70 ? "#4c7dff" : score >= 54 ? "#f0a500" : score >= 43 ? "#f97a2b" : "#ee4f6b");
+const CELL = (score: number) => (score >= GREAT_MIN ? "#12b878" : score >= GOOD_MIN ? "#4c7dff" : score >= NEUTRAL_MIN ? "#f0a500" : score >= CAUTION_MIN ? "#f97a2b" : "#ee4f6b");
 
 /** 가족 지도 그림(1080×1350): 가로는 사람, 세로는 열두 달 */
 async function drawFamily(d: FamilyData): Promise<Blob> {

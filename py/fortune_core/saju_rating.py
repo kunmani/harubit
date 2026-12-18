@@ -1,7 +1,12 @@
 """간지 판정(5단계)과 영역별 가감 규칙. 날짜(일진)·월운·세운이 같은 규칙과 등급을 쓴다.
 
-점수는 모두 근거 항목의 합이다 — 화면의 「점수 계산 근거」를 더하면 점수가 되도록
+점수는 모두 근거 항목의 합이다 — 시작 70점에서 근거를 더하고 빼면 점수가 되고,
+점수는 0~100점 사이다. 화면의 「점수 계산 근거」를 더하면 점수가 되도록
 상한·하한에 걸린 만큼도 항목으로 남긴다.
+
+십신(식신·정관 등)은 전체 점수에 더하지 않는다. 일간의 강약을 이미 반영한 용신이
+같은 내용을 말해 주므로, 또 더하면 같은 것을 두 번 세고 서로 부딪힌다. 십신은
+영역별 점수와 풀이 문장에만 쓴다.
 """
 
 from __future__ import annotations
@@ -9,33 +14,32 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-SCORE_MIN = 25
-SCORE_MAX = 92
+SCORE_MIN = 0
+SCORE_MAX = 100
 
 _GENERATES: dict[str, str] = {"목": "화", "화": "토", "토": "금", "금": "수", "수": "목"}
 _CONTROLS: dict[str, str] = {"목": "토", "토": "수", "수": "화", "화": "금", "금": "목"}
 
 # --- 간지 판정 ---
-BASE_SCORE = 60
+BASE_SCORE = 70
 # 그 시기의 오행과 필요한 기운(용신)의 관계 → (천간 가감, 지지 가감, 설명)
+# 용신·희신은 더하고, 한신은 0, 구신·기신은 뺀다(기신이 가장 크다).
 _ELEMENT_EFFECT: dict[str, tuple[int, int, str]] = {
     "same": (14, 7, "필요한 {yong} 기운과 같습니다."),
     "feeds": (10, 5, "{period} 기운이 필요한 {yong} 기운을 북돋웁니다."),
-    "drains": (4, 2, "필요한 {yong} 기운이 {period} 기운으로 흘러 나갑니다."),
+    "drains": (0, 0, "필요한 {yong} 기운이 {period} 기운으로 흘러 나가지만, 좋고 나쁨은 없습니다."),
     "blocks": (-14, -7, "{period} 기운이 필요한 {yong} 기운을 누릅니다."),
-    "resisted": (-4, -2, "필요한 {yong} 기운이 {period} 기운과 맞섭니다."),
+    "resisted": (-8, -4, "필요한 {yong} 기운이 {period} 기운과 맞섭니다."),
 }
 _HAP_EFFECT = 10
 _CHUNG_EFFECT = -14
-_SUPPORTIVE_SHIPSIN = ("식신", "정재", "정관", "정인")
-_PRESSING_SHIPSIN = ("겁재", "편관", "상관")
 
 # (이 점수부터, 등급, 이름, 이모지, 3단계 흐름)
 GRADES: tuple[tuple[int, str, str, str, str], ...] = (
-    (80, "great", "아주 좋음", "🌟", "good"),
-    (70, "good", "좋음", "🍀", "good"),
-    (54, "neutral", "무난", "🌤️", "neutral"),
-    (43, "caution", "조심", "🌊", "caution"),
+    (88, "great", "아주 좋음", "🌟", "good"),
+    (75, "good", "좋음", "🍀", "good"),
+    (58, "neutral", "무난", "🌤️", "neutral"),
+    (45, "caution", "조심", "🌊", "caution"),
     (0, "bad", "많이 조심", "⛈️", "caution"),
 )
 GOOD_MIN_SCORE = GRADES[1][0]
@@ -79,8 +83,6 @@ def rate_ganji(
     branch_element: str,
     yong_element: str,
     branch_relation: str | None,
-    stem_shipsin: str,
-    branch_shipsin: str,
 ) -> dict[str, Any]:
     """간지 하나(일진·월주·세운)의 점수·등급·근거."""
     reasons = [factor("기본 점수", BASE_SCORE, "모든 판정의 출발점입니다.")]
@@ -93,11 +95,6 @@ def rate_ganji(
         reasons.append(factor("일지 합", _HAP_EFFECT, "내 일지와 어울립니다."))
     elif branch_relation == "chung":
         reasons.append(factor("일지 충", _CHUNG_EFFECT, "내 일지와 부딪힙니다."))
-    for label, name, size in (("천간 십신", stem_shipsin, 4), ("지지 십신", branch_shipsin, 2)):
-        if name in _SUPPORTIVE_SHIPSIN:
-            reasons.append(factor(label, size, f"십신 {name} — 성과·도움으로 이어지기 쉬운 기운입니다."))
-        elif name in _PRESSING_SHIPSIN:
-            reasons.append(factor(label, -size, f"십신 {name} — 압박·마찰을 살펴야 하는 기운입니다."))
 
     raw = sum(item["impact"] for item in reasons)
     score = max(SCORE_MIN, min(SCORE_MAX, raw))
@@ -132,19 +129,29 @@ _AREA_EFFECT_ROWS: dict[str, tuple[int, ...]] = {
 AREA_EFFECT: dict[str, dict[str, int]] = {
     area: dict(zip(_SHIPSIN_ORDER, row)) for area, row in _AREA_EFFECT_ROWS.items()
 }
+# 연애는 성별에 따라 배우자·연인을 뜻하는 십신이 다르다 — 남성은 재성, 여성은 관성.
+# 성별을 모를 때는 위 「love」 줄(둘 다 좋게)을 쓴다.
+_LOVE_ROWS_BY_GENDER: dict[str, tuple[int, ...]] = {
+    "남": (-2, -10, 6, -4, 6, 10, -4, 2, -4, 2),
+    "여": (-2, -4, 4, -10, 2, 2, 0, 10, -2, 2),
+}
+LOVE_EFFECT_BY_GENDER: dict[str, dict[str, int]] = {
+    gender: dict(zip(_SHIPSIN_ORDER, row)) for gender, row in _LOVE_ROWS_BY_GENDER.items()
+}
 HIGHLIGHT_MIN_DELTA = 6
 HIGHLIGHT_LIMIT = 3
 
 
-def area_effects(area: str, stem_shipsin: str, branch_shipsin: str) -> tuple[int, int]:
+def area_effects(area: str, stem_shipsin: str, branch_shipsin: str, gender: str = "") -> tuple[int, int]:
     """(천간 가감, 지지 가감). 지지는 절반만 반영한다. 종합 영역은 가감이 없다."""
-    table = AREA_EFFECT.get(area, {})
+    table = LOVE_EFFECT_BY_GENDER.get(gender) if area == "love" else None
+    table = table or AREA_EFFECT.get(area, {})
     return table.get(stem_shipsin, 0), int(table.get(branch_shipsin, 0) / 2)
 
 
-def area_driver(area: str, stem_shipsin: str, branch_shipsin: str) -> str:
+def area_driver(area: str, stem_shipsin: str, branch_shipsin: str, gender: str = "") -> str:
     """그 영역 점수를 더 크게 움직인 십신 — 영역 설명도 이 십신으로 고른다."""
-    stem, branch = area_effects(area, stem_shipsin, branch_shipsin)
+    stem, branch = area_effects(area, stem_shipsin, branch_shipsin, gender)
     if abs(branch) > abs(stem):
         return branch_shipsin or stem_shipsin
     return stem_shipsin or branch_shipsin
@@ -172,7 +179,7 @@ class Purpose:
 
 
 # 날짜 점수를 그대로 쓰면 어느 목적이든 같은 날이 뽑힌다. 그래서 날짜 흐름은 절반만 반영하고
-# 목적별 가감은 날짜 판정의 십신 가감(±4)보다 크게 둔다.
+# 목적별 십신 가감을 더해 날짜마다 목적별 순위가 달라지게 한다.
 PURPOSES: tuple[Purpose, ...] = (
     Purpose(
         "present", "발표·제안", "생각을 알리고 설득하기 좋은 날",

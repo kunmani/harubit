@@ -152,7 +152,7 @@ def compute_saju(
         longitude=lon,
         yaja_si_separated=yaja_si_separated,
     )
-    natal = _Natal(saju, SajuAnalysis(saju), solar_terms, lon, yaja_si_separated)
+    natal = _Natal(saju, SajuAnalysis(saju), solar_terms, lon, yaja_si_separated, "남" if g is Gender.MALE else "여")
     _validate_target(target_year, target_month)
     fortune_year = target_year or datetime.now().year
     fortune_month = target_month or datetime.now().month

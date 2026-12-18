@@ -3,13 +3,14 @@
  * 흐름 문장은 십신(어떤 일에 마음이 가는지)만 말하고, 좋고 나쁨은 점수 구간의 조언이 말한다.
  * 참고용 문구이며 명리 전문가의 감수를 거치지 않았다.
  */
+import { CAUTION_MIN, GOOD_MIN, GREAT_MIN, NEUTRAL_MIN } from "./grade";
 import { MORE_CAREFUL, MORE_DO, MORE_FLOW } from "./text-more";
 
 export type Band = "good" | "mid" | "care";
-export const bandOf = (score: number): Band => (score >= 70 ? "good" : score >= 54 ? "mid" : "care");
+export const bandOf = (score: number): Band => (score >= GOOD_MIN ? "good" : score >= NEUTRAL_MIN ? "mid" : "care");
 
 export const softLevel = (score: number): string =>
-  score >= 80 ? "아주 좋음" : score >= 70 ? "좋음" : score >= 54 ? "편안함" : score >= 43 ? "차분히" : "쉬어가기";
+  score >= GREAT_MIN ? "아주 좋음" : score >= GOOD_MIN ? "좋음" : score >= NEUTRAL_MIN ? "편안함" : score >= CAUTION_MIN ? "차분히" : "쉬어가기";
 
 export type AreaKey = "overall" | "health" | "money" | "family" | "love" | "friend";
 const AREAS: AreaKey[] = ["overall", "health", "money", "family", "love", "friend"];

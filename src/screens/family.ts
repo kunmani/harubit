@@ -1,4 +1,5 @@
 /** 우리 가족 운세 지도 — 이번 달 챙길 사람, 모두에게 좋은 날, 한 해 지도. */
+import { CAUTION_MIN, GOOD_MIN, GREAT_MIN, NEUTRAL_MIN } from "../grade";
 import { sendFamilyCard } from "../card-image";
 import { chartFor, homeAreas, type DayRow } from "../chart";
 import { band, monthDay } from "../facts";
@@ -70,7 +71,7 @@ const avatar = (name: string, score: number) => {
 function careCard(members: Member[]): HTMLElement {
   const viewer = activeProfile()!.id;
   const rows = [...members].sort((a, b) => a.score - b.score).map((m) => {
-    const kind = m.score < 54 ? "care" : m.score >= 70 ? "good" : "mid";
+    const kind = m.score < NEUTRAL_MIN ? "care" : m.score >= GOOD_MIN ? "good" : "mid";
     const tag = kind === "care" ? "챙겨 주세요" : kind === "good" ? "좋은 달" : "무난해요";
     const line = kind === "good" ? GOOD[m.strong] : CARE[m.weak];
     const change = m.nextScore - m.score;
@@ -98,7 +99,7 @@ function togetherCard(members: Member[]): HTMLElement {
   const label = (d: (typeof best)[number]) => `${monthDay(d.date)} (${d.weekday})`;
   const weekend = best.find((d) => d.weekday === "토" || d.weekday === "일") ?? best[0];
   return card("모두에게 좋은 날",
-    h("p", { class: "best-time" }, best[0].low >= 54
+    h("p", { class: "best-time" }, best[0].low >= NEUTRAL_MIN
       ? `가족 약속은 ${label(weekend)}이 좋아요.`
       : `앞으로 30일은 모두에게 꼭 맞는 날이 드물어요. 그중에는 ${label(weekend)}이 나아요.`),
     h("ul", { class: "days" }, ...best.map((d) => h("li", {},
@@ -108,10 +109,10 @@ function togetherCard(members: Member[]): HTMLElement {
 }
 
 /** 지도 칸 색의 뜻 */
-const legend = () => h("ul", { class: "map-legend" }, ...[80, 70, 54, 43, 0].map((from) => {
+const legend = () => h("ul", { class: "map-legend" }, ...[GREAT_MIN, GOOD_MIN, NEUTRAL_MIN, CAUTION_MIN, 0].map((from) => {
   const dot = h("i", {}, swatch(BAND_COLOR[band(from)]));
   dot.setAttribute("aria-hidden", "true");
-  return h("li", {}, dot, `${softLevel(from)} ${from ? `${from}점~` : "~42점"}`);
+  return h("li", {}, dot, `${softLevel(from)} ${from ? `${from}점~` : `~${CAUTION_MIN - 1}점`}`);
 }));
 
 function mapCard(members: Member[], year: number): HTMLElement {

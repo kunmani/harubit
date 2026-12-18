@@ -1,3 +1,4 @@
+import { CAUTION_MIN, GOOD_MIN, GREAT_MIN, NEUTRAL_MIN } from "../grade";
 import { chartFor, type Chart, type Period } from "../chart";
 import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { band, fact, monthDay } from "../facts";
@@ -64,7 +65,7 @@ function weekView(c: Chart, who: string): HTMLElement[] {
   const [best, low] = [sorted[0], sorted[sorted.length - 1]];
   const day = (d: (typeof days)[number]) => (d.date === localDate() ? "오늘" : `${Number(d.date.slice(8))}일(${d.weekday})`);
   const summary = sorted.length > 1
-    ? `남은 날 중에는 ${day(best)}이 ${best.score >= 54 ? "가장 밝고" : "그나마 낫고"}, ${day(low)}은 천천히 가면 좋아요.`
+    ? `남은 날 중에는 ${day(best)}이 ${best.score >= NEUTRAL_MIN ? "가장 밝고" : "그나마 낫고"}, ${day(low)}은 천천히 가면 좋아요.`
     : `이번 주의 마지막 날이에요. ${best.summary}.`;
   const columns = h("div", { class: "cols" }, ...days.map((d) => {
     const bar = h("u", { class: band(d.score) });
@@ -194,72 +195,71 @@ function neighborLink(lead: string, small: string, label: string, to: Tab): HTML
 }
 let goTo: ((next: Tab) => void) | null = null;
 
-/** 이번 달: 날마다의 점수와 가장 좋은 날·쉬어 갈 날 */
+/** 이번 달: 한 달을 달력 모양으로 한눈에. 칸마다 날짜·점수·색이 함께 보인다. */
 async function monthFlow(profile: Profile): Promise<HTMLElement> {
   const now = new Date();
   const month = now.getMonth() + 1;
   const days = (await chartFor(profile, now.getFullYear(), month)).month_calendar.days;
-  const sorted = days.filter((d) => d.date >= localDate()).sort((a, b) => b.score - a.score);
+  const today = localDate();
+  const sorted = days.filter((d) => d.date >= today).sort((a, b) => b.score - a.score);
   if (!sorted.length) throw new Error("이번 달 남은 날을 계산하지 못했어요. 앱을 다시 열어 주세요.");
-  const note = chartNote("그래프를 누르면 그날 설명이 나와요.");
-  const PAGE_SIZE = 7;
-  const spark = h("div", { class: "spark" });
-  let at = Math.max(0, days.findIndex((d) => d.date === localDate()));
-  let page = Math.floor(at / PAGE_SIZE);
-  const rangeLabel = h("strong", {}, "");
+  const [best, rest] = [sorted[0], sorted[sorted.length - 1]];
+  const lead = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+  const average = Math.round(days.reduce((sum, d) => sum + d.score, 0) / days.length);
+
+  // 남은 날이 있는 주끼리 평균을 견줘 가장 밝은 주를 고른다.
+  const weeks = new Map<number, typeof days>();
+  days.forEach((d, i) => {
+    if (d.date < today) return;
+    const key = Math.floor((lead + i) / 7);
+    weeks.set(key, [...(weeks.get(key) ?? []), d]);
+  });
+  const rangeOf = (list: typeof days) => {
+    const [first, last] = [Number(list[0].date.slice(8)), Number(list[list.length - 1].date.slice(8))];
+    return first === last ? `${first}일` : `${first}~${last}일`;
+  };
+  const meanOf = (list: typeof days) => list.reduce((sum, d) => sum + d.score, 0) / list.length;
+  const bestWeek = weeks.size > 1 ? [...weeks.values()].sort((a, b) => meanOf(b) - meanOf(a))[0] : null;
+  const summary = `이번 달 평균은 ${average}점이에요. 남은 날 중에는 ${monthDay(best.date)}(${best.score}점)이 가장 좋고`
+    + (bestWeek ? `, 가장 밝은 한 주는 ${rangeOf(bestWeek)}이에요.` : "요.");
+
+  const note = chartNote("날짜를 누르면 그날 설명이 나와요.");
+  let at = Math.max(0, days.findIndex((d) => d.date === today));
+  const cells: HTMLButtonElement[] = [];
   const pick = (i: number) => {
     at = Math.min(days.length - 1, Math.max(0, i));
     const d = days[at];
-    const nextPage = Math.floor(at / PAGE_SIZE);
-    if (nextPage !== page) {
-      page = nextPage;
-      drawSpark();
-    }
-    [...spark.children].forEach((bar, k) => {
-      const index = page * PAGE_SIZE + k;
-      bar.classList.toggle("picked", index === at);
-      bar.setAttribute("aria-pressed", String(index === at));
-    });
+    cells.forEach((cell, k) => cell.setAttribute("aria-pressed", String(k === at)));
     note.show(`${monthDay(d.date)} (${d.weekday}) ${d.score}점 ${softLevel(d.score)}`, d.summary);
   };
-  const drawSpark = () => {
-    const start = page * PAGE_SIZE;
-    const end = Math.min(days.length, start + PAGE_SIZE);
-    rangeLabel.textContent = `${Number(days[start].date.slice(8))}~${Number(days[end - 1].date.slice(8))}일`;
-    spark.replaceChildren(...days.slice(start, end).map((d, localIndex) => {
-      const index = start + localIndex;
-      const bar = h("button", { type: "button", class: `spark-bar ${band(d.score)}${d.date === localDate() ? " today" : ""}`, title: `${monthDay(d.date)} ${d.score}점`, onclick: () => pick(index) });
-      if (d.date === sorted[0].date) bar.classList.add("best");
-      bar.style.setProperty("--score", String(d.score));
-      bar.append(h("i", {}, swatch(BAND_COLOR[band(d.score)])), h("small", {}, String(Number(d.date.slice(8)))));
-      bar.setAttribute("aria-label", `${monthDay(d.date)} ${d.score}점 ${softLevel(d.score)}${d.date === localDate() ? ", 오늘" : ""}`);
-      bar.setAttribute("aria-pressed", String(index === at));
-      return bar;
-    }));
-    pagePrev.disabled = page === 0;
-    pageNext.disabled = end >= days.length;
-  };
-  spark.setAttribute("role", "group");
-  spark.setAttribute("aria-label", `${month}월 날마다의 점수 흐름`);
-  const pagePrev = button("◀ 이전 7일", () => {
-    page = Math.max(0, page - 1);
-    at = page * PAGE_SIZE;
-    drawSpark();
-    pick(at);
-  }, "btn secondary");
-  const pageNext = button("다음 7일 ▶", () => {
-    page = Math.min(Math.ceil(days.length / PAGE_SIZE) - 1, page + 1);
-    at = page * PAGE_SIZE;
-    drawSpark();
-    pick(at);
-  }, "btn secondary");
-  const ranges = h("div", { class: "spark-range" }, pagePrev, rangeLabel, pageNext);
+  const grid = h("div", { class: "mgrid" }, ...["일", "월", "화", "수", "목", "금", "토"].map((w) => h("span", { class: "mweek" }, w)));
+  for (let i = 0; i < lead; i++) grid.append(h("span", {}));
+  days.forEach((d, i) => {
+    const level = band(d.score);
+    const past = d.date < today;
+    const mark = h("i", { class: level }, swatch(BAND_COLOR[level]));
+    const cell: HTMLButtonElement = h("button", {
+      type: "button",
+      class: `mcell ${level}${d.date === today ? " today" : ""}${d.date === best.date ? " best" : ""}${past ? " past" : ""}`,
+      onclick: () => pick(i),
+    }, h("small", {}, String(i + 1)), h("b", {}, String(d.score)), mark);
+    cell.setAttribute("aria-label", `${monthDay(d.date)} ${d.score}점 ${softLevel(d.score)}${d.date === today ? ", 오늘" : ""}${d.date === best.date ? ", 앞으로 가장 좋은 날" : ""}`);
+    cell.setAttribute("aria-pressed", String(i === at));
+    cells.push(cell);
+    grid.append(cell);
+  });
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", `${month}월 날마다의 점수`);
+
+  const legend = h("ul", { class: "map-legend" }, ...[GREAT_MIN, GOOD_MIN, NEUTRAL_MIN, CAUTION_MIN, 0].map((from) => {
+    const dot = h("i", {}, swatch(BAND_COLOR[band(from)]));
+    dot.setAttribute("aria-hidden", "true");
+    return h("li", {}, dot, `${softLevel(from)} ${from ? `${from}점~` : `~${CAUTION_MIN - 1}점`}`);
+  }));
   const steps = h("div", { class: "month-nav" }, button("◀ 전날", () => pick(at - 1), "btn secondary"), button("다음 날 ▶", () => pick(at + 1), "btn secondary"));
-  const [best, rest] = [sorted[0], sorted[sorted.length - 1]];
-  const key = h("p", { class: "spark-key" }, "막대를 눌러 자세히 볼 수 있어요. 다른 날은 「이전 7일·다음 7일」을 눌러 보세요. 별표는 가장 좋은 날, 두 줄 테두리는 오늘이에요.");
-  drawSpark();
+  const key = h("p", { class: "spark-key" }, "★은 앞으로 가장 좋은 날, 굵은 테두리는 오늘이에요. 지난 날은 흐리게 보여요.");
   pick(at);
-  return card(`${month}월 점수 흐름`, ranges, spark, key, note.box, steps, h("div", { class: "facts" },
+  return card(`${month}월 점수 흐름`, h("p", { class: "week-line" }, summary), grid, legend, key, note.box, steps, h("div", { class: "facts" },
     fact("앞으로 좋은 날", monthDay(best.date), `${best.score}점`),
     fact("쉬어 갈 날", monthDay(rest.date), `${rest.score}점`)));
 }

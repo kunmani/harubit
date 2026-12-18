@@ -1,3 +1,4 @@
+import { GOOD_MIN } from "../grade";
 import { chartFor, homeAreas, type Area, type DayRow, type Factor } from "../chart";
 import { backupDue, exportBackup } from "../backup";
 import { mascotFor } from "../character";
@@ -304,7 +305,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     .map((a) => ({ a, score: scoreOf(t.advanced.areas, a.key) }))
     .sort((x, y) => Number(y.a.key === state.focus) - Number(x.a.key === state.focus) || y.score - x.score)[0];
   const month = new Date().getMonth();
-  const nextGood = days.slice(i + 1).find((d) => d.score >= 70);
+  const nextGood = days.slice(i + 1).find((d) => d.score >= GOOD_MIN);
   const yesterday = days[i - 1];
   const week = chart.week_un.days;
   const weekAverage = week.length ? Math.round(week.reduce((sum, d) => sum + d.score, 0) / week.length) : score;

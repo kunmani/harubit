@@ -1,4 +1,5 @@
 /** 인생 그래프 — 10년마다 바뀌는 운(대운)을 곡선 하나로. 누르면 그 시기 풀이가 나온다. */
+import { GOOD_MIN } from "../grade";
 import { sendLifeCard } from "../card-image";
 import type { Chart } from "../chart";
 import { longReading } from "../detail-text";
@@ -17,7 +18,7 @@ export function lifeGraphCard(profile: Profile, chart: Chart): HTMLElement {
   // 먼 훗날보다 지금부터 30년 안에서 가장 높은 때를 알려 준다. 지났으면 전체에서 고른다.
   const ahead = decades.filter((d) => d.age + 9 >= age && d.age <= age + 30);
   const peak = [...(ahead.length ? ahead : decades)].sort((a, b) => b.score - a.score)[0];
-  const bright = peak.score >= 70;
+  const bright = peak.score >= GOOD_MIN;
   const title = peak === decades[now]
     ? bright ? "지금이 바로 빛나는 때예요" : "지금의 흐름을 잘 다지면 좋은 때예요"
     : !ahead.length ? `가장 빛난 때는 ${range(peak)}`

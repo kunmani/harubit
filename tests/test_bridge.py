@@ -70,13 +70,13 @@ class BridgeTest(unittest.TestCase):
         self.assertIn(r["yong"], "목화토금수")
         self.assertEqual([h["name"] for h in r["hours"]], [b + "시" for b in extras.BRANCHES[3:12]])
         self.assertEqual((r["hours"][0]["start"], r["hours"][-1]["end"]), ("05:30", "23:30"))
-        self.assertTrue(all(25 <= h["score"] <= 92 for h in r["hours"]))
+        self.assertTrue(all(0 <= h["score"] <= 100 for h in r["hours"]))
 
     def test_life_graph(self):
         rows = call("chart", year=1980, month=5, day=5, hour=8, minute=0, gender="남")["data"]["life_graph"]
         self.assertGreaterEqual(len(rows), 8)
         self.assertEqual([b["age"] - a["age"] for a, b in zip(rows, rows[1:])], [10] * (len(rows) - 1))
-        self.assertTrue(all(25 <= r["score"] <= 92 and r["age"] < 90 for r in rows))
+        self.assertTrue(all(0 <= r["score"] <= 100 and r["age"] < 90 for r in rows))
 
     def test_chart_lunar_birth(self):
         r = call("chart", year=1948, month=3, day=15, hour=8, minute=0, gender="여", city="부산", calendar="lunar")

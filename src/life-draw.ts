@@ -4,7 +4,7 @@ export type Decade = { age: number; score: number; shipsin: string };
 export function drawLife(ctx: CanvasRenderingContext2D, rows: Decade[], now: number, picked: number, left: number, top: number, width: number, height: number): void {
   const step = width / rows.length;
   const x = (i: number) => left + step * (i + 0.5);
-  const y = (score: number) => top + 60 + (1 - (score - 20) / 80) * (height - 140);
+  const y = (score: number) => top + 60 + (1 - (Math.max(score, 20) - 20) / 80) * (height - 140);
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(left, top, width, height);
   if (picked >= 0) {

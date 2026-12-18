@@ -89,8 +89,11 @@ async function monthCard(): Promise<HTMLElement> {
       cell.setAttribute("aria-current", "date");
       openDetail();
     }, `cell${good ? " good" : ""}${d.date === today ? " today" : ""}`);
-    cell.append(h("span", {}, String(i + 1)), h("small", {}, good ? "◎" : " "));
-    cell.setAttribute("aria-label", `${i + 1}일${good ? " 추천" : ""}`);
+    // 점수는 고른 목적의 점수를 보여, 상세 창과 같은 값이 된다. 손 없는 날은 그날의 종합 점수다.
+    const score = (d.purposes[purpose] ?? d).score;
+    cell.append(h("span", { class: "d" }, String(i + 1)), h("small", {}, String(score)));
+    if (good) cell.append(h("em", {}, "◎"));
+    cell.setAttribute("aria-label", `${i + 1}일 ${score}점${good ? " 추천" : ""}`);
     if (d.date === picked) cell.setAttribute("aria-current", "date");
     grid.append(cell);
   });
@@ -125,7 +128,7 @@ async function monthCard(): Promise<HTMLElement> {
     grid,
     h("p", { class: "note" }, purpose === "sonless"
       ? "◎ 손 없는 날: 음력 끝자리가 9·0인 날 (이사·집수리에 많이 고릅니다)"
-      : "◎ 표시가 추천하는 날입니다. 날짜를 누르면 설명이 나옵니다."),
+      : "칸 아래 숫자는 점수예요. ◎ 표시가 추천하는 날입니다. 날짜를 누르면 설명이 나옵니다."),
     compare);
   section.classList.add("month");
   return section;

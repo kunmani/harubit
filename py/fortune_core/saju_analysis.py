@@ -51,6 +51,7 @@ class _Natal:
     solar_terms: Any
     lon: float
     yaja_si_separated: bool
+    gender: str = ""  # "남" 또는 "여" — 연애 영역 점수에 쓴다.
 
     @property
     def day_master(self) -> Any:
@@ -308,6 +309,7 @@ def _period_advanced(
         age=context.age,
         daewoon_stage=context.daewoon_stage,
         hour_unknown=context.hour_unknown,
+        gender=natal.gender,
     )
 
 

@@ -159,8 +159,6 @@ def _rate_pillar(day_master: Any, yong_element: str, day_branch: str, pillar: An
         branch_element=str(_ohaeng(pillar.ji_ji).get("hangul") or ""),
         yong_element=yong_element,
         branch_relation=relation,
-        stem_shipsin=str(_enum_label(ShipsinCalculator.for_cheon_gan(day_master, pillar.cheon_gan)).get("hangul") or ""),
-        branch_shipsin=str(_enum_label(ShipsinCalculator.for_ji_ji(day_master, pillar.ji_ji)).get("hangul") or ""),
     )
     return {**rating, "branch_relation": relation}
 

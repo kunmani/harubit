@@ -294,8 +294,7 @@ img[src*="/mascots/"] { border-radius: 50%; }
 }
 
 .btn.is-speaking { color: var(--on-brand); background: var(--stop); box-shadow: 0 0 0 3px color-mix(in srgb, var(--stop) 20%, transparent); }
-.spark-bar.best::before, .cols u.best::before { content: "★"; position: absolute; z-index: 1; left: 50%; top: -0.8rem; transform: translateX(-50%); color: var(--warm); font-size: 0.85rem; font-weight: 900; }
-.spark-bar.best::before { top: 0.1rem; }
+.cols u.best::before { content: "★"; position: absolute; z-index: 1; left: 50%; top: -0.8rem; transform: translateX(-50%); color: var(--warm); font-size: 0.85rem; font-weight: 900; }
 
 /* 오늘의 덕담 */
 .wish-line { margin: 0 0 0.6rem; font-weight: 600; word-break: keep-all; }

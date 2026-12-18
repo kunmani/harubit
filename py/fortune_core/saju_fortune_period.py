@@ -101,10 +101,10 @@ def _context_factors(
     return factors
 
 
-def _area_reason(key: str, stem_shipsin: str, branch_shipsin: str) -> str:
+def _area_reason(key: str, stem_shipsin: str, branch_shipsin: str, gender: str = "") -> str:
     if key == "overall":
         return "종합은 위 점수 그대로입니다."
-    stem, branch = area_effects(key, stem_shipsin, branch_shipsin)
+    stem, branch = area_effects(key, stem_shipsin, branch_shipsin, gender)
     parts = [
         f"‘{SHIPSIN_PLAIN.get(name, name)}’ {value:+d}"
         for name, value in ((stem_shipsin, stem), (branch_shipsin, branch))
@@ -123,12 +123,12 @@ def _area_status(score: int, delta: int) -> str:
 
 
 def _area_scores(
-    areas: list[dict[str, Any]], score: int, stem_shipsin: str, branch_shipsin: str
+    areas: list[dict[str, Any]], score: int, stem_shipsin: str, branch_shipsin: str, gender: str = ""
 ) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     for area in areas:
         key = str(area.get("key") or "")
-        delta = sum(area_effects(key, stem_shipsin, branch_shipsin))
+        delta = sum(area_effects(key, stem_shipsin, branch_shipsin, gender))
         area_score = max(SCORE_MIN, min(SCORE_MAX, score + delta))
         results.append(
             {
@@ -137,7 +137,7 @@ def _area_scores(
                 "score": area_score,
                 "delta": delta,
                 "status": _area_status(area_score, delta),
-                "reason": _area_reason(key, stem_shipsin, branch_shipsin),
+                "reason": _area_reason(key, stem_shipsin, branch_shipsin, gender),
             }
         )
     mark_highlights(results)
@@ -156,6 +156,7 @@ def build_period_analysis(
     daewoon_stage: dict[str, Any] | None,
     hour_unknown: bool,
     period_name: str | None = None,
+    gender: str = "",
 ) -> dict[str, Any]:
     """오늘·월·연의 간지 판정(saju_rating.rate_ganji)에 영역 점수와 배경 설명을 붙인다."""
     score = rating["score"]
@@ -183,5 +184,5 @@ def build_period_analysis(
             f"{_with_particle_summary(stem_plain, branch_plain)}"
         ),
         "factors": factors,
-        "areas": _area_scores(areas, score, stem_shipsin, branch_shipsin),
+        "areas": _area_scores(areas, score, stem_shipsin, branch_shipsin, gender),
     }

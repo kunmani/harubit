@@ -1,3 +1,4 @@
+import { GOOD_MIN, NEUTRAL_MIN } from "../grade";
 import { chartFor, type Chart, type DayRow } from "../chart";
 import { band, fact, monthDay } from "../facts";
 import { icon } from "../icons";
@@ -10,7 +11,7 @@ import { button, card, h } from "../ui";
 export type Lunar = { date: string; lunar_month: number; lunar_day: number; sonless: boolean };
 
 export const advice = (text: string): HTMLElement => h("p", { class: "advice" }, icon("tip"), h("span", {}, text));
-export const skyIcon = (score: number): SVGElement => icon(score >= 70 ? "clear" : score >= 54 ? "cloud" : "rain");
+export const skyIcon = (score: number): SVGElement => icon(score >= GOOD_MIN ? "clear" : score >= NEUTRAL_MIN ? "cloud" : "rain");
 
 /** 시간대별 운세(자세히) — 아홉 시진을 모두 보여준다. */
 export function hoursCard(hours: Chart["hours"]): HTMLElement {
@@ -68,7 +69,7 @@ export function weekCard(days: DayRow[], i: number): HTMLElement {
 /** 더 자세히 보기에서만: 오늘의 달력, 앞으로의 좋은 날, 가족 */
 export async function extraCards(days: DayRow[], moons: Lunar[], i: number, me: Profile): Promise<HTMLElement[]> {
   const sonless = moons.slice(i + 1).find((m) => m.sonless);
-  const nextGood = days.slice(i + 1).find((d) => d.score >= 70);
+  const nextGood = days.slice(i + 1).find((d) => d.score >= GOOD_MIN);
   const calendar = card("오늘의 달력", h("div", { class: "facts three" },
     fact("음력", `${moons[i].lunar_month}월 ${moons[i].lunar_day}일`),
     fact("손 없는 날", sonless ? monthDay(sonless.date) : "-"),

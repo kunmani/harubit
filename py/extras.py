@@ -223,7 +223,6 @@ _BRANCH_ELEMENTS = "수토목목토화화토금금토수"
 def hours(master: str, day_branch: str, yong: str, today: date) -> list[dict]:
     """깨어 있는 시간(묘시~해시)의 점수. 날짜 점수와 같은 규칙을 그 시각의 간지에 쓴다."""
     day_stem = ganji_of(today) % 10
-    mine = STEMS.index(master)
     rows = []
     for branch in range(3, 12):
         # 일간에 따라 자시의 천간이 정해지고 한 칸씩 이어진다.
@@ -233,8 +232,6 @@ def hours(master: str, day_branch: str, yong: str, today: date) -> list[dict]:
             branch_element=_BRANCH_ELEMENTS[branch],
             yong_element=yong,
             branch_relation=_branch_relation(BRANCHES[branch], day_branch),
-            stem_shipsin=_god(mine, stem),
-            branch_shipsin=_god(mine, _BRANCH_STEM[branch]),
         )
         start = (branch * 2 - 1) % 24
         rows.append({
@@ -260,8 +257,6 @@ def life_graph(entries: list[dict], master: str, day_branch: str, yong: str) -> 
             branch_element=_BRANCH_ELEMENTS[branch],
             yong_element=yong,
             branch_relation=_branch_relation(BRANCHES[branch], day_branch),
-            stem_shipsin=god,
-            branch_shipsin=_god(mine, _BRANCH_STEM[branch]),
         )
         rows.append({"age": e["start_age"], "score": rating["score"], "shipsin": god})
     return rows
