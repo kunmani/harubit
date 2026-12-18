@@ -52,6 +52,7 @@ npm run e2e        # 브라우저 확인 (build 먼저, Microsoft Edge 필요)
 - `src/` — 화면 (TypeScript, UI 프레임워크 없음), `engine.worker.ts`가 Pyodide로 파이썬 실행
 - `src/screens/me.ts`, `src/camera.ts`, `src/vision.ts`(`vision.worker.ts`·`vision-core.ts`: 얼굴·손 찾기를 화면 뒤에서 실행, 안 되면 화면 쪽에서), `src/drawing.ts`, `src/discovery-text.ts` — 화면, 실시간 촬영, 비율 재기, 윤곽 그림, 풀이 문장
 - `public/privacy.html`, `public/terms.html` — 개인정보 처리방침·이용약관 초안(설정에서도 같은 내용을 보여 줌)
+- `src/visit.ts` — 방문 수 세기(GoatCounter). `CODE`에 가입 코드를 넣어야 켜지며 휴대폰마다 하루 한 번만 보냄
 - `src/usage.ts` — 화면 사용 횟수·오류를 휴대폰에만 기록, 설정에서 직접 보내기
 - `scripts/export-text.mjs` — 감수용 풀이 문장 표 만들기
 - 다른 주소로 올릴 때는 `SITE_URL=https://새주소/`를 지정해 빌드

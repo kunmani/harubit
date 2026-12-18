@@ -23,6 +23,7 @@ import { renderToday } from "./screens/today";
 import { activeProfile, localDate, recoveredStorage, state } from "./store";
 import { recordError, track, watchErrors } from "./usage";
 import { button, card, h, settingsLink, stopSpeaking, toast, whoPicker } from "./ui";
+import { countVisits } from "./visit";
 
 const ROUTES = {
   today: { label: "오늘", title: "오늘의 운세", render: renderToday },
@@ -182,6 +183,7 @@ async function start(): Promise<void> {
   applyAppearance();
   void show();
   autoLeave();
+  countVisits();
 }
 
 addEventListener("hashchange", async () => {
