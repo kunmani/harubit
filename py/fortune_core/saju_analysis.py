@@ -61,6 +61,12 @@ class _Natal:
         return str(self.saju.day_pillar.ji_ji.hangul)
 
     @property
+    def others(self) -> tuple[tuple[str, str], ...]:
+        """일지를 뺀 (연|월|시, 지지). 시간을 모르면 시지는 없다."""
+        pillars = (("연", self.saju.year_pillar), ("월", self.saju.month_pillar), ("시", self.saju.hour_pillar))
+        return tuple((name, str(p.ji_ji.hangul)) for name, p in pillars if p is not None)
+
+    @property
     def yong(self) -> str:
         return str(self.analysis.yongsin.yong_o_haeng.hangul)
 
@@ -119,6 +125,7 @@ def _day_rows_from(natal: _Natal, *, start: date, days: int, today: date) -> lis
         yong_o_haeng_hangul=natal.yong,
         hee_o_haeng_hangul=natal.hee,
         day_branch_hangul=natal.day_branch,
+        others=natal.others,
         solar_terms=natal.solar_terms,
         lon=natal.lon,
         yaja_si_separated=natal.yaja_si_separated,
@@ -166,7 +173,7 @@ def _period_insight(natal: _Natal, gan_ji: Any, period: str) -> dict[str, Any]:
 
 def _scored_insight(natal: _Natal, pillar: Any, period: str, name: str | None) -> dict[str, Any]:
     """점수가 있는 기간의 한 줄 인사이트 — 이름·이모지·흐름은 간지 판정을 따른다."""
-    rating = _rate_pillar(natal.day_master, natal.yong, natal.day_branch, pillar, natal.hee)
+    rating = _rate_pillar(natal.day_master, natal.yong, natal.day_branch, pillar, natal.hee, natal.others)
     insight = build_daily_insight(rating["tone"], rating["branch_relation"], period=period, period_name=name)
     insight.update(tone_label=rating["tone_label"], tone_emoji=rating["tone_emoji"])
     return insight
@@ -283,7 +290,7 @@ def _period_advanced(
     return build_period_analysis(
         period=period,
         period_name=name,
-        rating=_rate_pillar(natal.day_master, natal.yong, natal.day_branch, pillar, natal.hee),
+        rating=_rate_pillar(natal.day_master, natal.yong, natal.day_branch, pillar, natal.hee, natal.others),
         areas=block["areas"],
         stem_shipsin=str(block["stem_shipsin"].get("hangul") or ""),
         branch_shipsin=str(block["branch_shipsin"].get("hangul") or ""),

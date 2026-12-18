@@ -35,6 +35,10 @@ _ELEMENT_EFFECT: dict[str, tuple[int, int, str]] = {
 _HEE_EFFECT = (10, 5)
 _HAP_EFFECT = 10
 _CHUNG_EFFECT = -14
+# 태어난 연·월·시의 지지와의 합·충은 일지보다 작게, 삼합은 세 글자가 모일 때만 더한다.
+OTHER_HAP_EFFECT = 3
+OTHER_CHUNG_EFFECT = -4
+SAMHAP_EFFECT = 6
 
 # (이 점수부터, 등급, 이름, 이모지, 3단계 흐름)
 GRADES: tuple[tuple[int, str, str, str, str], ...] = (
@@ -86,6 +90,7 @@ def rate_ganji(
     yong_element: str,
     branch_relation: str | None,
     hee_element: str = "",
+    wider: tuple[dict[str, Any], ...] | list[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     """간지 하나(일진·월주·세운)의 점수·등급·근거."""
     reasons = [factor("기본 점수", BASE_SCORE, "모든 판정의 출발점입니다.")]
@@ -100,6 +105,7 @@ def rate_ganji(
         reasons.append(factor("일지 합", _HAP_EFFECT, "내 일지와 어울립니다."))
     elif branch_relation == "chung":
         reasons.append(factor("일지 충", _CHUNG_EFFECT, "내 일지와 부딪힙니다."))
+    reasons.extend(wider)
 
     raw = sum(item["impact"] for item in reasons)
     score = max(SCORE_MIN, min(SCORE_MAX, raw))

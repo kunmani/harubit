@@ -8,7 +8,14 @@ from functools import lru_cache
 from typing import Any
 
 from fortune_core.saju_fortune import SHIPSIN_MEANING, STAGE_NOTE, build_area_fortune
-from fortune_core.saju_rating import element_relation, rate_ganji
+from fortune_core.saju_rating import (
+    OTHER_CHUNG_EFFECT,
+    OTHER_HAP_EFFECT,
+    SAMHAP_EFFECT,
+    element_relation,
+    factor,
+    rate_ganji,
+)
 
 try:
     from korean_saju import (
@@ -175,17 +182,40 @@ def _ohaeng_balance_counts(pillars: dict[str, Any]) -> dict[str, int]:
     return counts
 
 
+_SAMHAP = ("신자진", "해묘미", "인오술", "사유축")
+
+
+def wider_factors(period_branch: str, day_branch: str, others: tuple[tuple[str, str], ...]) -> list[dict[str, Any]]:
+    """일지 말고 태어난 연·월·시의 지지(others: (연|월|시, 지지))와의 합·충, 그리고 삼합."""
+    out = []
+    for name, branch in others:
+        relation = _branch_relation(period_branch, branch)
+        if relation == "hap":
+            out.append(factor(f"{name}지 합", OTHER_HAP_EFFECT, f"내 {name}지와 어울립니다."))
+        elif relation == "chung":
+            out.append(factor(f"{name}지 충", OTHER_CHUNG_EFFECT, f"내 {name}지와 부딪힙니다."))
+    mine = {day_branch, *(branch for _, branch in others)}
+    # 이미 타고난 글자가 다시 오는 때는 새로 완성되는 것이 아니라서 빼고, 비어 있던 한 글자를 채울 때만 센다.
+    if period_branch and period_branch not in mine:
+        if any(period_branch in trio and set(trio) - {period_branch} <= mine for trio in _SAMHAP):
+            out.append(factor("삼합", SAMHAP_EFFECT, "내 사주의 두 글자와 모여 힘이 커집니다."))
+    return out
+
+
 def _rate_pillar(
-    day_master: Any, yong_element: str, day_branch: str, pillar: Any, hee_element: str = ""
+    day_master: Any, yong_element: str, day_branch: str, pillar: Any, hee_element: str = "",
+    others: tuple[tuple[str, str], ...] = (),
 ) -> dict[str, Any]:
     """일진·월주·세운 간지를 원국과 견준 판정(점수·등급·근거)과 일지 관계."""
-    relation = _branch_relation(str(_enum_label(pillar.ji_ji).get("hangul") or ""), day_branch)
+    branch = str(_enum_label(pillar.ji_ji).get("hangul") or "")
+    relation = _branch_relation(branch, day_branch)
     rating = rate_ganji(
         stem_element=str(_ohaeng(pillar.cheon_gan).get("hangul") or ""),
         branch_element=str(_ohaeng(pillar.ji_ji).get("hangul") or ""),
         yong_element=yong_element,
         branch_relation=relation,
         hee_element=hee_element,
+        wider=wider_factors(branch, day_branch, others),
     )
     return {**rating, "branch_relation": relation}
 
@@ -196,6 +226,7 @@ def _day_chart_rows(
     yong_o_haeng_hangul: str,
     hee_o_haeng_hangul: str,
     day_branch_hangul: str,
+    others: tuple[tuple[str, str], ...],
     solar_terms: Any,
     lon: float,
     yaja_si_separated: bool,
@@ -215,7 +246,7 @@ def _day_chart_rows(
             yaja_si_separated=yaja_si_separated,
         )
         dp = chart.day_pillar
-        rating = _rate_pillar(day_master, yong_o_haeng_hangul, day_branch_hangul, dp, hee_o_haeng_hangul)
+        rating = _rate_pillar(day_master, yong_o_haeng_hangul, day_branch_hangul, dp, hee_o_haeng_hangul, others)
         stem_sp = ShipsinCalculator.for_cheon_gan(day_master, dp.cheon_gan)
         branch_sp = ShipsinCalculator.for_ji_ji(day_master, dp.ji_ji)
         out.append(

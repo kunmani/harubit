@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from fortune_core.saju_birth import solar_from_lunar
 from fortune_core.saju_engine import compute_saju
 from fortune_core.saju_fortune_life import _pick_shipsin
-from fortune_core.saju_payload import _branch_relation, _bundled
+from fortune_core.saju_payload import _branch_relation, _bundled, wider_factors
 from fortune_core.saju_rating import area_driver, rate_ganji
 
 STEMS = "갑을병정무기경신임계"
@@ -221,7 +221,7 @@ _STEM_ELEMENTS = "목목화화토토금금수수"
 _BRANCH_ELEMENTS = "수토목목토화화토금금토수"
 
 
-def hours(master: str, day_branch: str, yong: str, hee: str, today: date) -> list[dict]:
+def hours(master: str, day_branch: str, yong: str, hee: str, today: date, others: tuple = ()) -> list[dict]:
     """깨어 있는 시간(묘시~해시)의 점수. 날짜 점수와 같은 규칙을 그 시각의 간지에 쓴다."""
     day_stem = ganji_of(today) % 10
     rows = []
@@ -234,6 +234,7 @@ def hours(master: str, day_branch: str, yong: str, hee: str, today: date) -> lis
             yong_element=yong,
             hee_element=hee,
             branch_relation=_branch_relation(BRANCHES[branch], day_branch),
+            wider=wider_factors(BRANCHES[branch], day_branch, others),
         )
         start = (branch * 2 - 1) % 24
         rows.append({
@@ -245,7 +246,7 @@ def hours(master: str, day_branch: str, yong: str, hee: str, today: date) -> lis
     return rows
 
 
-def life_graph(entries: list[dict], master: str, day_branch: str, yong: str, hee: str) -> list[dict]:
+def life_graph(entries: list[dict], master: str, day_branch: str, yong: str, hee: str, others: tuple = ()) -> list[dict]:
     """10년 운(대운)마다의 점수. 날짜 점수와 같은 규칙을 대운의 간지에 쓴다. 99세 이후는 뺀다."""
     mine = STEMS.index(master)
     rows = []
@@ -260,6 +261,7 @@ def life_graph(entries: list[dict], master: str, day_branch: str, yong: str, hee
             yong_element=yong,
             hee_element=hee,
             branch_relation=_branch_relation(BRANCHES[branch], day_branch),
+            wider=wider_factors(BRANCHES[branch], day_branch, others),
         )
         rows.append({"age": e["start_age"], "score": rating["score"], "shipsin": god})
     return rows

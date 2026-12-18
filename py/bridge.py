@@ -22,8 +22,13 @@ def _chart(p: dict) -> dict:
     for d in chart["week_un"]["days"] + chart["month_calendar"]["days"]:
         d["shipsin"] = extras._pick_shipsin(d["stem_shipsin"]["hangul"], d["branch_shipsin"]["hangul"], "overall")
     hee = chart["yongsin"]["hee"]["hangul"]
-    chart["hours"] = extras.hours(master, day_branch, chart["yong"], hee, date.today())
-    chart["life_graph"] = extras.life_graph(chart["daewoon"]["entries"], master, day_branch, chart["yong"], hee)
+    others = tuple(
+        (name, chart["pillars"][key]["hangul"][1])
+        for key, name in (("year", "연"), ("month", "월"), ("hour", "시"))
+        if chart["pillars"][key]
+    )
+    chart["hours"] = extras.hours(master, day_branch, chart["yong"], hee, date.today(), others)
+    chart["life_graph"] = extras.life_graph(chart["daewoon"]["entries"], master, day_branch, chart["yong"], hee, others)
     return chart
 
 

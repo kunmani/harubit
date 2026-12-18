@@ -15,6 +15,16 @@ def rate(stem="목", branch="목", yong="목", relation=None):
 
 
 class RatingRules(unittest.TestCase):
+    def test_other_branches_and_samhap(self):
+        from fortune_core.saju_payload import wider_factors
+
+        def impacts(period, day, others):
+            return {f["label"]: f["impact"] for f in wider_factors(period, day, others)}
+
+        self.assertEqual(impacts("오", "해", (("연", "미"), ("월", "자"))), {"연지 합": 3, "월지 충": -4})
+        self.assertEqual(impacts("신", "진", (("월", "자"),)), {"삼합": 6})
+        self.assertEqual(impacts("자", "진", (("월", "자"), ("연", "신"))), {})  # 이미 있는 글자
+
     def test_range_and_grades(self):
         self.assertEqual((R.SCORE_MIN, R.SCORE_MAX, R.BASE_SCORE), (0, 100, 70))
         self.assertEqual([g[0] for g in R.GRADES], [88, 75, 58, 45, 0])
