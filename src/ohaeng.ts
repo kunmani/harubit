@@ -2,6 +2,15 @@
 import type { Chart } from "./chart";
 import { luckyOf } from "./lucky";
 
+/** 막대 옆에 보이는 한 줄 뜻 */
+export const ELEMENT_MEANING: Record<string, string> = {
+  목: "새로 시작하고 키우는 힘",
+  화: "표현하고 열정을 내는 힘",
+  토: "중심을 잡고 믿음을 쌓는 힘",
+  금: "정리하고 결정하는 힘",
+  수: "생각하고 유연하게 흐르는 힘",
+};
+
 const STEM_ELEMENT: Record<string, string> = { 갑: "목", 을: "목", 병: "화", 정: "화", 무: "토", 기: "토", 경: "금", 신: "금", 임: "수", 계: "수" };
 
 export function todayElement(c: Chart): string | null {
@@ -49,4 +58,24 @@ export function fillPlan(c: Chart, seed: number): { element: string; action: str
   if (!list) return null;
   const k = seed % list.length;
   return { element, action: list[k], more: list.filter((_, i) => i !== k) };
+}
+
+/** 궁합: 한 분에게 비어 있는 기운을 다른 분이 넉넉히 갖고 있으면 서로 채워 주는 사이로 풀어 준다. */
+export function matchFill(counts: Record<string, number>[], names: [string, string]): string[] {
+  const lines: string[] = [];
+  const order = ["목", "화", "토", "금", "수"];
+  for (const [i, j] of [[0, 1], [1, 0]] as const) {
+    for (const e of order) {
+      if (counts[i][e] === 0 && counts[j][e] >= 2) {
+        lines.push(`${names[i]}님에게 비어 있는 ${e} 기운(${ELEMENT_MEANING[e]})을 ${names[j]}님이 넉넉히 갖고 있어요. 함께 있으면 그 힘이 자연스럽게 채워질 수 있어요.`);
+      }
+    }
+  }
+  for (const e of order) {
+    if (counts[0][e] === 0 && counts[1][e] === 0) {
+      const habit = luckyOf(e)?.habit;
+      lines.push(`두 분 모두 ${e} 기운이 비어 있어요. 같이 ${habit ?? "작은 일"}처럼 가볍게 함께 채워 가 보세요.`);
+    }
+  }
+  return lines;
 }

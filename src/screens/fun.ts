@@ -4,6 +4,7 @@ import { call } from "../engine";
 import { scoreRing } from "../graphics";
 import { sendMatchCard } from "../card-image";
 import { withIcon } from "../icons";
+import { matchFill } from "../ohaeng";
 import { dreamView } from "./dream";
 import { activeProfile, localDate, state } from "../store";
 import { button, card, choices, field, h, select, stopSpeaking, toast, talkButtons } from "../ui";
@@ -38,10 +39,11 @@ function matchView(): HTMLElement[] {
     result.replaceChildren(h("p", { class: "loading" }, "궁합을 확인하고 있어요…"));
     const [one, two] = [a, b].map((id) => state.profiles.find((p) => p.id === id)!);
     try {
-      const r = await call<{ score: number; animals: [string, string]; summary: { strength: string; care: string }; reasons: string[]; sections: { title: string; text: string }[] }>("match", { a: birthOf(one), b: birthOf(two) });
+      const r = await call<{ score: number; animals: [string, string]; summary: { strength: string; care: string }; reasons: string[]; sections: { title: string; text: string }[]; counts: Record<string, number>[] }>("match", { a: birthOf(one), b: birthOf(two) });
       if (turn !== matchTurn) return;
+      const fills = matchFill(r.counts, [one.name, two.name]);
       const level = r.score >= 80 ? "찰떡궁합" : r.score >= 68 ? "잘 어울려요" : "맞춰 가는 사이";
-      const text = () => `${one.name}님과 ${two.name}님의 궁합: ${r.score}점, ${level}.\n${one.name}님 ${r.animals[0]}띠, ${two.name}님 ${r.animals[1]}띠.\n잘 맞는 점: ${r.summary.strength}\n서로 배려할 점: ${r.summary.care}\n${r.reasons.join("\n")}\n${r.sections.map((x) => `${x.title}. ${x.text}`).join("\n")}`;
+      const text = () => `${one.name}님과 ${two.name}님의 궁합: ${r.score}점, ${level}.\n${one.name}님 ${r.animals[0]}띠, ${two.name}님 ${r.animals[1]}띠.\n잘 맞는 점: ${r.summary.strength}\n서로 배려할 점: ${r.summary.care}\n${r.reasons.join("\n")}\n${fills.length ? `서로 채워 주는 기운. ${fills.join(" ")}\n` : ""}${r.sections.map((x) => `${x.title}. ${x.text}`).join("\n")}`;
       result.replaceChildren(
         h("section", { class: "hero" }, scoreRing(r.score),
           h("div", {}, h("p", { class: "hero-title" }, `${one.name} ♥ ${two.name}`), h("p", { class: "hero-level" }, level))),
@@ -51,11 +53,13 @@ function matchView(): HTMLElement[] {
         card("궁합 한눈에",
           h("div", { class: "match-summary" },
             h("p", {}, h("strong", {}, "잘 맞는 점"), r.summary.strength),
-            h("p", {}, h("strong", {}, "서로 배려할 점"), r.summary.care))),
+            h("p", {}, h("strong", {}, "서로 배려할 점"), r.summary.care),
+            fills.length ? h("p", {}, h("strong", {}, "서로 채워 주는 기운"), fills[0]) : null)),
         actions(text),
-        withIcon(button("궁합 결과 그림으로 보내기", () => void sendMatchCard({ names: [one.name, two.name], score: r.score, level, reasons: [...r.reasons, ...r.sections.map((x) => x.text)] }), "btn big"), "spark"),
+        withIcon(button("궁합 결과 그림으로 보내기", () => void sendMatchCard({ names: [one.name, two.name], score: r.score, level, reasons: [...r.reasons, ...fills.slice(0, 1), ...r.sections.map((x) => x.text)] }), "btn big"), "spark"),
         h("details", { class: "card match-details" }, h("summary", {}, "궁합 자세히 보기"),
           h("section", { class: "match-detail-section" }, h("h3", {}, "두 분의 사이"), ...r.reasons.map((x) => h("p", {}, x))),
+          fills.length ? h("section", { class: "match-detail-section" }, h("h3", {}, "서로 채워 주는 기운"), ...fills.map((x) => h("p", {}, x))) : null,
           ...r.sections.map((x) => h("section", { class: "match-detail-section" }, h("h3", {}, x.title), h("p", {}, x.text)))),
         h("p", { class: "note" }, "태어난 날과 띠, 다섯 기운을 견준 이 앱의 재미용 풀이예요. 점수나 띠가 실제 관계를 결정하지는 않아요."));
     } catch (error) {

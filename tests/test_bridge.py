@@ -146,6 +146,8 @@ class BridgeTest(unittest.TestCase):
         self.assertTrue(45 <= one["score"] <= 95)
         self.assertTrue(one["reasons"])
         self.assertEqual(one["sections"], two["sections"])
+        self.assertEqual(one["counts"], list(reversed(two["counts"])))
+        self.assertTrue(all(set(c) == set("목화토금수") for c in one["counts"]))
         self.assertEqual(one["summary"], two["summary"])
         self.assertEqual(one["animals"], list(reversed(two["animals"])))
         self.assertEqual(one["animals"], [call("zodiac", birth=birth, year=2026)["data"]["animal"] for birth in (a, b)])

@@ -2,7 +2,7 @@
 import type { Chart } from "../chart";
 import { GROUPS } from "../glossary";
 import { elementBars, elementRadar } from "../graphics";
-import { todayLink } from "../ohaeng";
+import { ELEMENT_MEANING, todayLink } from "../ohaeng";
 import { luckyOf } from "../lucky";
 import { fillCard } from "./fill";
 import { card, h } from "../ui";
@@ -34,14 +34,6 @@ const PLENTY: Record<string, string> = {
   수: "깊이 생각하고 유연하게 움직여요.",
 };
 
-/** 막대 옆에 보이는 한 줄 뜻 */
-const ELEMENT_MEANING: Record<string, string> = {
-  목: "새로 시작하고 키우는 힘",
-  화: "표현하고 열정을 내는 힘",
-  토: "중심을 잡고 믿음을 쌓는 힘",
-  금: "정리하고 결정하는 힘",
-  수: "생각하고 유연하게 흐르는 힘",
-};
 /** 비어 있는 기운: 차분히 보는 모습 + 채우는 방법 */
 const LACK_GIFT: Record<string, string> = {
   목: "일을 벌이기보다 차근차근 살피는 편이에요.",
