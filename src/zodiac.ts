@@ -42,6 +42,10 @@ const COLOR: Record<string, { color: string; meaning: string }> = {
   계: { color: "검은", meaning: "작은 변화에 고르게 스며드는 물의 기운" },
 };
 
+/** 그해의 색(푸른·붉은·노란·하얀·검은)에 맞춘 바탕 색 */
+export const YEAR_TONE: Record<string, string> = { 푸른: "#2f9f7a", 붉은: "#e5484d", 노란: "#d9a000", 하얀: "#8b95a8", 검은: "#3f5a8f" };
+export function yearTone(year: number): string { return YEAR_TONE[yearLore(year).color]; }
+
 export type YearLore = { year: number; color: string; animal: string; ganji: string; meaning: string; stem: string; branch: string };
 export function yearLore(year: number): YearLore {
   const index = year - 4;
@@ -72,9 +76,11 @@ export function samjaeOf(animal: string, year: number): { stage: number | null; 
 
 export function yearBanner(year: number): HTMLElement {
   const lore = yearLore(year);
-  return h("section", { class: "year-lore" },
+  const banner = h("section", { class: "year-lore" },
     h("span", { class: "year-lore-label" }, `${year}년의 해`),
     h("strong", {}, `${lore.color} ${lore.animal}의 해 · ${lore.ganji}`),
     h("p", {}, lore.meaning),
     h("small", {}, "띠의 해는 입춘 무렵부터 바뀌어요."));
+  banner.style.setProperty("--tone", yearTone(year));
+  return banner;
 }

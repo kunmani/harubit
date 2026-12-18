@@ -191,14 +191,16 @@ img[src*="/mascots/"] { border-radius: 50%; }
 
 .year-note { margin: -0.5rem 0 0.2rem; font-weight: 700; }
 .zodiac-content { display: grid; gap: 0.8rem; }
-.zodiac-hero { flex-direction: row; flex-wrap: nowrap; gap: 0.8rem; padding: 0.65rem 1rem; text-align: left; }
+/* 칸 사이 간격은 gap 하나로만 — 카드 바깥 여백이 겹쳐 두 배로 벌어지지 않게 */
+.zodiac-content > * { margin-block: 0; }
+.zodiac-hero { flex-direction: row; flex-wrap: nowrap; gap: 0.8rem; padding: 0.35rem 1rem; text-align: left; }
 .zodiac-hero > div:not(.ring) { flex: 0 1 auto; }
 .zodiac-hero .hero-level { line-height: 1.25; }
 .zodiac-picture { display: block; width: 3rem; height: 3rem; flex: none; }
 .mascot-img, .mytype-img, .discovery-mascot img, .zodiac-picture {
   border: 1px solid var(--line); border-radius: 50%; padding: 0.15rem; background: var(--card); object-fit: contain;
 }
-.zodiac-hero .zodiac-picture { width: 4rem; height: 4rem; }
+.zodiac-hero .zodiac-picture { width: 3.2rem; height: 3.2rem; }
 .zodiac-intro { margin: 0.7rem 0; padding: 0.4rem 0.8rem; border-radius: var(--r-s); background: var(--soft); }
 .zodiac-intro > summary { min-height: 2.4rem; padding: 0.4rem 0; color: var(--brand); }
 .match-pair { display: flex; justify-content: center; gap: 1rem; margin: 0 0 0.8rem; }
@@ -242,7 +244,7 @@ img[src*="/mascots/"] { border-radius: 50%; }
 }
 .year-lore {
   display: grid; gap: 0.12rem; margin-bottom: 0.8rem; padding: 0.8rem 1rem; border-radius: var(--r-m);
-  background: linear-gradient(135deg, var(--brand-soft), var(--card)); border: 1px solid color-mix(in srgb, var(--brand) 18%, var(--line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tone, var(--brand)) 16%, var(--card)), var(--card)); border: 1px solid color-mix(in srgb, var(--tone, var(--brand)) 30%, var(--line));
 }
 .year-lore-label { color: var(--brand); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; }
 .year-lore strong { font-size: 1rem; }

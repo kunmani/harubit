@@ -9,6 +9,7 @@ import { BAND_COLOR, swatch } from "../paint";
 import { softLevel } from "../text";
 import { lifeGraphCard } from "./life-graph";
 import { reportYear, yearView } from "./newyear";
+import { yearTone } from "../zodiac";
 import { sajuView } from "./saju";
 import { compareView } from "./year-compare";
 import { areaCards, readingText, scoreHero, whyScore } from "./today";
@@ -91,11 +92,26 @@ function weekView(c: Chart, who: string): HTMLElement[] {
   ];
 }
 
+/** 화면 위쪽 바탕색을 바꾼다. 비우면 탭 기본 색으로 돌아간다. */
+export function setSky(color?: string): void {
+  const root = document.documentElement.style;
+  if (!color) {
+    for (const name of ["--sky", "--sky-amount", "--sky-length"]) root.removeProperty(name);
+    return;
+  }
+  root.setProperty("--sky", color);
+  root.setProperty("--sky-amount", "26%");
+  root.setProperty("--sky-length", "34rem");
+}
+
 /** 연도별: 한 해씩 보거나 두 해를 나란히 견준다. */
 function yearsView(): HTMLElement[] {
   const now = new Date().getFullYear();
   const body = h("div", {});
-  const draw = () => body.replaceChildren(...(comparing ? compareView(now - YEARS_BACK, now + YEARS_AHEAD) : oneYear(now)));
+  const draw = () => {
+    if (comparing) setSky();
+    body.replaceChildren(...(comparing ? compareView(now - YEARS_BACK, now + YEARS_AHEAD) : oneYear(now)));
+  };
   draw();
   return [segmented("보는 방법", [["one", "한 해씩"], ["two", "두 해 비교"]], comparing ? "two" : "one", (v) => {
     comparing = v === "two";
@@ -119,6 +135,7 @@ function oneYear(now: number): HTMLElement[] {
       save();
     }
     label.textContent = `${picked}년${picked === now ? " (올해)" : ""}`;
+    setSky(yearTone(picked));
     prev.disabled = picked <= now - YEARS_BACK;
     next.disabled = picked >= now + YEARS_AHEAD;
     box.replaceChildren(h("p", { class: "loading" }, "잠시만 기다려 주세요…"));
@@ -310,6 +327,7 @@ export async function renderReading(): Promise<HTMLElement[]> {
   let best: HTMLElement | null = null;
   const draw = () => {
     best?.toggleAttribute("hidden", tab === "life" || tab === "saju");
+    if (tab !== "year") setSky();
     content.replaceChildren(...body(profile, chart), ...(tab === "year" ? [] : [h("p", { class: "note" }, chart.disclaimer)]));
   };
   const buttons = new Map<Tab, HTMLButtonElement>();

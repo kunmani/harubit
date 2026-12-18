@@ -73,6 +73,8 @@ button { min-height: max(44px, var(--control-height)); }
 .btn.secondary:active { background: var(--action); color: var(--on-action); box-shadow: none; }
 .btn.outline { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sub) 55%, transparent); }
 .btn.big { width: 100%; min-height: max(52px, var(--control-large-height)); font-size: 1rem; margin-top: 0.6rem; }
+/* 카드 바로 아래 큰 버튼은 카드 아래 여백만 쓴다(여백이 두 번 더해지지 않게) */
+.card + .btn.big, .hero + .btn.big, .actions + .btn.big, .field + .btn.big { margin-top: 0; }
 .btn.text { background: none; color: var(--sub); text-decoration: underline; padding: 0; }
 .btn:disabled { opacity: 0.55; }
 .btn.kakao-btn { background: #fee500; color: #191600; }
@@ -236,7 +238,7 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 :root[data-theme="dark"] { --area-ink: #a994ff; }
 @media (prefers-color-scheme: dark) { :root[data-theme="auto"] { --area-ink: #a994ff; } }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
-  body { background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 10%, transparent) 0, transparent 20rem) no-repeat; }
+  body { background: linear-gradient(180deg, color-mix(in srgb, var(--sky, var(--brand)) var(--sky-amount, 10%), transparent) 0, transparent var(--sky-length, 20rem)) no-repeat; }
   .card { box-shadow: var(--shadow); }
 }
 .card h2 { font-weight: 800; letter-spacing: -0.035em; }
