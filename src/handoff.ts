@@ -97,7 +97,7 @@ export async function receive(): Promise<void> {
       if (allowed.includes(settings?.[key])) state[key] = settings[key];
     };
     pick("textSize", ["auto", "normal", "large", "xlarge"]);
-    pick("focus", ["", "health", "money", "family", "love", "friend"]);
+    pick("focus", ["", "health", "money", "family", "love", "friend", "work"]);
     pick("theme", ["light", "dark", "auto"]);
     pick("depth", ["full", "short"]);
     if (["roomy", "normal", "quick"].includes(settings?.swipeSensitivity)) state.swipeSensitivity = settings.swipeSensitivity;

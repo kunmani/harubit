@@ -155,7 +155,7 @@ async function drawYear(d: YearData): Promise<Blob> {
 
   text("분야별 좋은 달", 540, 825, 46);
   d.peaks.forEach((p, i) => {
-    const y = 915 + i * 70;
+    const y = 900 + i * 62;
     ctx.textAlign = "left";
     text(p.label, 200, y, 44);
     ctx.textAlign = "right";

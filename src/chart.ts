@@ -53,9 +53,10 @@ function homely(chart: Chart): Chart {
     for (const area of period.areas) {
       const score = period.advanced.areas.find((a) => a.key === area.key)?.score ?? period.advanced.score;
       Object.assign(area, homeReading(area.key, area.shipsin, score, seed, period === chart.today_un ? chart.turns[area.key] : seed));
+      if (area.key === "work") area.label = "일";
     }
   }
-  for (const area of chart.life_un.areas) Object.assign(area, homeReading(area.key, area.shipsin, null, seed));
+  for (const area of chart.life_un.areas) Object.assign(area, homeReading(area.key, area.shipsin, null, seed), area.key === "work" ? { label: "일" } : {});
   // 「10년마다 바뀌는 흐름」은 인생 그래프와 같은 시기·같은 기운으로 풀이한다.
   chart.life_un.daewoon_story = chart.life_graph.map((d) => ({ age_label: `${d.age}~${d.age + 9}세`, shipsin: d.shipsin, ...decadeReading(d.shipsin) }));
   for (const day of [...chart.week_un.days, ...chart.month_calendar.days]) {
@@ -95,8 +96,8 @@ export function chartFor(p: Profile, targetYear?: number, targetMonth?: number):
   return hit;
 }
 
-/** 어르신·가정용 앱이라 직장·동료 영역은 보여주지 않는다. */
-const HOME_AREAS = ["health", "money", "family", "love", "friend"];
+/** 「일」은 직장뿐 아니라 장사·집안일·배움까지 뜻한다. 동료 영역은 보여주지 않는다. */
+const HOME_AREAS = ["health", "money", "family", "love", "friend", "work"];
 export const homeAreas = (areas: Area[]) =>
   // 관심 분야를 골랐으면 맨 앞에 둔다.
   [...HOME_AREAS].sort((a, b) => Number(b === state.focus) - Number(a === state.focus))

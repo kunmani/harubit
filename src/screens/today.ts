@@ -100,7 +100,7 @@ async function around(profile: Profile, today: string): Promise<{ days: DayRow[]
   return { days, moons: months.flatMap((x) => x.moons), i };
 }
 
-/** 다섯 영역을 한 줄씩. 누르면 그 영역의 풀이가 시트로 열린다. */
+/** 분야를 한 줄씩. 누르면 그 영역의 풀이가 시트로 열린다. */
 function openAreas(areas: Area[], scores: Scores): void {
   const rows = homeAreas(areas)
     .map((a) => ({ a, score: scoreOf(scores, a.key) }))
@@ -124,7 +124,7 @@ function openAreas(areas: Area[], scores: Scores): void {
       h("span", { class: "area-row-score" }, h("b", {}, String(score)), h("small", {}, softLevel(score))));
     return row;
   });
-  sheet("다섯 가지 운",
+  sheet("분야별 운",
     button(state.focus ? `관심: ${FOCUS.find(([k]) => k === state.focus)![1]}` : "관심 분야 고르기", pickFocus, "btn secondary small"),
     h("div", { class: "area-list" }, ...list));
 }
@@ -283,7 +283,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
       dispatchEvent(new Event("redraw"));
     }, "btn text")) : null;
 
-  // 분야별 오늘: 막대 한눈에, 누르면 다섯 가지 운 창
+  // 분야별 오늘: 막대 한눈에, 누르면 분야별 운 창
   const areaRows = homeAreas(t.areas)
     .map((a) => ({ a, score: scoreOf(t.advanced.areas, a.key) }))
     .sort((x, y) => Number(y.a.key === state.focus) - Number(x.a.key === state.focus) || y.score - x.score);

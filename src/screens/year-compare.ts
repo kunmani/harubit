@@ -67,7 +67,7 @@ function highlights(a: Year, b: Year): [string, string][] {
   const up = rows.filter((r) => r.diff >= SAME);
   const down = rows.filter((r) => r.diff <= -SAME);
   const line = (r: (typeof rows)[number]) => `${r.label} (${shift(r.from, r.to)})`;
-  if (!up.length && !down.length) return [["분야별 흐름", "다섯 분야 모두 비슷해요."]];
+  if (!up.length && !down.length) return [["분야별 흐름", "모든 분야가 비슷해요."]];
   const out: [string, string][] = [];
   if (up.length) out.push(["가장 좋아지는 분야", line(up[0])]);
   if (down.length) out.push(["가장 조심할 분야", line(down[down.length - 1])]);

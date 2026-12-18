@@ -42,7 +42,7 @@ export type State = {
   swipeSensitivity: "roomy" | "normal" | "quick";
   tabVisits: Partial<Record<string, number>>;
   /** 먼저 보고 싶은 분야. 비어 있으면 점수순 */
-  focus: "" | "health" | "money" | "family" | "love" | "friend";
+  focus: "" | "health" | "money" | "family" | "love" | "friend" | "work";
   /** 화면 색: 밝게 / 어둡게 / 휴대폰 설정 따라 */
   theme: "light" | "dark" | "auto";
   /** 오늘 화면: 간단히(기본, 눌러서 더 보기) / 자세히(모두 펼쳐 보기) */
@@ -173,7 +173,7 @@ function recover(saved: unknown): State {
   else if (record(saved.tabVisits) && Object.values(saved.tabVisits).every((v) => integer(v, 0, 1000000))) next.tabVisits = saved.tabVisits as State["tabVisits"];
   else storageRecovered = true;
   if (saved.focus === undefined) next.focus = DEFAULTS.focus;
-  else if (["", "health", "money", "family", "love", "friend"].includes(String(saved.focus))) next.focus = saved.focus as State["focus"];
+  else if (["", "health", "money", "family", "love", "friend", "work"].includes(String(saved.focus))) next.focus = saved.focus as State["focus"];
   else storageRecovered = true;
   if (saved.theme === undefined) next.theme = DEFAULTS.theme;
   else if (["light", "dark", "auto"].includes(String(saved.theme))) next.theme = saved.theme as State["theme"];

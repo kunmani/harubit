@@ -219,4 +219,4 @@ export function talkButtons(text: () => string, send: HTMLElement = shareButton(
   return h("div", { class: "actions talk-pair" }, speakButton(text), send);
 }
 
-export const FOCUS: [typeof state.focus, string][] = [["", "점수순"], ["money", "금전"], ["health", "건강"], ["family", "가족"], ["love", "애정"], ["friend", "친구"]];
+export const FOCUS: [typeof state.focus, string][] = [["", "점수순"], ["money", "금전"], ["health", "건강"], ["family", "가족"], ["love", "애정"], ["friend", "친구"], ["work", "일"]];

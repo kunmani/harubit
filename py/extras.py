@@ -186,7 +186,7 @@ def seasons(p: dict) -> list[dict]:
 _GODS = ["비견", "겁재", "식신", "상관", "편재", "정재", "편관", "정관", "편인", "정인"]
 # 지지(자~해)의 본기 천간 번호
 _BRANCH_STEM = [9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8]
-AREAS = ["overall", "health", "money", "family", "love", "friend"]
+AREAS = ["overall", "health", "money", "family", "love", "friend", "work"]
 
 
 def _god(master: int, stem: int) -> str:

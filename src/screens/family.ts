@@ -13,16 +13,16 @@ import { familyRows } from "./family-manage";
 import { profileForm } from "./profile";
 import { reportYear } from "./newyear";
 
-type AreaKey = "health" | "money" | "family" | "love" | "friend";
+type AreaKey = "health" | "money" | "family" | "love" | "friend" | "work";
 
 /** 흐름이 낮을 때 / 좋을 때의 한 줄 */
 const CARE: Record<AreaKey, string> = {
   health: "몸을 살필 때예요", money: "지출을 조심할 때예요", family: "마음 쓸 일이 있는 때예요",
-  love: "서운함이 생기기 쉬운 때예요", friend: "사람 일로 지치기 쉬운 때예요",
+  love: "서운함이 생기기 쉬운 때예요", friend: "사람 일로 지치기 쉬운 때예요", work: "맡은 일이 버거울 수 있는 때예요",
 };
 const GOOD: Record<AreaKey, string> = {
   health: "기운이 좋은 달이에요", money: "돈 흐름이 좋은 달이에요", family: "집안일이 잘 풀리는 달이에요",
-  love: "정이 깊어지는 달이에요", friend: "반가운 만남이 있는 달이에요",
+  love: "정이 깊어지는 달이에요", friend: "반가운 만남이 있는 달이에요", work: "하는 일이 잘 풀리는 달이에요",
 };
 /** 보낼 안부 — 받는 사람이 걱정하지 않도록 운세 이야기는 넣지 않는다. */
 const MESSAGE: Record<AreaKey, string> = {
@@ -31,6 +31,7 @@ const MESSAGE: Record<AreaKey, string> = {
   family: "생각나서 연락했어요. 조만간 같이 밥 먹어요.",
   love: "늘 고마워요. 오늘 하루도 편안하길 바라요.",
   friend: "요즘 어떻게 지내요? 목소리 듣고 싶어요.",
+  work: "요즘 하는 일은 할 만해요? 쉬엄쉬엄 해요.",
 };
 
 type Member = { p: Profile; score: number; nextScore: number; weak: AreaKey; strong: AreaKey; days: DayRow[]; year: number[] };

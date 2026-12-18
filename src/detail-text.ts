@@ -4,6 +4,7 @@
  * 참고용 문구이며 명리 전문가의 감수를 거치지 않았다.
  */
 import type { Band } from "./text";
+import { WORK_CLOSING, WORK_LONG } from "./work-text";
 
 /** [총운, 건강, 금전, 가족, 애정, 친구] */
 const LONG: Record<string, [string, string, string, string, string, string]> = {
@@ -121,7 +122,8 @@ const KEYS = ["overall", "health", "money", "family", "love", "friend"];
 /** 긴 설명. band가 없으면(평생 풀이) 맺음말을 붙이지 않는다. */
 export function longReading(key: string, shipsin: string, band: Band | null): string[] {
   const at = KEYS.indexOf(key);
-  const text = LONG[shipsin]?.[at];
+  const work = key === "work";
+  const text = work ? WORK_LONG[shipsin] : LONG[shipsin]?.[at];
   if (!text) return [];
-  return band ? [text, CLOSING[band][at]] : [text];
+  return band ? [text, work ? WORK_CLOSING[band] : CLOSING[band][at]] : [text];
 }

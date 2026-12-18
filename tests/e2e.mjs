@@ -213,7 +213,7 @@ try {
   if (todayDot !== 0) errors.push("보고 있는 오늘 메뉴에 점이 붙음");
   await page.locator("#tabs").screenshot({ path: `${shots}/2-tab-dot.png` });
   const areaBars = await page.locator(".areas-card .area-mini").count();
-  if (areaBars !== 5) errors.push(`분야 막대가 5개가 아님: ${areaBars}`);
+  if (areaBars !== 6) errors.push(`분야 막대가 6개가 아님: ${areaBars}`);
   const tabsWidth = await page.locator("#tabs").evaluate((node) => node.getBoundingClientRect().width);
   const tabsSize = await page.locator("#tabs").evaluate((node) => ({
     height: node.getBoundingClientRect().height,
@@ -363,9 +363,9 @@ try {
     errors.push("겹친 창에서 닫기 버튼이 중복 노출됨");
   await page.getByRole("button", { name: "닫기" }).click();
 
-  // 다섯 영역 타일은 늘 시트로 자세한 풀이를 보여준다.
+  // 분야 타일은 늘 시트로 자세한 풀이를 보여준다.
   await page.locator(".areas-card").click();
-  if ((await page.locator(".area-row").count()) !== 5) errors.push("분야별 운세가 5줄이 아님");
+  if ((await page.locator(".area-row").count()) !== 6) errors.push("분야별 운세가 6줄이 아님");
   await page.locator(".area-row", { hasText: "금전" }).click();
   await page.locator(".sheet .advice").waitFor();
   await shot("2-area-sheet");
@@ -519,7 +519,7 @@ try {
   if ((await page.locator("#app .area-score").allInnerTexts()).some((t) => t.includes("점"))) errors.push("이번 달 분야에 점수 숫자가 남아 있음");
   await page.getByText("남은 날 중에는").first().waitFor();
   if (await page.getByText("점수 평균은").count()) errors.push("이번 달에 평균 문장이 남아 있음");
-  if ((await page.locator("#app details.area.fold:not([open])").count()) !== 5) errors.push("이번 달 분야별 풀이가 접혀 있지 않음");
+  if ((await page.locator("#app details.area.fold:not([open])").count()) !== 6) errors.push("이번 달 분야별 풀이가 접혀 있지 않음");
   await page.locator("#app details.area.fold > summary").first().click();
   if (!(await page.locator("#app details.area.fold[open] .long").first().isVisible())) errors.push("분야별 풀이가 펼쳐지지 않음");
   const monthCells = await page.locator(".mcell").count();
@@ -671,7 +671,7 @@ try {
   await must(`${shownYear}년 총평`);
   await page.getByText(/^1월 ·/).click();
   await must("분야별 좋은 달");
-  if ((await page.locator(".month-report[open] .month-area").count()) !== 5) errors.push("1월에 분야별 풀이 5개가 없음");
+  if ((await page.locator(".month-report[open] .month-area").count()) !== 6) errors.push("1월에 분야별 풀이 6개가 없음");
   await page.locator(".month-report[open]").scrollIntoViewIfNeeded();
   await shot("9-newyear-month");
   const [poster] = await Promise.all([
@@ -708,7 +708,7 @@ try {
   if ((await page.locator(".vs .card").count()) !== 2) errors.push("두 해가 나란히 나오지 않음");
   await must("총운 비교");
   await must("무엇이 달라지나요");
-  if ((await page.locator(".vs-area").count()) !== 5) errors.push("두 해 비교에 분야 칸 5개가 없음");
+  if ((await page.locator(".vs-area").count()) !== 6) errors.push("두 해 비교에 분야 칸 6개가 없음");
   await page.locator(".vs-area > summary").first().click();
   if (!(await page.locator(".vs-area[open] .vs-year").first().isVisible())) errors.push("두 해 비교 분야 칸이 펼쳐지지 않음");
   await noSideScroll("두 해 비교");

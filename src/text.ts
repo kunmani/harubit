@@ -5,6 +5,7 @@
  */
 import { CAUTION_MIN, GOOD_MIN, GREAT_MIN, NEUTRAL_MIN } from "./grade";
 import { MORE_CAREFUL, MORE_DO, MORE_FLOW } from "./text-more";
+import { WORK_CAREFUL, WORK_DO, WORK_FLOW, WORK_HOW, WORK_LIFE, WORK_NEUTRAL } from "./work-text";
 
 export type Band = "good" | "mid" | "care";
 export const bandOf = (score: number): Band => (score >= GOOD_MIN ? "good" : score >= NEUTRAL_MIN ? "mid" : "care");
@@ -16,10 +17,10 @@ export const softLevel = (score: number): string =>
 export const periodWord = (score: number, unit: "달" | "해"): string =>
   `${score >= GREAT_MIN ? "아주 좋은" : score >= GOOD_MIN ? "좋은" : score >= NEUTRAL_MIN ? "편안한" : score >= CAUTION_MIN ? "차분한" : "쉬어 가는"} ${unit}`;
 
-export type AreaKey = "overall" | "health" | "money" | "family" | "love" | "friend";
-const AREAS: AreaKey[] = ["overall", "health", "money", "family", "love", "friend"];
+export type AreaKey = "overall" | "health" | "money" | "family" | "love" | "friend" | "work";
+const AREAS: AreaKey[] = ["overall", "health", "money", "family", "love", "friend", "work"];
 
-/** 십신별 [종합, 건강, 금전, 가족, 애정, 친구] 흐름 문장. 칸마다 두 가지(text-more에 두 가지 더). */
+/** 십신별 [종합, 건강, 금전, 가족, 애정, 친구] 흐름 문장. 칸마다 두 가지(text-more에 두 가지 더). 「일」은 work-text에 있다. */
 const FLOW: Record<string, [string, string][]> = {
   비견: [
     ["내 힘으로 해 보고 싶은 마음이 커집니다.", "누구에게 기대기보다 스스로 정하고 싶어집니다."],
@@ -151,6 +152,7 @@ const HOW: Record<AreaKey, Record<Band, string[]>> = {
     mid: ["짧은 안부 한 통이면 충분합니다.", "약속 시간과 장소를 같은 글에 적어 두면 편합니다."],
     care: ["답이 어렵다면 오늘은 쉰다고 먼저 알리세요.", "돈이나 비밀 이야기는 다음에 말하고 가벼운 안부만 나누세요."],
   },
+  work: WORK_HOW,
 };
 
 /** 하면 좋은 것 — 날짜에 따라 돌아가며 나온다. */
@@ -185,6 +187,7 @@ const DO: Tips = {
     mid: ["짧은 안부를 나눠 보세요.", "편한 사람과 차 한잔 하세요.", "받은 연락에 답을 해 주세요.", "약속 시간을 넉넉히 잡으세요.", "친구의 좋은 점을 말해 주세요."],
     care: ["피곤하면 약속을 줄이세요.", "말을 아끼고 들어 주세요.", "혼자 쉬는 하루도 괜찮아요.", "부탁은 하루 생각하고 답하세요.", "민감한 이야기는 피해 보세요."],
   },
+  work: WORK_DO,
 };
 
 /** 조심할 것 — 겁주지 않고 생활에서 챙길 일만. */
@@ -195,12 +198,13 @@ const CAREFUL: Record<AreaKey, string[]> = {
   family: ["남의 집과 견주는 말", "바쁘다며 말을 끊는 것", "대신 정해 버리는 것", "서운함을 쌓아 두는 것", "잔소리가 길어지는 것"],
   love: ["지난 잘못을 다시 꺼내는 것", "짐작만으로 단정하는 것", "퉁명스러운 말투", "약속을 가볍게 여기는 것", "휴대폰만 보는 것"],
   friend: ["전해 들은 말을 옮기는 것", "자랑이 길어지는 것", "돈이 얽히는 부탁", "정치·종교 이야기로 다투는 것", "과음하는 자리"],
+  work: WORK_CAREFUL,
 };
 
 /** 점수가 없는 평생 풀이용. */
 const NEUTRAL: Record<AreaKey, string> = {
   overall: "내 속도를 지키는 것이 가장 큰 힘이에요.", health: "꾸준히 걷고 제때 주무세요.", money: "분수에 맞는 씀씀이가 든든함이 돼요.",
-  family: "고맙다는 말을 아끼지 마세요.", love: "작은 다정함을 자주 나누세요.", friend: "오래된 벗에게 가끔 안부를 전하세요.",
+  family: "고맙다는 말을 아끼지 마세요.", love: "작은 다정함을 자주 나누세요.", friend: "오래된 벗에게 가끔 안부를 전하세요.", work: WORK_NEUTRAL,
 };
 
 /** 평생 풀이의 분야별 한마디 — 타고난 기운마다 다르게. [건강, 금전, 가족, 애정, 친구] */
@@ -245,14 +249,14 @@ export type Reading = { summary: string; advice: string; caution: string };
 export function homeReading(key: string, shipsin: string, score: number | null, seed: number, turn = seed): Reading {
   const at = Math.max(0, AREAS.indexOf(key as AreaKey));
   const area = AREAS[at];
-  const flow = FLOW[shipsin] ? [...FLOW[shipsin][at], ...MORE_FLOW[shipsin][at]] : null;
+  const flow = !FLOW[shipsin] ? null : area === "work" ? WORK_FLOW[shipsin] : [...FLOW[shipsin][at], ...MORE_FLOW[shipsin][at]];
   const pick = (list: string[], shift = 0) => list[(((seed + at + shift) % list.length) + list.length) % list.length];
   const line = flow ? flow[Math.abs(turn) % flow.length] : "평소의 흐름이 이어집니다.";
   return {
     // 십신 설명은 총운에만 붙인다. 분야마다 붙이면 같은 문장이 화면에 다섯 번 나온다.
     summary: area === "overall" ? `${line} 쉬운 말로 보면 ${EASY[shipsin] ?? "평소 걸음을 지키는 것이 좋습니다."}` : line,
-    advice: score === null ? LIFE[shipsin]?.[at - 1] ?? NEUTRAL[area] : `${pick([...DO[area][bandOf(score)], ...MORE_DO[area][bandOf(score)]])} ${pick(HOW[area][bandOf(score)], 1)}`,
-    caution: score === null ? "" : pick([...CAREFUL[area], ...MORE_CAREFUL[area]], 2),
+    advice: score === null ? (area === "work" ? WORK_LIFE[shipsin] : LIFE[shipsin]?.[at - 1]) ?? NEUTRAL[area] : `${pick([...DO[area][bandOf(score)], ...(MORE_DO[area]?.[bandOf(score)] ?? [])])} ${pick(HOW[area][bandOf(score)], 1)}`,
+    caution: score === null ? "" : pick([...CAREFUL[area], ...(MORE_CAREFUL[area] ?? [])], 2),
   };
 }
 
