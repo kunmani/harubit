@@ -2,10 +2,9 @@
 import { chartFor, homeAreas, type Area, type Factor } from "../chart";
 import { yearFlow } from "../compare-text";
 import { band } from "../facts";
-import { scoreRing } from "../graphics";
 import { icon, type IconName } from "../icons";
 import { activeProfile, type Profile } from "../store";
-import { FACTOR_NAMES, softLevel } from "../text";
+import { FACTOR_NAMES, periodWord, softLevel } from "../text";
 import { card, field, h, select, stopSpeaking, talkButtons } from "../ui";
 import { yearBanner } from "../zodiac";
 import { advice } from "./today-detail";
@@ -42,6 +41,10 @@ function table(a: Year, b: Year, rows: [string, number, number][]): HTMLElement 
 
 type Scored = Area & { score: number };
 
+/** 「편안함 → 좋음」. 말이 같으면 한 번만 적는다. */
+const shift = (from: number, to: number): string =>
+  softLevel(from) === softLevel(to) ? softLevel(to) : `${softLevel(from)} → ${softLevel(to)}`;
+
 /** 이보다 적은 점수 차이는 비슷한 것으로 본다. */
 const SAME = 3;
 
@@ -63,7 +66,7 @@ function highlights(a: Year, b: Year): [string, string][] {
     .sort((x, y) => y.diff - x.diff);
   const up = rows.filter((r) => r.diff >= SAME);
   const down = rows.filter((r) => r.diff <= -SAME);
-  const line = (r: (typeof rows)[number]) => `${r.label} (${r.from} → ${r.to})`;
+  const line = (r: (typeof rows)[number]) => `${r.label} (${shift(r.from, r.to)})`;
   if (!up.length && !down.length) return [["분야별 흐름", "다섯 분야 모두 비슷해요."]];
   const out: [string, string][] = [];
   if (up.length) out.push(["가장 좋아지는 분야", line(up[0])]);
@@ -73,7 +76,7 @@ function highlights(a: Year, b: Year): [string, string][] {
   return out;
 }
 
-/** 점수를 더하고 뺀 항목 가운데 크게 달라지는 것 */
+/** 해마다 더하고 빼는 항목 가운데 크게 달라지는 것 */
 function reasons(a: Year, b: Year): [string, string][] {
   const sum = (list: Factor[], label: string) => list.filter((f) => f.label === label).reduce((total, f) => total + f.impact, 0);
   const moved = [...new Set([...a.factors, ...b.factors].map((f) => f.label))]
@@ -81,12 +84,12 @@ function reasons(a: Year, b: Year): [string, string][] {
     .map((label) => ({ name: FACTOR_NAMES[label] ?? label, diff: sum(b.factors, label) - sum(a.factors, label) }))
     .filter((f) => f.diff !== 0)
     .sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff));
-  const list = (items: typeof moved) => items.slice(0, 2).map((f) => `${f.name} (${f.diff > 0 ? "+" : ""}${f.diff}점)`).join(", ");
+  const list = (items: typeof moved) => items.slice(0, 2).map((f) => f.name).join(", ");
   const up = list(moved.filter((f) => f.diff > 0));
   const down = list(moved.filter((f) => f.diff < 0));
   const out: [string, string][] = [];
-  if (down) out.push(["점수가 빠지는 곳", down]);
-  if (up) out.push(["점수가 보태지는 곳", up]);
+  if (down) out.push(["힘이 덜 실리는 곳", down]);
+  if (up) out.push(["힘이 보태지는 곳", up]);
   if (b.score < a.score) return out;
   return out.reverse();
 }
@@ -150,7 +153,7 @@ function areaCard(a: Year, b: Year, from: Scored, to: Scored): HTMLElement {
   return h("details", { class: `card area fold vs-area area-${to.key}` },
     h("summary", {},
       h("h2", {}, h("span", { class: "badge" }, icon(to.key as IconName)), to.label,
-        h("span", { class: `area-score ${band(to.score)}` }, `${from.score} → ${to.score}`)),
+        h("span", { class: `area-score ${band(to.score)}` }, shift(from.score, to.score))),
       h("p", {}, h("span", { class: `tag ${kind}` }, label)),
       ...pair(a, b, from.summary, to.summary),
       ...(to.caution ? [careful(to.caution)] : [])),
@@ -168,17 +171,17 @@ function result(name: string, a: Year, b: Year): HTMLElement[] {
     ...reasons(a, b).map(([title, value]) => `${title}: ${value}.`),
     halves(a, b),
     timing(b),
-    ...[a, b].map((y) => `${y.year}년 총운: ${y.score}점, ${softLevel(y.score)}. ${y.overall.summary} ${y.overall.advice} 힘이 실리는 달: ${y.best}.`),
+    ...[a, b].map((y) => `${y.year}년 총운: ${periodWord(y.score, "해")}. ${y.overall.summary} ${y.overall.advice} 힘이 실리는 달: ${y.best}.`),
     ...a.areas.map((from, i) => {
       const to = b.areas[i];
       return `${to.label}, ${changeOf(to.score - from.score)[1]}. ${[[a.year, from] as const, [b.year, to] as const]
-        .map(([year, x]) => `${year}년 ${x.score}점. ${x.summary} ${x.advice}`).join(" ")}`;
+        .map(([year, x]) => `${year}년 ${softLevel(x.score)}. ${x.summary} ${x.advice}`).join(" ")}`;
     }),
     `조심할 것은 ${b.overall.caution}.`,
   ].join("\n");
   return [
     h("div", { class: "vs" }, ...[a, b].map((y) => h("section", { class: `card ${band(y.score)}` },
-      yearBanner(y.year), h("h2", {}, `${y.year}년`), scoreRing(y.score), h("p", { class: "vs-level" }, softLevel(y.score))))),
+      yearBanner(y.year), h("h2", {}, `${y.year}년`), h("p", { class: "vs-level" }, periodWord(y.score, "해"))))),
     card("한눈에 보면", h("p", { class: "lead" }, verdict),
       ...points.map(([title, value]) => h("p", {}, h("b", {}, `${title}: `), value))),
     talkButtons(text),
@@ -188,7 +191,7 @@ function result(name: string, a: Year, b: Year): HTMLElement[] {
     h("details", { class: "card" },
       h("summary", {}, "달마다 점수"),
       table(a, b, a.months.map((s, i) => [`${i + 1}월`, s, b.months[i]])),
-      (a.year - b.year) % 5 === 0 ? h("p", { class: "note" }, "5년 차이 나는 해는 열두 달 점수가 같아요. 총점과 분야 점수로 견줘 보세요.") : null),
+      (a.year - b.year) % 5 === 0 ? h("p", { class: "note" }, "5년 차이 나는 해는 열두 달 점수가 같아요. 해 전체와 분야의 기운으로 견줘 보세요.") : null),
     h("p", { class: "note" }, "점수는 전통 규칙을 단순하게 옮긴 참고값입니다. 해는 입춘, 달은 절기를 기준으로 봅니다."),
   ];
 }

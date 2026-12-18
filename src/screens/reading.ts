@@ -6,12 +6,12 @@ import { icon, type IconName } from "../icons";
 import { button, card, h, segmented, stopSpeaking, talkButtons } from "../ui";
 import { chartNote } from "../graphics";
 import { BAND_COLOR, swatch } from "../paint";
-import { softLevel } from "../text";
+import { periodWord, softLevel } from "../text";
 import { lifeGraphCard } from "./life-graph";
 import { reportYear, yearView } from "./newyear";
 import { sajuView } from "./saju";
 import { compareView } from "./year-compare";
-import { areaCards, readingText, scoreHero, whyScore } from "./today";
+import { areaCards, readingText, whyScore, wordHero } from "./today";
 import { advice, skyIcon } from "./today-detail";
 
 export type ReadingTab = "week" | "month" | "year" | "life" | "saju";
@@ -34,17 +34,18 @@ export function openReading(next: ReadingTab, at?: number): void {
 }
 
 function periodView(title: string, period: Period, extra: HTMLElement[] = []): HTMLElement[] {
-  const { score, level } = period.advanced;
-  const text = () => readingText(title, `${score}점, ${level}.`, period.areas);
+  const { score } = period.advanced;
+  const word = periodWord(score, "달");
+  const text = () => readingText(title, `${word}이에요.`, period.areas);
   return [
-    scoreHero(title, score, level),
+    wordHero(`${title} 전체`, score, word),
     card("쉽게 풀면",
       h("p", { class: "lead" }, period.insight.tone_text),
       period.insight.branch_text ? h("p", {}, period.insight.branch_text) : null),
     talkButtons(text),
     ...extra,
-    whyScore(period.advanced.factors, score),
-    ...areaCards(period.areas, period.advanced.areas, true),
+    whyScore(period.advanced.factors, score, word),
+    ...areaCards(period.areas, period.advanced.areas, true, true),
   ];
 }
 
@@ -220,7 +221,7 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   };
   const meanOf = (list: typeof days) => list.reduce((sum, d) => sum + d.score, 0) / list.length;
   const bestWeek = weeks.size > 1 ? [...weeks.values()].sort((a, b) => meanOf(b) - meanOf(a))[0] : null;
-  const summary = `이번 달 평균은 ${average}점이에요. 남은 날 중에는 ${monthDay(best.date)}(${best.score}점)이 가장 좋고`
+  const summary = `날짜 점수 평균은 ${average}점이에요. 남은 날 중에는 ${monthDay(best.date)}(${best.score}점)이 가장 좋고`
     + (bestWeek ? `, 가장 밝은 한 주는 ${rangeOf(bestWeek)}이에요.` : "요.");
 
   const note = chartNote("날짜를 누르면 그날 설명이 나와요.");

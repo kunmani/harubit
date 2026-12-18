@@ -12,6 +12,10 @@ export const bandOf = (score: number): Band => (score >= GOOD_MIN ? "good" : sco
 export const softLevel = (score: number): string =>
   score >= GREAT_MIN ? "아주 좋음" : score >= GOOD_MIN ? "좋음" : score >= NEUTRAL_MIN ? "편안함" : score >= CAUTION_MIN ? "차분히" : "쉬어가기";
 
+/** 한 달·한 해 전체는 날짜 점수와 헷갈리지 않게 점수 대신 말로 보여 준다. */
+export const periodWord = (score: number, unit: "달" | "해"): string =>
+  `${score >= GREAT_MIN ? "아주 좋은" : score >= GOOD_MIN ? "좋은" : score >= NEUTRAL_MIN ? "편안한" : score >= CAUTION_MIN ? "차분한" : "쉬어 가는"} ${unit}`;
+
 export type AreaKey = "overall" | "health" | "money" | "family" | "love" | "friend";
 const AREAS: AreaKey[] = ["overall", "health", "money", "family", "love", "friend"];
 

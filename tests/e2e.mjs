@@ -515,6 +515,8 @@ try {
   await page.getByRole("button", { name: "이번 달", exact: true }).click();
   await must("점수 흐름");
   await must("쉽게 풀면");
+  if (await page.locator("#app .hero .ring").count() || (await page.locator("#app .area-score").allInnerTexts()).some((t) => t.includes("점")))
+    errors.push("이번 달 전체·분야에 점수 숫자가 남아 있음");
   if ((await page.locator("#app details.area.fold:not([open])").count()) !== 5) errors.push("이번 달 분야별 풀이가 접혀 있지 않음");
   await page.locator("#app details.area.fold > summary").first().click();
   if (!(await page.locator("#app details.area.fold[open] .long").first().isVisible())) errors.push("분야별 풀이가 펼쳐지지 않음");
@@ -657,6 +659,8 @@ try {
   await tab("운세");
   await page.getByRole("button", { name: "연도별", exact: true }).click();
   await must("달마다 자세히");
+  if (await page.locator("#app .hero .ring").count() || (await page.locator("#app details.area .area-score").allInnerTexts()).some((t) => t.includes("점")))
+    errors.push("연도별 전체·분야에 점수 숫자가 남아 있음");
   // 해를 넘기면 그 해의 총평이 나온다.
   const shownYear = Number((await page.locator(".month-nav strong").innerText()).slice(0, 4));
   await page.getByRole("button", { name: "◀ 이전 해" }).click();
@@ -956,8 +960,8 @@ try {
   if ((await page.locator(".members li").count()) !== 2) errors.push("가족 목록이 2명이 아님");
   if ((await page.locator(".members .family-flow").count()) !== 2) errors.push("가족별 이번 달·다음 달 점수가 없음");
   for (const flow of await page.locator(".members .family-flow").allInnerTexts()) {
-    const match = flow.match(/이번 달 (\d+)점 → 다음 달 (\d+)점 \(([+-]?\d+)점\)/);
-    if (!match || Number(match[2]) - Number(match[1]) !== Number(match[3])) errors.push(`가족 점수 변화가 맞지 않음: ${flow}`);
+    const level = "(아주 좋음|좋음|편안함|차분히|쉬어가기)";
+    if (!new RegExp(`^이번 달 ${level} → 다음 달 ${level}$`).test(flow)) errors.push(`가족 달 흐름 표시가 다름: ${flow}`);
   }
   if ((await page.locator(".members").getByText("앞으로 30일 좋은 날:", { exact: false }).count()) !== 2)
     errors.push("가족별 좋은 날이 없음");

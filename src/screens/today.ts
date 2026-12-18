@@ -34,15 +34,15 @@ const subject = (name: string): string => {
   return code % 28 ? `${name}이가` : `${name}가`;
 };
 
-export function scoreHero(title: string, score: number, level: string): HTMLElement {
-  return h("section", { class: `hero ${band(score)}` },
-    scoreRing(score),
-    h("div", {}, h("p", { class: "hero-title" }, title), h("p", { class: "hero-level" }, level)));
-}
-
 const careful = (text: string): HTMLElement => h("p", { class: "careful" }, h("b", {}, "조심 "), text);
 
 /** 한 줄 요약 → 자세한 풀이 → 하면 좋은 것 → 조심할 것. 점수가 없으면(평생) 맺음말을 뺀다. */
+/** 점수 동그라미 없이 말만 크게 — 「이번 달」과 「연도별」의 맨 위 */
+export function wordHero(title: string, score: number, word: string): HTMLElement {
+  return h("section", { class: `hero ${band(score)}` },
+    h("div", {}, h("p", { class: "hero-title" }, title), h("p", { class: "hero-level" }, word)));
+}
+
 export const readingParts = (a: Area, score: number | null = null): HTMLElement[] => [
   h("p", { class: "lead" }, a.summary),
   h("div", { class: "long" }, ...longReading(a.key, a.shipsin, score === null ? null : bandOf(score)).map((t) => h("p", {}, t))),
@@ -51,32 +51,33 @@ export const readingParts = (a: Area, score: number | null = null): HTMLElement[
 ];
 
 /** 「왜 이 점수일까」 — 더하고 뺀 항목을 그대로 보여준다. */
-export function whyScore(factors: Factor[], score: number): HTMLElement {
+/** word를 주면(한 달·한 해) 점수와 더하고 뺀 숫자 없이 까닭만 보여 준다. */
+export function whyScore(factors: Factor[], score: number, word = ""): HTMLElement {
   return h("details", { class: "card why" },
-    h("summary", {}, `왜 ${score}점일까요?`),
-    h("ul", { class: "days" }, ...factors.filter((f) => f.impact !== 0).map((f) =>
+    h("summary", {}, word ? `왜 ${word}일까요?` : `왜 ${score}점일까요?`),
+    h("ul", { class: "days" }, ...factors.filter((f) => f.impact !== 0 && !(word && f.label === "기본 점수")).map((f) =>
       h("li", {},
         h("strong", {}, FACTOR_NAMES[f.label] ?? f.label),
-        h("span", { class: "dday" }, f.label === "기본 점수" ? `${f.impact}` : `${f.impact > 0 ? "+" : ""}${f.impact}`),
+        word ? null : h("span", { class: "dday" }, f.label === "기본 점수" ? `${f.impact}` : `${f.impact > 0 ? "+" : ""}${f.impact}`),
         h("p", {}, factorText(f.label, f.impact))))),
-    h("p", { class: "note" }, "점수는 전통 규칙을 단순하게 옮긴 참고값입니다."));
+    h("p", { class: "note" }, word ? "전통 규칙을 단순하게 옮긴 참고 풀이입니다." : "점수는 전통 규칙을 단순하게 옮긴 참고값입니다."));
 }
 
 type Scores = { key: string; score: number }[];
 const scoreOf = (scores: Scores, key: string) => scores.find((s) => s.key === key)?.score ?? 0;
 
-const areaTitle = (a: Area, score: number | null): HTMLElement =>
+const areaTitle = (a: Area, score: number | null, words: boolean): HTMLElement =>
   h("h2", {}, h("span", { class: "badge" }, icon(a.key as IconName)), a.label,
-    score === null ? null : h("span", { class: `area-score ${band(score)}` }, `${score}점 ${softLevel(score)}`));
+    score === null ? null : h("span", { class: `area-score ${band(score)}` }, words ? softLevel(score) : `${score}점 ${softLevel(score)}`));
 
 /** folded: 제목과 한 줄 요약만 보이고, 누르면 나머지가 펼쳐진다. */
-export const areaCards = (areas: Area[], scores?: Scores, folded = false): HTMLElement[] =>
+export const areaCards = (areas: Area[], scores?: Scores, folded = false, words = false): HTMLElement[] =>
   homeAreas(areas).map((a) => {
     const score = scores ? scoreOf(scores, a.key) : null;
     const [lead, ...rest] = readingParts(a, score);
     return folded
-      ? h("details", { class: `card area fold area-${a.key}` }, h("summary", {}, areaTitle(a, score), lead), ...rest)
-      : h("section", { class: `card area area-${a.key}` }, areaTitle(a, score), lead, ...rest);
+      ? h("details", { class: `card area fold area-${a.key}` }, h("summary", {}, areaTitle(a, score, words), lead), ...rest)
+      : h("section", { class: `card area area-${a.key}` }, areaTitle(a, score, words), lead, ...rest);
   });
 
 export const readingText = (title: string, head: string, areas: Area[]): string =>

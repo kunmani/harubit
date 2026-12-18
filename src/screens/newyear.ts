@@ -6,9 +6,9 @@ import { band } from "../facts";
 import { barChart } from "../graphics";
 import { icon, withIcon, type IconName } from "../icons";
 import { activeProfile } from "../store";
-import { bandOf, homeReading, softLevel } from "../text";
+import { bandOf, homeReading, periodWord, softLevel } from "../text";
 import { button, card, h, talkButtons } from "../ui";
-import { advice, areaCards, scoreHero, whyScore } from "./today";
+import { advice, areaCards, whyScore, wordHero } from "./today";
 import { yearBanner, yearLore } from "../zodiac";
 
 /** 가을부터는 다음 해를, 그 전에는 올해를 보여준다. */
@@ -55,9 +55,10 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
 
   const lore = yearLore(year);
   const loreText = `${lore.color} ${lore.animal}의 해 · ${lore.ganji}`;
+  const word = periodWord(y.advanced.score, "해");
   const text = () => [
     `${year}년은 ${loreText}.`,
-    `${profile.name}님의 ${year}년: ${y.advanced.score}점, ${y.advanced.level}.`,
+    `${profile.name}님의 ${year}년: ${word}.`,
     `${overall.summary} ${overall.advice}`,
     `힘이 실리는 달: ${list(y.highlights.best_months)}`,
     `천천히 갈 달: ${list(y.highlights.caution_months)}`,
@@ -65,13 +66,13 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
     ...months.map((m) => `${m.month}월, ${m.level}. ${m.reading.advice}`),
   ].join("\n");
   const picture = () => void sendYearCard({
-    title: `${profile.name}님의 ${year}년`, lore: loreText, score: y.advanced.score, level: y.advanced.level,
+    title: `${profile.name}님의 ${year}년`, lore: loreText, score: y.advanced.score,
     months: months.map((m) => m.score), peaks,
   });
 
   return [
     yearBanner(year),
-    scoreHero(`${profile.name}님의 ${year}년`, y.advanced.score, y.advanced.level),
+    wordHero(`${profile.name}님의 ${year}년 전체`, y.advanced.score, word),
     talkButtons(text),
     card("쉽게 풀면",
       h("p", { class: "lead" }, y.insight.tone_text),
@@ -89,8 +90,8 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
       barChart(months.map((m) => ({ label: String(m.month), value: m.score, current: year === today.getFullYear() && m.month === today.getMonth() + 1, text: `${m.month}월 ${m.score}점 ${m.level}`, detail: [m.reading.summary, m.reading.advice] }))),
       h("p", {}, h("b", {}, "힘이 실리는 달: "), list(y.highlights.best_months)),
       h("p", {}, h("b", {}, "천천히 갈 달: "), list(y.highlights.caution_months)),
-      h("p", { class: "note" }, "열두 달 점수는 사주 규칙상 5년마다 같은 모양으로 돌아와요. 해끼리는 한 해 총점으로 견줘 보세요.")),
-    card("상반기와 하반기",
+      h("p", { class: "note" }, "열두 달 점수는 사주 규칙상 5년마다 같은 모양으로 돌아와요. 해끼리는 한 해 전체의 기운으로 견줘 보세요.")),
+    card("상반기와 하반기 (달 점수 평균)",
       h("p", {}, h("b", {}, "1~6월: "), `${half(0)}점 · ${softLevel(half(0))}`),
       h("p", {}, h("b", {}, "7~12월: "), `${half(6)}점 · ${softLevel(half(6))}`)),
     card("달마다 자세히", ...months.map((m) =>
@@ -105,8 +106,8 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
             h("span", { class: `area-score ${band(a.score)}` }, `${a.score}점`)),
           ...longReading(a.key, a.shipsin, null).map((t) => h("p", {}, t)),
           h("p", { class: "tip-line" }, h("b", {}, "해 보세요 "), a.reading.advice)))))),
-    whyScore(y.advanced.factors, y.advanced.score),
-    ...areaCards(y.areas, y.advanced.areas, true),
+    whyScore(y.advanced.factors, y.advanced.score, word),
+    ...areaCards(y.areas, y.advanced.areas, true, true),
     h("section", { class: "card keep" },
       h("h2", {}, "리포트 간직하기"),
       withIcon(button("한 장 그림으로 보내기", picture, "btn big"), "spark"),

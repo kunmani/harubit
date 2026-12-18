@@ -74,14 +74,13 @@ function careCard(members: Member[]): HTMLElement {
     const kind = m.score < NEUTRAL_MIN ? "care" : m.score >= GOOD_MIN ? "good" : "mid";
     const tag = kind === "care" ? "챙겨 주세요" : kind === "good" ? "좋은 달" : "무난해요";
     const line = kind === "good" ? GOOD[m.strong] : CARE[m.weak];
-    const change = m.nextScore - m.score;
     const best = [...m.days].sort((a, b) => b.score - a.score || a.date.localeCompare(b.date)).slice(0, 2);
     return h("li", { class: kind },
       avatar(m.p.name, m.score),
       h("div", {},
         h("p", {}, h("b", {}, `${m.p.name}님`), h("span", { class: `tag ${kind}` }, tag)),
         h("p", { class: "line" }, line),
-        h("p", { class: "family-flow" }, `이번 달 ${m.score}점 → 다음 달 ${m.nextScore}점 (${change > 0 ? "+" : ""}${change}점)`),
+        h("p", { class: "family-flow" }, `이번 달 ${softLevel(m.score)} → 다음 달 ${softLevel(m.nextScore)}`),
         h("p", { class: "line" }, `앞으로 30일 좋은 날: ${best.map((d) => `${monthDay(d.date)} ${d.score}점`).join(" · ")}`)),
       m.p.id === viewer ? null : withIcon(button("안부 보내기", () => void share(MESSAGE[kind === "good" ? m.strong : m.weak]), "btn secondary"), "share"));
   });

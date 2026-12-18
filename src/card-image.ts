@@ -1,4 +1,5 @@
 /** 오늘의 운세를 그림 한 장(1080×1350)으로 만들어 보낸다. */
+import { periodWord } from "./text";
 import { CAUTION_MIN, GOOD_MIN, GREAT_MIN, NEUTRAL_MIN } from "./grade";
 import { drawLife, type Decade } from "./life-draw";
 import { TINT } from "./graphics";
@@ -118,7 +119,7 @@ async function sendImage(blob: Blob, name: string): Promise<void> {
   }
 }
 
-export type YearData = { title: string; lore: string; score: number; level: string; months: number[]; peaks: { label: string; best: string; low: number }[] };
+export type YearData = { title: string; lore: string; score: number; months: number[]; peaks: { label: string; best: string; low: number }[] };
 
 /** 한 해를 그림 한 장(1080×1350)으로: 총점, 열두 달 막대, 분야별 좋은 달 */
 async function drawYear(d: YearData): Promise<Blob> {
@@ -134,7 +135,7 @@ async function drawYear(d: YearData): Promise<Blob> {
   ctx.textAlign = "center";
   text(d.title, 540, 95, 64);
   text(d.lore, 540, 165, 42, ACCENT, 700);
-  text(`${d.score}점 · ${d.level}`, 540, 260, 80, ACCENT);
+  text(periodWord(d.score, "해"), 540, 260, 80, ACCENT);
 
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
