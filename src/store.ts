@@ -64,6 +64,8 @@ export type State = {
   greetingShown: string;
   /** 신년운세를 열어 본 해(아래 메뉴 점 표시용) */
   newYearSeen: number;
+  /** 오늘 화면의 신년운세 띠를 닫은 해 */
+  newYearHidden: number;
   /** 오늘 화면을 연 연속 날짜 수 */
   streak: { count: number; last: string };
   /** 시작 화면에 바로 보여주려고 저장해 둔 캐릭터: 사람 id → 오행 */
@@ -96,6 +98,7 @@ const DEFAULTS: State = {
   backupDismissed: "",
   greetingShown: "",
   newYearSeen: 0,
+  newYearHidden: 0,
   streak: { count: 0, last: "" },
   mascotCache: {},
   discoveries: {},
@@ -199,6 +202,7 @@ function recover(saved: unknown): State {
   else storageRecovered = true;
   if (typeof saved.greetingShown === "string") next.greetingShown = saved.greetingShown;
   if (integer(saved.newYearSeen, 0, 3000)) next.newYearSeen = saved.newYearSeen as number;
+  if (integer(saved.newYearHidden, 0, 3000)) next.newYearHidden = saved.newYearHidden as number;
   if (saved.streak === undefined) next.streak = freshState().streak;
   else if (record(saved.streak) && integer(saved.streak.count, 0, 100000) && typeof saved.streak.last === "string")
     next.streak = saved.streak as State["streak"];

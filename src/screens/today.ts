@@ -16,7 +16,7 @@ import { kakaoShare } from "../kakao";
 import { myType, type TypeEntry } from "../mytype";
 import { share } from "../share";
 import { bumpStreak, streakLine } from "../streak";
-import { activeProfile, effectiveTextSize, localDate, save, state, type Profile } from "../store";
+import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
 import { reportYear } from "./newyear";
 import { openReading } from "./reading";
@@ -144,15 +144,6 @@ function openType(image: string, profileName: string, type: TypeEntry, why: stri
     h("p", { class: "note" }, `${streakLine(streak)} 매일 한 번 오늘 화면을 열면 늘어나요.`));
 }
 
-/** 눌러서 보는 칸: 제목 한 줄과 궁금하게 하는 말 한 줄 */
-function tileButton(label: string, hint: string, mark: IconName | string, go: () => void): HTMLButtonElement {
-  const b = button("", go, "nav-chip");
-  const picture = icon(mark as IconName);
-  picture.setAttribute("aria-hidden", "true");
-  b.append(picture, h("span", {}, h("b", {}, label), h("small", {}, hint)));
-  return b;
-}
-
 export async function renderToday(): Promise<HTMLElement[]> {
   const profile = activeProfile()!;
   const [chart, seasons, near] = await Promise.all([
@@ -161,7 +152,6 @@ export async function renderToday(): Promise<HTMLElement[]> {
     around(profile, localDate()),
   ]);
   const { days, moons, i } = near;
-  const full = state.depth === "full";
   const t = chart.today_un;
   const score = Math.round(t.advanced.score);
   const dateText = new Date(`${t.date}T12:00:00`).toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
@@ -226,6 +216,11 @@ export async function renderToday(): Promise<HTMLElement[]> {
         h("div", {}, h("small", {}, dateText), h("b", {}, t.advanced.level), h("p", {}, say.title)),
         h("img", { src: mascot.image, alt: "" })),
       ...totalBody(),
+      card("쉽게 풀면",
+        h("p", { class: "lead" }, t.insight.tone_text),
+        t.insight.branch_text ? h("p", {}, t.insight.branch_text) : null,
+        h("p", { class: "note" }, "점수와 오늘 들어온 기운을 함께 풀어 설명한 내용입니다.")),
+      whyScore(t.advanced.factors, score),
       talkButtons(words));
   };
 
@@ -235,19 +230,29 @@ export async function renderToday(): Promise<HTMLElement[]> {
       h("p", { class: "top-hello" }, `음력 ${moons[i].lunar_month}월 ${moons[i].lunar_day}일`)),
     h("div", { class: "appbar-tools" }, whoPicker(), settingsLink()));
 
+  const yesterday = days[i - 1];
+  const week = chart.week_un.days;
+  const weekAverage = week.length ? Math.round(week.reduce((sum, d) => sum + d.score, 0) / week.length) : score;
+  const diffText = !yesterday ? "오늘이 첫 기록이에요"
+    : score === yesterday.score ? "어제와 같아요"
+    : `어제보다 ${score > yesterday.score ? "+" : "-"}${Math.abs(score - yesterday.score)}점`;
+
+  // 첫 카드: 점수 → 한 줄 → 어제·이번 주 흐름(한 줄) → 해 보세요·조심하세요 → 버튼
   const hero = h("section", { class: `today-hero ${band(score)}` },
     h("div", { class: "hero-score" },
       scoreRing(score, true),
       h("p", {}, h("small", {}, `${profile.name}님의 오늘 · ${streakCount}일째`), h("b", {}, t.advanced.level)),
       h("img", { src: mascot.image, alt: "", class: "mascot-img" })),
     h("h2", {}, say.title),
-    h("p", { class: "total" }, h("b", {}, "총운 "), gist, " ",
-      full ? null : button("더 읽기", openTotal, "total-more")),
+    h("div", { class: "today-flow" },
+      h("span", {}, diffText),
+      h("span", {}, `주 평균 ${weekAverage}점`),
+      button("총운 읽기 ›", openTotal, "flow-link")),
     h("div", { class: "guide" },
       h("ul", {},
         guideRow("go", "check", "해 보세요", say.todo),
         guideRow("stop", "warn", "조심하세요", say.avoid)),
-      talkButtons(text, withIcon(button("가족에게 보내기", send, "btn secondary"), "share"))));
+      talkButtons(text, withIcon(button("가족에게 보내기", send, "btn secondary talk"), "share"))));
 
   // 덕담은 앱을 연 날 처음 한 번 아래에서 올라온다. 다시 보려면 「더 보기」.
   const wishes = greeting(profile.name, t.date, seasons, chart.yong);
@@ -276,93 +281,75 @@ export async function renderToday(): Promise<HTMLElement[]> {
       dispatchEvent(new Event("redraw"));
     }, "btn text")) : null;
 
-  // 더 자세한 풀이 — 간단히(기본)에서는 눌러야 나오는 시트, 자세히 설정에서는 바로 펼쳐 보인다.
-  const buildDetail = async (): Promise<HTMLElement[]> => [
-    card("내일의 내가 보낸 한마디", ...wishBody()),
-    card("오늘의 총운", ...totalBody()),
-    card("쉽게 풀면",
-      h("p", { class: "lead" }, t.insight.tone_text),
-      t.insight.branch_text ? h("p", {}, t.insight.branch_text) : null,
-      h("p", { class: "note" }, "점수와 오늘 들어온 기운을 함께 풀어 설명한 내용입니다.")),
-    weekCard(days, i),
-    hoursCard(chart.hours),
-    ...(todayLink(chart)?.match ? [card("오늘의 기운", h("p", { class: "today-link" }, todayLink(chart)!.text))] : []),
-    ...[fillCard(chart)].filter((n): n is HTMLElement => !!n),
-    ...[luckyCard(chart.yong)].filter((n): n is HTMLElement => !!n),
-    ...areaCards(t.areas, t.advanced.areas),
-    whyScore(t.advanced.factors, score),
-    card("오늘 이런 일은 어때요?", purposeFacts(days[i],
-      fact("이사·집수리", moons[i].sonless ? "좋아요" : "보통", moons[i].sonless ? "손 없는 날" : "손 있는 날", moons[i].sonless))),
-    ...(await extraCards(days, moons, i, profile)),
-    diaryCard(profile, score),
-    card("다가오는 절기·명절", h("ul", { class: "days" }, ...seasons.map((s) =>
-      h("li", {}, h("strong", {}, `${s.kind} · ${s.name}`), h("span", { class: "dday" }, s.dday === 0 ? "오늘" : `${s.dday}일 남음`), h("p", {}, niceDate(s.date)))))),
-    card("하루 안부", h("p", {}, "잘 지내고 있다고 가족에게 알려 보세요."), withIcon(button("오늘 안부 보내기", hello, "btn big"), "love")),
-  ];
-
-  const topArea = homeAreas(t.areas)
+  // 분야별 오늘: 막대 한눈에, 누르면 다섯 가지 운 창
+  const areaRows = homeAreas(t.areas)
     .map((a) => ({ a, score: scoreOf(t.advanced.areas, a.key) }))
-    .sort((x, y) => Number(y.a.key === state.focus) - Number(x.a.key === state.focus) || y.score - x.score)[0];
-  const month = new Date().getMonth();
-  const nextGood = days.slice(i + 1).find((d) => d.score >= GOOD_MIN);
-  const yesterday = days[i - 1];
-  const week = chart.week_un.days;
-  const weekAverage = week.length ? Math.round(week.reduce((sum, d) => sum + d.score, 0) / week.length) : score;
-  const scoreTrend = h("div", { class: "score-trend" },
-    h("div", {},
-      h("small", {}, "어제와 비교"),
-      h("b", {}, yesterday ? (score === yesterday.score
-        ? "어제와 비슷해요"
-        : `어제보다 ${Math.abs(score - yesterday.score)}점 ${score > yesterday.score ? "올랐어요" : "낮아요"}`) : "첫 기록이에요")),
-    h("div", {},
-      h("small", {}, "이번 주 평균"),
-      h("b", {}, `${weekAverage}점 · ${softLevel(weekAverage)}`)),
-    h("div", {},
-      h("small", {}, "오늘은"),
-      h("b", {}, score >= weekAverage + 4 ? "평균보다 좋아요" : score <= weekAverage - 4 ? "평균보다 낮아요" : "평균과 비슷해요")));
-  hero.append(h("details", { class: "today-trend", open: full },
-    h("summary", {}, "어제·이번 주 흐름"), scoreTrend));
-  // 「더 보기」 안에서 고르는 세 칸
-  const others = () => h("nav", { class: "nav-strip", ariaLabel: "더 보기 메뉴" },
-    tileButton("오늘의 나", selfType.title, "spark", () => openType(mascot.image, profile.name, selfType, say.why, mascot.name, streakCount)),
-    tileButton("좋은 날", nextGood ? `다음 ${monthDay(nextGood.date)}` : "날짜 고르기", "check", () => (location.hash = "#calendar")),
-    tileButton("포춘쿠키", state.cookies[profile.id] === localDate() ? "오늘 열었어요" : "한마디 뽑기", "cookie",
-      () => sheet(`${profile.name}님의 포춘쿠키`, cookieCard(profile))));
-  const detail = async () => [others(), ...(await buildDetail()), h("p", { class: "note" }, chart.disclaimer)];
-  const detailNodes = full ? await detail() : [];
-  const more = tileButton("이번 주·자세히", "자세한 흐름과 기록", "go", () => {
-    more.disabled = true;
-    void detail().then((nodes) => {
-      more.disabled = false;
-      sheet("더 보기", ...nodes);
-    }).catch((error) => {
-      more.disabled = false;
-      toast((error as Error).message);
-    });
-  });
-  const tiles = h("nav", { class: "nav-strip duo", ariaLabel: "바로 가기 메뉴" },
-    tileButton("분야별 운세", `${topArea.a.label} ${topArea.score}점`, "love", () => openAreas(t.areas, t.advanced.areas)),
-    full ? null : more);
-  // 10월~2월에만 점수 칸 아래에 크게 둔다. 누르면 「운세 → 연도별」의 그해가 열린다.
-  const newYear = month < 2 || month >= 9
-    ? h("button", { type: "button", class: `banner newyear-banner ${month >= 9 ? "season-end" : "season-start"}`, onclick: () => openReading("year", reportYear()) },
-      h("span", {},
-        h("span", { class: "banner-title-line" },
-          h("b", {}, `${reportYear()}년 신년운세`),
-          h("small", {}, month >= 9 ? "새해 흐름 미리 보기" : "올 한 해 흐름 보기")),
-        h("small", { class: "banner-tip" }, month >= 9 ? "한 해의 큰 흐름과 좋은 달을 먼저 살펴보세요" : "지금부터 남은 달의 흐름을 확인해 보세요")),
-      icon("spark"))
-    : null;
-  const backupBox = backup ? h("section", { class: "backup-box" }, h("h2", {}, "가족 정보 챙기기"), backup) : null;
-  const side = h("aside", { class: "today-side" }, h("h2", { class: "side-title" }, "오늘의 바로가기"), effectiveTextSize() === "xlarge" ? null : newYear, tiles, backupBox);
+    .sort((x, y) => Number(y.a.key === state.focus) - Number(x.a.key === state.focus) || y.score - x.score);
+  const areasCard = button("", () => openAreas(t.areas, t.advanced.areas), "card areas-card");
+  areasCard.append(
+    h("span", { class: "areas-head" }, h("b", {}, "분야별 운세"), h("small", {}, "누르면 자세히 ›")),
+    h("span", { class: "areas-grid" }, ...areaRows.map(({ a, score: s }) => {
+      const meter = h("span", { class: "meter" }, h("i", {}));
+      (meter.firstChild as HTMLElement).style.width = `${s}%`;
+      return h("span", { class: `area-mini ${band(s)}` }, h("span", { class: "area-mini-line" }, h("b", {}, a.label), h("em", {}, String(s))), meter);
+    })));
 
-  // 「아주 크게」에서는 아래에 두면 밀어야 보여서, 점수 칸 위의 얇은 띠로 올린다.
-  const onTop = effectiveTextSize() === "xlarge" ? newYear : null;
-  if (onTop) onTop.classList.add("slim");
-  return [
-    head,
-    ...(onTop ? [onTop] : []),
-    h("div", { class: "today-layout" }, hero, side),
-    ...detailNodes,
-  ].filter((node): node is HTMLElement => !!node);
+  // 더 알아볼 것은 목록 세 묶음으로. 누르면 아래에서 창이 올라온다.
+  const row = (mark: IconName, title: string, hint: string, go: (self: HTMLButtonElement) => void): HTMLButtonElement => {
+    const b: HTMLButtonElement = button("", () => go(b), "more-row");
+    b.append(h("span", { class: "more-mark" }, icon(mark)), h("span", { class: "more-text" }, h("b", {}, title), h("small", {}, hint)), icon("go"));
+    return b;
+  };
+  const group = (title: string, ...rows: HTMLElement[]) => h("section", { class: "card more-group" }, h("h2", {}, title), ...rows);
+  const nextGood = days.slice(i + 1).find((d) => d.score >= GOOD_MIN);
+  const purposeCard = card("오늘 이런 일은 어때요?", purposeFacts(days[i],
+    fact("이사·집수리", moons[i].sonless ? "좋아요" : "보통", moons[i].sonless ? "손 없는 날" : "손 있는 날", moons[i].sonless)));
+  const luckNodes = [
+    ...(todayLink(chart)?.match ? [card("오늘의 기운", h("p", { class: "today-link" }, todayLink(chart)!.text))] : []),
+    fillCard(chart), luckyCard(chart.yong),
+  ].filter((n): n is HTMLElement => !!n);
+
+  const knowGroup = group("내 운세 더 알아보기",
+    row("reading", "오늘의 총운과 풀이", "왜 이런 날인지 쉽게 풀어 드려요", () => openTotal()),
+    row("clear", "시간대별 흐름", "좋은 시간 · 조심할 시간", () => sheet("시간대별 흐름", hoursCard(chart.hours))),
+    row("week", "이번 주 흐름", "7일 막대 · 오늘의 달력 · 좋은 날", (self) => {
+      self.disabled = true;
+      void extraCards(days, moons, i, profile).then((extra) => {
+        self.disabled = false;
+        sheet("이번 주 흐름", weekCard(days, i), purposeCard, ...extra);
+      }).catch((error) => {
+        self.disabled = false;
+        toast((error as Error).message);
+      });
+    }),
+    row("star", "오늘의 기운 · 행운", "색 · 숫자 · 방향 · 채우면 좋은 것", () => sheet("오늘의 기운 · 행운", ...luckNodes)));
+  const tryGroup = group("해 보기",
+    row("spark", "오늘의 나", selfType.title, () => openType(mascot.image, profile.name, selfType, say.why, mascot.name, streakCount)),
+    row("cookie", "포춘쿠키", state.cookies[profile.id] === localDate() ? "오늘 열었어요" : "한마디 뽑기",
+      () => sheet(`${profile.name}님의 포춘쿠키`, cookieCard(profile))),
+    row("check", "좋은 날 고르기", nextGood ? `다음 ${monthDay(nextGood.date)}` : "날짜 고르기", () => (location.hash = "#calendar")),
+    row("chat", "오늘의 한마디 다시 보기", "내일의 내가 보낸 덕담", () => sheet("내일의 내가 보낸 한마디", ...wishBody())),
+    row("love", "오늘 안부 보내기", "잘 지낸다고 가족에게", () => hello()));
+  const recordGroup = group("기록",
+    row("reading", "운세 일기", "오늘 기분 남기기", () => sheet("운세 일기", diaryCard(profile, score))),
+    row("calendar", "다가오는 절기·명절", seasons[0] ? `${seasons[0].name} ${seasons[0].dday === 0 ? "오늘" : `${seasons[0].dday}일 남음`}` : "절기와 명절 보기",
+      () => sheet("다가오는 절기·명절", h("ul", { class: "days" }, ...seasons.map((s) =>
+        h("li", {}, h("strong", {}, `${s.kind} · ${s.name}`), h("span", { class: "dday" }, s.dday === 0 ? "오늘" : `${s.dday}일 남음`), h("p", {}, niceDate(s.date))))))));
+
+  // 신년운세는 10~2월에만, 얇은 띠로. 닫으면 올해는 다시 보이지 않는다.
+  const month = new Date().getMonth();
+  const stripYear = reportYear();
+  const strip = (month < 2 || month >= 9) && state.newYearHidden !== stripYear
+    ? h("div", { class: "newyear-strip" },
+      button(`${stripYear}년 신년운세 ${month >= 9 ? "미리 보기" : "보기"} ›`, () => openReading("year", stripYear), "strip-go"),
+      button("×", () => {
+        state.newYearHidden = stripYear;
+        save();
+        strip?.remove();
+      }, "strip-x"))
+    : null;
+  strip?.querySelector(".strip-x")?.setAttribute("aria-label", "신년운세 안내 숨기기");
+  const backupBox = backup ? h("section", { class: "backup-box" }, h("h2", {}, "가족 정보 챙기기"), backup) : null;
+
+  return [h("div", { class: "today-main" }, head, strip, hero, areasCard, knowGroup, tryGroup, recordGroup, backupBox)];
 }

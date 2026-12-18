@@ -199,13 +199,13 @@ export function speakButton(text: () => string): HTMLElement | null {
       speechSynthesis.speak(u);
     }
     if (!sentences.length) reset(b);
-  }, "btn secondary"), "speak");
+  }, "btn secondary talk"), "speak");
   b.setAttribute("aria-pressed", "false");
   return b;
 }
 
 export function shareButton(text: () => string): HTMLElement {
-  return withIcon(button("가족에게 보내기", () => void share(text()), "btn secondary"), "share");
+  return withIcon(button("가족에게 보내기", () => void share(text()), "btn secondary talk"), "share");
 }
 
 /** 「읽어 주기」와 「가족에게 보내기」를 반반 나눈 한 줄. 읽어 주기가 안 되는 휴대폰에서는 보내기가 한 줄을 다 쓴다. */

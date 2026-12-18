@@ -80,6 +80,8 @@ button { min-height: max(44px, var(--control-height)); }
 .choices, .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.35rem 0 0.85rem; }
 .choices > *, .actions > * { flex: 1 1 auto; }
 .actions.talk-pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
+/* 「읽어 주기」·「가족에게 보내기」는 다른 버튼보다 낮게 */
+button.btn.talk, .actions.talk-pair > button.btn.talk { min-height: 2.1rem; padding-block: 0.1rem; }
 .talk-pair .btn { gap: 0.3rem; padding-inline: 0.3rem; font-size: min(1rem, 4.2vw); word-break: keep-all; }
 /* 좁은 휴대폰의 큰 글자에서는 아이콘을 빼서 글씨가 버튼 안에 담기게 한다. */
 @media (max-width: 360px) { :root:not([data-size="normal"]) .talk-pair .icon { display: none; } }
