@@ -5,13 +5,13 @@
 body { word-break: keep-all; overflow-wrap: anywhere; }
 .btn, .choice { white-space: nowrap; }
 .btn { font-size: min(1rem, 5vw); }
-.btn.big { font-size: min(1.02rem, 5.2vw); }
-.btn.small { font-size: min(0.8rem, 4vw); }
+.btn.big { font-size: min(1rem, 5.2vw); }
+.btn.small { font-size: min(0.85rem, 4vw); }
 .choice { font-size: min(1rem, 4.6vw); padding-inline: 0.5rem; }
-.top-date { white-space: nowrap; font-size: min(1.05rem, 4.8vw); }
+.top-date { white-space: nowrap; font-size: min(1rem, 4.8vw); }
 .top > div:first-child { flex: none; }
 .top select.who { max-width: 100%; min-width: 0; flex: 0 1 auto; }
-select.who { font-size: min(0.88rem, 4.2vw); }
+select.who { font-size: min(0.85rem, 4.2vw); }
 /* 아주 좁은 화면에서는 이름이 잘리지 않게 고르기 칸의 양옆 여백을 줄인다. */
 @media (max-width: 340px) { select.who { padding-inline: 0.45rem 0.2rem; } }
 .appbar h1 { flex: none; font-size: min(1.5rem, 5.2vw); }
@@ -19,15 +19,15 @@ select.who { font-size: min(0.88rem, 4.2vw); }
 .banner b { font-size: min(1.1rem, 5vw); }
 .block-title { flex-wrap: wrap; }
 .block-title h2 { white-space: nowrap; }
-.fact small { font-size: min(0.74rem, 3.6vw); }
-.fact b { font-size: min(0.98rem, 4.4vw); }
+.fact small { font-size: min(0.75rem, 3.6vw); }
+.fact b { font-size: min(1rem, 4.4vw); }
 .facts.three { gap: 0.35rem; }
 .facts.three .fact { padding-inline: 0.1rem; }
-.facts.three b { font-size: min(0.95rem, 3.9vw); letter-spacing: -0.03em; }
-.facts.three small { font-size: min(0.74rem, 3.2vw); letter-spacing: -0.03em; }
+.facts.three b { font-size: min(1rem, 3.9vw); letter-spacing: -0.03em; }
+.facts.three small { font-size: min(0.75rem, 3.2vw); letter-spacing: -0.03em; }
 :root[data-size="xlarge"] .facts.three { grid-template-columns: 1fr; }
-:root[data-size="xlarge"] .facts.three small { font-size: min(0.74rem, 3.8vw); }
-:root[data-size="xlarge"] .facts.three b { font-size: min(0.95rem, 4.6vw); }
+:root[data-size="xlarge"] .facts.three small { font-size: min(0.75rem, 3.8vw); }
+:root[data-size="xlarge"] .facts.three b { font-size: min(1rem, 4.6vw); }
 :root[data-size="xlarge"] .choices[aria-label="목적"] { grid-template-columns: 1fr 1fr; }
 .choices[aria-label="목적"] .choice, .choices[aria-label="타로 주제"] .choice { letter-spacing: -0.03em; }
 .dream-chips { display: flex; flex-wrap: wrap; }
@@ -35,10 +35,10 @@ select.who { font-size: min(0.88rem, 4.2vw); }
 .guide .actions > * { flex: 1 1 auto; padding-inline: 0.5rem; }
 
 /* 포춘쿠키 */
-.cookie-button { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; width: 100%; border: 0; border-radius: 1.2rem; padding: 0.9rem; background: var(--soft); cursor: pointer; }
+.cookie-button { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; width: 100%; border: 0; border-radius: var(--r-m); padding: 0.9rem; background: var(--soft); cursor: pointer; }
 .cookie-picture { font-size: 3.4rem; line-height: 1.15; animation: wiggle 2.4s ease-in-out infinite; }
 @keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-12deg); } 82% { transform: rotate(10deg); } 88% { transform: rotate(-6deg); } }
-.cookie-line { background: var(--brand-soft); border-radius: 1.2rem; padding: 1.1rem 1rem; text-align: center; font-weight: 800; font-size: 1.1rem; }
+.cookie-line { background: var(--brand-soft); border-radius: var(--r-m); padding: 1.1rem 1rem; text-align: center; font-weight: 800; font-size: 1.1rem; }
 .cookie-line.fresh { animation: pop 0.45s ease-out; }
 @keyframes pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cookie-picture, .cookie-line.fresh { animation: none; } }
