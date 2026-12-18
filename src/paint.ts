@@ -64,7 +64,11 @@ export function ringPaint(score: number, color: string, width: number, center?: 
     }
     start ||= now;
     const t = Math.min(1, (now - start) / 900);
-    draw(score * (1 - (1 - t) ** 3));
+    const eased = 1 - (1 - t) ** 3;
+    draw(score * eased);
+    // 가운데 숫자도 함께 올라간다.
+    const number = el.parentElement?.querySelector("strong");
+    if (number) number.textContent = String(Math.round(score * eased));
     if (t < 1) requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

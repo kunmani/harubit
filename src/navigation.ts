@@ -26,8 +26,18 @@ export function tabHasNews(key: TabKey): boolean {
   return false;
 }
 
+/** 알약은 메뉴를 다시 그려도 그대로 두어야 옛 자리에서 새 자리로 미끄러진다. */
+const pill = h("span", { class: "tab-pill" });
+pill.setAttribute("aria-hidden", "true");
+
 export function renderTabs(tabs: HTMLElement, route: () => string, active: TabKey): void {
-  tabs.replaceChildren(...TAB_ITEMS.map(([key, mark, label]) => {
+  const index = TAB_ITEMS.findIndex(([key]) => key === active);
+  if (index >= 0) pill.style.setProperty("--tab-i", String(index));
+  pill.hidden = index < 0;
+  // 알약을 DOM에서 떼었다 붙이면 움직임이 끊기므로, 탭 링크만 바꾼다.
+  if (pill.parentElement !== tabs) tabs.prepend(pill);
+  tabs.querySelectorAll("a").forEach((a) => a.remove());
+  tabs.append(...TAB_ITEMS.map(([key, mark, label]) => {
     const a = h("a", { href: `#${key}` }, h("span", { class: "tab-icon" }, icon(mark as IconName)), h("span", { class: "tab-label" }, label));
     if (key === active) a.setAttribute("aria-current", "page");
     else if (tabHasNews(key)) {
