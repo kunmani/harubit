@@ -1,7 +1,8 @@
 /** 내 사주 — 네 기둥, 기둥별 의미, 오행, 합·충, 신살, 용어 풀이. */
 import type { Chart } from "../chart";
 import { GROUPS } from "../glossary";
-import { elementBars } from "../graphics";
+import { elementBars, elementRadar } from "../graphics";
+import { todayLink } from "../ohaeng";
 import { luckyOf } from "../lucky";
 import { card, h } from "../ui";
 
@@ -31,6 +32,96 @@ const PLENTY: Record<string, string> = {
   금: "정리하고 결정하는 힘이 있어요.",
   수: "깊이 생각하고 유연하게 움직여요.",
 };
+
+/** 막대 옆에 보이는 한 줄 뜻 */
+const ELEMENT_MEANING: Record<string, string> = {
+  목: "새로 시작하고 키우는 힘",
+  화: "표현하고 열정을 내는 힘",
+  토: "중심을 잡고 믿음을 쌓는 힘",
+  금: "정리하고 결정하는 힘",
+  수: "생각하고 유연하게 흐르는 힘",
+};
+/** 비어 있는 기운: 차분히 보는 모습 + 채우는 방법 */
+const LACK_GIFT: Record<string, string> = {
+  목: "일을 벌이기보다 차근차근 살피는 편이에요.",
+  화: "감정이 앞서 들뜨기보다 차분하게 다루는 편이에요.",
+  토: "한곳에 매이지 않고 가볍게 움직이는 편이에요.",
+  금: "딱 잘라 말하기보다 부드럽게 어울리는 편이에요.",
+  수: "생각에 빠지기보다 바로 몸을 움직이는 편이에요.",
+};
+const LACK_TIP: Record<string, string> = {
+  목: "새로운 계획을 세우거나 아침에 가볍게 몸을 움직여보면 도움이 돼요.",
+  화: "사람들과 대화를 늘리거나 밝은 곳에서 활동해보세요.",
+  토: "정해 둔 생활 습관을 지키고 일을 끝마치는 데 집중해 보세요.",
+  금: "불필요한 것들을 정리하고 우선순위를 딱 정해보세요.",
+  수: "충분히 쉬고 생각을 정리하는 시간을 가져보세요.",
+};
+const EXCESS_TIP: Record<string, string> = {
+  목: "욕심이 앞서 무리하지 않도록 속도를 조절해보세요.",
+  화: "감정이 앞서지 않도록 한 박자 쉬고 말해보세요.",
+  토: "고집을 조금 내려놓고 변화를 열어두면 좋아요.",
+  금: "너무 딱딱하게 굴지 말고 융통성을 가져보세요.",
+  수: "생각만 많아지지 않도록 일단 행동으로 옮겨보세요.",
+};
+
+/** 「다섯 기운이 뭐예요?」 펼침 칸의 기운별 소개: [비유, 계절·색, 닮은 모습] */
+const ELEMENT_GUIDE: [string, string, string, string][] = [
+  ["목", "나무·새싹", "봄 · 초록", "자라고 뻗어 가는 모습. 새로 배우고 시작하는 데 힘이 나요."],
+  ["화", "불·햇빛", "여름 · 빨강", "밝고 뜨거운 모습. 마음을 표현하고 사람들과 어울리는 데 힘이 나요."],
+  ["토", "흙·땅", "계절이 바뀌는 때 · 노랑", "품고 받쳐 주는 모습. 중심을 잡고 믿음을 쌓는 데 힘이 나요."],
+  ["금", "쇠·보석", "가을 · 하양", "단단하고 깔끔한 모습. 정리하고 결정하는 데 힘이 나요."],
+  ["수", "물·비", "겨울 · 검정", "스며들고 흘러가는 모습. 깊이 생각하고 상황에 맞게 움직이는 데 힘이 나요."],
+];
+
+function ohaengGuide(): HTMLElement {
+  return h("details", {},
+    h("summary", {}, "다섯 기운이 뭐예요?"),
+    h("p", {}, "세상 모든 것을 나무·불·흙·쇠·물, 다섯 가지 성질로 나눠 보는 옛 방식이에요. 사람마다 이 다섯 가지가 얼마나 들어 있는지를 보는 거예요."),
+    ...ELEMENT_GUIDE.map(([e, nature, time, text]) => h("p", {}, h("b", {}, `${e} · ${nature} (${time}): `), text)),
+    h("p", {}, h("b", {}, "서로 돕는 순서: "), "목 → 화 → 토 → 금 → 수 → 다시 목. 나무가 불을 키우고, 불이 타고 남은 재가 흙이 되고, 흙 속에서 쇠가 나오고, 쇠 표면에 물이 맺히고, 물이 나무를 키워요."),
+    h("p", {}, h("b", {}, "서로 눌러 주는 관계: "), "물은 불을 끄고, 불은 쇠를 녹이는 식으로 한쪽이 너무 커지지 않게 균형을 잡아 줘요."),
+    h("p", { class: "note" }, "많고 적음이 좋고 나쁨을 뜻하지는 않아요. 내 사주의 모양을 알아보는 참고예요."));
+}
+
+/** 카드 맨 위 한 줄 요약 */
+function ohaengSummary(items: { element: string; count: number }[]): HTMLElement {
+  const min = Math.min(...items.map((i) => i.count));
+  const max = Math.max(...items.map((i) => i.count));
+  if (min === max) return h("p", {}, h("b", {}, "다섯 기운이 고르게 있는 사주예요."));
+  const strong = items.filter((i) => i.count === max).map((i) => i.element).join("·");
+  const low = items.filter((i) => i.count === min).map((i) => i.element).join("·");
+  const has = (w: string) => (w.charCodeAt(w.length - 1) - 0xac00) % 28 !== 0;
+  return h("p", {}, h("b", {}, `${strong}${has(strong) ? "이" : "가"} 든든하고, ${low}${has(low) ? "은" : "는"} ${min === 0 ? "채워 가는" : "조용한"} 사주예요.`));
+}
+
+/** 다섯 기운의 균형: 없는 기운은 「채워 가는 기운」으로, 센 말 없이 부드럽게 */
+function ohaengCard(c: Chart): HTMLElement {
+  const items = c.ohaeng_balance.items;
+  const min = Math.min(...items.map((i) => i.count));
+  const max = Math.max(...items.map((i) => i.count));
+  const lack = items.filter((i) => i.count === 0).map((i) => i.element);
+  const notes: (HTMLElement | null)[] = [];
+  if (lack.length) {
+    notes.push(h("p", { class: "note" }, "기운이 비어 있는 건 흔한 일이에요. 약점이 아니라, 살면서 더 의식해서 채워 가면 좋은 부분이에요."));
+    const names = lack.join("·");
+    notes.push(h("p", {}, h("b", {}, `${names} 기운은 채워 가는 기운이에요. `),
+      lack.length === 1 ? `${LACK_GIFT[lack[0]]} ${LACK_TIP[lack[0]]}` : "타고난 글자에는 없지만 생활 속에서 얼마든지 채울 수 있어요."));
+    if (lack.length > 1) for (const e of lack) notes.push(h("p", {}, h("b", {}, `${e}: `), `${LACK_GIFT[e]} ${LACK_TIP[e]}`));
+    if (c.pillars.hour === null) notes.push(h("p", { class: "note" }, "태어난 시간을 모르면 글자가 6개만 보여서 기운이 더 비어 보일 수 있어요. 시간을 알면 달라질 수 있어요."));
+  } else if (min < max) {
+    const weak = items.find((i) => i.count === min)!.element;
+    notes.push(h("p", {}, h("b", {}, `${weak} 기운은 조금 조용한 편이에요. `), LACK_TIP[weak]));
+  }
+  if (max >= 4 && max !== min) {
+    const strong = items.find((i) => i.count === max)!.element;
+    notes.push(h("p", {}, h("b", {}, `${strong} 기운이 든든한 편이에요. `), EXCESS_TIP[strong]));
+  }
+  if (!notes.length) notes.push(h("p", {}, "다섯 기운이 고르게 있어 특별히 채울 기운은 없어요. 지금 페이스를 유지하면 됩니다."));
+  const link = todayLink(c);
+  return card("다섯 기운의 균형", ohaengSummary(items), elementRadar(items, link?.element),
+    link ? h("p", { class: link.match ? "today-link" : "note" }, link.text) : null,
+    elementBars(items, ELEMENT_MEANING), ...notes, ohaengGuide());
+}
 
 /** 어려운 말 없이 세 줄로 */
 type PillarItem = Chart["readings"]["pillar_notes"][number]["items"][number];
@@ -93,7 +184,7 @@ export function sajuView(c: Chart): HTMLElement[] {
       h("details", {},
         h("summary", {}, `${p.title} · ${p.meaning}`),
         ...mergeSame(p.items).map((i) => h("p", {}, h("b", {}, `${i.label} · ${i.term}: `), i.text))))),
-    card("다섯 기운의 균형", elementBars(c.ohaeng_balance.items), ...c.ohaeng_balance.tips.map((t) => h("p", {}, t))),
+    ohaengCard(c),
     card("글자끼리의 관계 (합·충)", ...(relations.length
       ? relations.map((r) => h("p", {}, h("b", {}, `${r.members} ${r.kind.hangul}: `), HAPCHUNG[r.kind.hangul] ?? "특별히 눈여겨보는 짝이에요."))
       : [h("p", {}, "눈에 띄는 합이나 충이 없어요.")])),

@@ -20,6 +20,7 @@ import { activeProfile, effectiveTextSize, localDate, save, state, type Profile 
 import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
 import { reportYear } from "./newyear";
 import { openReading } from "./reading";
+import { todayLink } from "../ohaeng";
 import { advice, extraCards, hoursCard, luckyCard, weekCard, type Lunar } from "./today-detail";
 import { button, card, choices, FOCUS, h, settingsLink, sheet, toast, whoPicker, talkButtons } from "../ui";
 
@@ -289,6 +290,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
       h("p", { class: "note" }, "점수와 오늘 들어온 기운을 함께 풀어 설명한 내용입니다.")),
     weekCard(days, i),
     hoursCard(chart.hours),
+    ...(todayLink(chart)?.match ? [card("오늘의 기운", h("p", { class: "today-link" }, todayLink(chart)!.text))] : []),
     ...[luckyCard(chart.yong)].filter((n): n is HTMLElement => !!n),
     ...areaCards(t.areas, t.advanced.areas),
     whyScore(t.advanced.factors, score),

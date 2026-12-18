@@ -102,9 +102,18 @@
 .chart-note p { margin: 0.2rem 0 0; }
 
 .elements { list-style: none; padding: 0; margin: 0.4rem 0 0.8rem; }
-.elements li { display: grid; grid-template-columns: 1.8rem 1fr 2.6rem; align-items: center; gap: 0.5rem; font-weight: 700; }
+.elements li { display: grid; grid-template-columns: 1.8rem 1fr 3.6rem; align-items: center; gap: 0.1rem 0.5rem; font-weight: 700; margin-bottom: 0.45rem; }
+.elements small { grid-column: 2 / -1; font-size: 0.78rem; font-weight: 400; color: var(--sub); }
+.elements b { font-size: 0.85rem; text-align: right; }
 .elements .track { height: 0.8rem; background: var(--soft); border-radius: 99px; overflow: hidden; }
 .elements i { display: block; height: 100%; border-radius: 99px; }
+
+.radar { display: block; width: min(15rem, 80%); margin: 0.2rem auto 0.6rem; }
+.radar-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.radar-shape { fill: var(--brand); fill-opacity: 0.22; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; }
+.radar-label { fill: var(--text); font-size: 12px; font-weight: 700; }
+.radar-today { fill: none; stroke: var(--warm); stroke-width: 2.5; }
+.today-link { background: var(--brand-soft); border-radius: 1rem; padding: 0.65rem 0.85rem; margin: 0.4rem 0 0.6rem; }
 
 /* 막대의 색은 안에 넣은 캔버스가 칠한다 (휴대폰이 색을 바꿔도 보이게). */
 .cols u, .bars i, .elements i { position: relative; overflow: hidden; }
