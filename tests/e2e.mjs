@@ -1093,6 +1093,10 @@ try {
   }
 
   // 예전 기본값(자세히)이 저장된 휴대폰도 짧은 화면으로 열린다.
+  // 화면을 옮기면 앱이 지금 상태를 다시 저장하므로, 먼저 옮기고 나서 예전 저장값을 넣는다.
+  await page.goto(url + "#today");
+  await page.waitForFunction(() => !document.querySelector(".loading"));
+  await page.waitForLoadState("networkidle");
   await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem("fortune.state.v1"));
     s.depth = "full";
@@ -1101,7 +1105,6 @@ try {
     delete s.brightOnce;
     localStorage.setItem("fortune.state.v1", JSON.stringify(s));
   });
-  await page.goto(url + "#today");
   await page.reload();
   // 저장돼 있던 「어둡게」는 업데이트 뒤 한 번 「밝게」로 돌아온다.
   if (await page.evaluate(() => document.documentElement.dataset.theme) !== "light")
