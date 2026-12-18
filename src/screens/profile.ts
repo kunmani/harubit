@@ -172,6 +172,7 @@ export function profileForm(existing: Profile | null, done: () => void, keepActi
     back.hidden = at === 0;
     next.hidden = at === steps.length - 1;
     stepActions.classList.toggle("last", at === steps.length - 1);
+    stepActions.classList.toggle("first", at === 0);
     steps[at].querySelector<HTMLElement>("input, select, button")?.focus();
   };
   const all = h("div", { class: "profile-fields" }, ...steps);

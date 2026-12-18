@@ -212,8 +212,8 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 .btn.family-add .icon { width: 1.2rem; height: 1.2rem; }
 .btn.family-add.compact { min-height: 3rem; width: fit-content; margin: 0.2rem auto 0; padding-inline: 1rem; }
 .btn.family-add:hover, .btn.family-add:focus-visible { box-shadow: 0 10px 24px color-mix(in srgb, var(--action) 32%, transparent); }
-.privacy-line { display: flex; justify-content: center; align-items: center; gap: 0.35rem; text-align: center; }
-.privacy-line .icon { width: 1rem; height: 1rem; flex: none; }
+.privacy-line { display: block; text-align: center; }
+.privacy-line .icon { display: inline-block; width: 1rem; height: 1rem; vertical-align: -0.2em; margin-right: 0.3rem; }
 :root[data-theme="dark"] .newyear-banner.season-start { color: #ddd2ff; border-color: #6f5c9e; background: linear-gradient(110deg, #2e2542, #402d32); }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="auto"] .newyear-banner.season-start { color: #ddd2ff; border-color: #6f5c9e; background: linear-gradient(110deg, #2e2542, #402d32); }

@@ -120,7 +120,7 @@ body:has(#toast.show) .welcome { margin-top: 0; }
 .profile-progress span.done { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); color: var(--text); }
 .profile-step-actions { display: grid; grid-template-columns: minmax(5rem, auto) 1fr; gap: 0.5rem; margin-top: 0.8rem; }
 .profile-step-actions > :last-child { width: 100%; }
-.profile-step-actions.last { grid-template-columns: 1fr; }
+.profile-step-actions.last, .profile-step-actions.first { grid-template-columns: 1fr; }
 .profile-step-actions > [hidden] { display: none; }
 .profile-step .field:first-child { margin-top: 0.35rem; }
 
