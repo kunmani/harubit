@@ -8,7 +8,7 @@ import { icon, withIcon, type IconName } from "../icons";
 import { activeProfile } from "../store";
 import { bandOf, homeReading, periodWord, softLevel } from "../text";
 import { button, card, h, talkButtons } from "../ui";
-import { advice, areaCards, whyScore, wordHero } from "./today";
+import { advice, areaCards, whyScore, periodHero } from "./today";
 import { yearBanner, yearLore } from "../zodiac";
 
 /** 가을부터는 다음 해를, 그 전에는 올해를 보여준다. */
@@ -72,7 +72,7 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
 
   return [
     yearBanner(year),
-    wordHero(`${profile.name}님의 ${year}년 전체`, y.advanced.score, word),
+    periodHero(`${profile.name}님의 ${year}년 전체`, y.advanced.score, word),
     talkButtons(text),
     card("쉽게 풀면",
       h("p", { class: "lead" }, y.insight.tone_text),
@@ -91,9 +91,9 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
       h("p", {}, h("b", {}, "힘이 실리는 달: "), list(y.highlights.best_months)),
       h("p", {}, h("b", {}, "천천히 갈 달: "), list(y.highlights.caution_months)),
       h("p", { class: "note" }, "열두 달 점수는 사주 규칙상 5년마다 같은 모양으로 돌아와요. 해끼리는 한 해 전체의 기운으로 견줘 보세요.")),
-    card("상반기와 하반기 (달 점수 평균)",
-      h("p", {}, h("b", {}, "1~6월: "), `${half(0)}점 · ${softLevel(half(0))}`),
-      h("p", {}, h("b", {}, "7~12월: "), `${half(6)}점 · ${softLevel(half(6))}`)),
+    card("상반기와 하반기",
+      h("p", {}, h("b", {}, "1~6월: "), softLevel(half(0))),
+      h("p", {}, h("b", {}, "7~12월: "), softLevel(half(6)))),
     card("달마다 자세히", ...months.map((m) =>
       h("details", { class: "month-report" },
         h("summary", {}, `${m.month}월 · ${m.level} (${m.score}점)`),

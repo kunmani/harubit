@@ -11,7 +11,7 @@ import { lifeGraphCard } from "./life-graph";
 import { reportYear, yearView } from "./newyear";
 import { sajuView } from "./saju";
 import { compareView } from "./year-compare";
-import { areaCards, readingText, whyScore, wordHero } from "./today";
+import { areaCards, readingText, whyScore, periodHero } from "./today";
 import { advice, skyIcon } from "./today-detail";
 
 export type ReadingTab = "week" | "month" | "year" | "life" | "saju";
@@ -38,7 +38,7 @@ function periodView(title: string, period: Period, extra: HTMLElement[] = []): H
   const word = periodWord(score, "달");
   const text = () => readingText(title, `${word}이에요.`, period.areas);
   return [
-    wordHero(`${title} 전체`, score, word),
+    periodHero(`${title} 전체`, score, word),
     card("쉽게 풀면",
       h("p", { class: "lead" }, period.insight.tone_text),
       period.insight.branch_text ? h("p", {}, period.insight.branch_text) : null),
@@ -206,7 +206,6 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   if (!sorted.length) throw new Error("이번 달 남은 날을 계산하지 못했어요. 앱을 다시 열어 주세요.");
   const [best, rest] = [sorted[0], sorted[sorted.length - 1]];
   const lead = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
-  const average = Math.round(days.reduce((sum, d) => sum + d.score, 0) / days.length);
 
   // 남은 날이 있는 주끼리 평균을 견줘 가장 밝은 주를 고른다.
   const weeks = new Map<number, typeof days>();
@@ -221,7 +220,7 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   };
   const meanOf = (list: typeof days) => list.reduce((sum, d) => sum + d.score, 0) / list.length;
   const bestWeek = weeks.size > 1 ? [...weeks.values()].sort((a, b) => meanOf(b) - meanOf(a))[0] : null;
-  const summary = `날짜 점수 평균은 ${average}점이에요. 남은 날 중에는 ${monthDay(best.date)}(${best.score}점)이 가장 좋고`
+  const summary = `남은 날 중에는 ${monthDay(best.date)}(${best.score}점)이 가장 좋고`
     + (bestWeek ? `, 가장 밝은 한 주는 ${rangeOf(bestWeek)}이에요.` : "요.");
 
   const note = chartNote("날짜를 누르면 그날 설명이 나와요.");
