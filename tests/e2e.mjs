@@ -222,7 +222,7 @@ try {
     minTarget: Math.min(...[...node.querySelectorAll("a")].map((link) => link.getBoundingClientRect().height)),
     bottom: node.getBoundingClientRect().bottom,
   }));
-  if (tabsSize.height > 60 || tabsSize.minTarget < 44 || Math.abs(tabsSize.bottom - page.viewportSize().height) > 1)
+  if (tabsSize.height > 60 || tabsSize.minTarget < 44 || (page.viewportSize().height - tabsSize.bottom < 4 || page.viewportSize().height - tabsSize.bottom > 16))
     errors.push(`하단 메뉴 크기 또는 위치가 적절하지 않음: ${JSON.stringify(tabsSize)}`);
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   const lastTodayTile = await page.locator(".today-side .nav-strip").boundingBox();

@@ -23,14 +23,17 @@ button.row.add { justify-content: center; color: var(--brand); }
 
 /* 아래 메뉴 */
 #tabs {
-  position: fixed; z-index: 6; left: 0.7rem; right: 0.7rem; bottom: 0; max-width: 30.6rem; margin: 0 auto;
-  width: calc(100% - 1.4rem); height: calc(var(--tabs-height) + env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: repeat(5, 1fr); padding: 0.1rem 0.35rem calc(0.1rem + env(safe-area-inset-bottom)); border-radius: 1.4rem 1.4rem 0 0;
+  position: fixed; z-index: 6; left: 0.7rem; right: 0.7rem; bottom: calc(0.6rem + env(safe-area-inset-bottom)); max-width: 30.6rem; margin: 0 auto;
+  width: calc(100% - 1.4rem); height: var(--tabs-height);
+  display: grid; grid-template-columns: repeat(5, 1fr); padding: 0.1rem 0.35rem; border-radius: 1.8rem;
   background: var(--card);
-  box-shadow: 0 10px 36px rgb(20 10 60 / 0.16), inset 0 0 0 1px var(--line);
+  box-shadow: 0 12px 30px -8px rgb(20 10 60 / 0.28), inset 0 0 0 1px var(--line);
   contain: layout paint;
   isolation: isolate; background-clip: padding-box;
   touch-action: manipulation;
+}
+@supports (backdrop-filter: blur(1px)) {
+  #tabs { background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
 }
 #tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 44px; line-height: 1.15; text-align: center; text-decoration: none; color: var(--sub); font-size: min(0.76rem, 3.7vw); font-weight: 700; }
 #tabs .tab-label { max-width: 100%; overflow-wrap: anywhere; }
@@ -38,13 +41,9 @@ button.row.add { justify-content: center; color: var(--brand); }
 #tabs .icon { width: 1.2rem; height: 1.2rem; }
 #tabs a[aria-current] { color: var(--brand); }
 #tabs a[aria-current] .tab-icon {
-  background: var(--brand-soft);
+  background: color-mix(in srgb, var(--brand-soft) 75%, var(--brand) 25%);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent);
   transform: translateY(-1px);
-}
-#tabs a[aria-current]::before {
-  content: ""; position: absolute; top: -0.05rem; width: 1.25rem; height: 3px; border-radius: 99px;
-  background: var(--brand);
 }
 #tabs a { position: relative; }
 #tabs a.swipe-left::after, #tabs a.swipe-right::after {

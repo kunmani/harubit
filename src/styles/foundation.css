@@ -32,14 +32,14 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { background: var(--bg); scroll-padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom) + 1rem); }
+html { background: var(--bg); scroll-padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom) + 1.7rem); }
 body {
   margin: 0; color: var(--text);
   font-family: "Pretendard Variable", system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   line-height: 1.6; letter-spacing: -0.012em; word-break: keep-all; overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent;
 }
-#app { max-width: 32rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 1rem) 0.9rem calc(env(safe-area-inset-bottom) + var(--tabs-height) + 1.5rem); touch-action: pan-y; }
+#app { max-width: 32rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 1rem) 0.9rem calc(env(safe-area-inset-bottom) + var(--tabs-height) + 2.2rem); touch-action: pan-y; }
 h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; margin: 0; }
 h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 0.7rem; }
 h3 { font-size: 1rem; margin: 0.8rem 0 0.3rem; }
@@ -230,3 +230,15 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 :root[data-size="xlarge"] .btn.secondary, :root[data-size="xlarge"] .choice { box-shadow: inset 0 0 0 2px var(--line); }
 :root[data-size="xlarge"] .choice[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--brand); }
 :root[data-size="xlarge"] .note, :root[data-size="xlarge"] .hero-score small { font-size: 0.9rem; }
+
+/* 디자인 고도화 1차 — 새벽하늘 바탕, 카드 모서리 색 번짐, 글자 강약 */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  body { background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 10%, transparent) 0, transparent 20rem) no-repeat; }
+  .card { --t: var(--brand); background-image: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--t) 11%, transparent), transparent 62%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card) 70%, transparent), var(--shadow); }
+  .card.area-health { --t: #12a56c; } .card.area-money { --t: #d18b00; } .card.area-love { --t: #e5486b; } .card.area-friend { --t: #3b78e7; }
+  .card.area-work, .card.area-career { --t: #7a5af0; }
+}
+.card h2 { font-weight: 800; letter-spacing: -0.035em; }
+.lead { font-weight: 800; letter-spacing: -0.03em; }
+.long p { color: color-mix(in srgb, var(--text) 84%, var(--card)); }
+.careful b { font-weight: 800; }
