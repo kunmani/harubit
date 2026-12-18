@@ -97,3 +97,8 @@ body:has(#toast.show) #app { padding-top: calc(env(safe-area-inset-top) + var(--
 .size-preview[data-size="normal"] { font-size: 17px; }
 .size-preview[data-size="large"] { font-size: 19px; }
 .size-preview[data-size="xlarge"] { font-size: 23px; }
+
+/* 눌러 볼 것이 있는 메뉴의 작은 점 */
+#tabs .tab-dot { position: absolute; top: 0.35rem; left: calc(50% + 0.6rem); width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--warm); box-shadow: 0 0 0 2px var(--card); }
+:root[data-size="xlarge"] #tabs .tab-dot { width: 0.7rem; height: 0.7rem; }
+:root[data-size="xlarge"] #tabs .tab-label { letter-spacing: -0.05em; }

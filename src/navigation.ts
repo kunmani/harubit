@@ -1,11 +1,12 @@
 import { icon, type IconName } from "./icons";
+import { backupDue } from "./backup";
 import { save, state } from "./store";
 import { h } from "./ui";
 
 export const TAB_ITEMS = [
   ["today", "today", "오늘"],
   ["reading", "reading", "운세"],
-  ["me", "scan", "관상/손금"],
+  ["me", "scan", "관상 손금"],
   ["fun", "tarot", "재미"],
   ["family", "friend", "가족"],
 ] as const;
@@ -13,10 +14,27 @@ export type TabKey = (typeof TAB_ITEMS)[number][0];
 const tabName = (key: TabKey) => TAB_ITEMS.find(([id]) => id === key)![2];
 const threshold = () => ({ roomy: 90, normal: 58, quick: 36 })[state.swipeSensitivity];
 
+/** 눌러 볼 것이 있는 메뉴에 작은 점을 붙인다. 보고 있는 메뉴에는 붙이지 않는다. */
+export function tabHasNews(key: TabKey): boolean {
+  if (key === "today") return backupDue();
+  if (key === "reading") {
+    const now = new Date();
+    const season = now.getMonth() >= 9 || now.getMonth() < 2;
+    const target = now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0);
+    return season && state.newYearSeen !== target;
+  }
+  return false;
+}
+
 export function renderTabs(tabs: HTMLElement, route: () => string, active: TabKey): void {
   tabs.replaceChildren(...TAB_ITEMS.map(([key, mark, label]) => {
     const a = h("a", { href: `#${key}` }, h("span", { class: "tab-icon" }, icon(mark as IconName)), h("span", { class: "tab-label" }, label));
     if (key === active) a.setAttribute("aria-current", "page");
+    else if (tabHasNews(key)) {
+      const dot = h("span", { class: "tab-dot" });
+      dot.setAttribute("aria-hidden", "true");
+      a.append(dot);
+    }
     let hold = 0;
     let held = false;
     const clear = () => { clearTimeout(hold); hold = 0; };

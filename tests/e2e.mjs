@@ -57,7 +57,7 @@ const shot = async (name) => {
 };
 const tab = async (name) => {
   if (name === "좋은 날") return page.goto(url + "#calendar");
-  if (name !== "설정") return page.locator("#tabs a", { hasText: name === "나" ? "관상/손금" : name }).click();
+  if (name !== "설정") return page.locator("#tabs a", { hasText: name === "나" ? "관상 손금" : name }).click();
   if (!page.url().endsWith("#settings")) await page.locator("a.gear").click();
 };
 
@@ -205,7 +205,14 @@ try {
   const season = await page.locator(".banner").count();
   if (height > (season ? 1.7 : 1.45)) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
   const tabLabels = await page.locator("#tabs a").allTextContents();
-  if (tabLabels.join("|") !== "오늘|운세|관상/손금|재미|가족") errors.push(`하단 탭 순서가 다름: ${tabLabels.join(",")}`);
+  if (tabLabels.join("|") !== "오늘|운세|관상 손금|재미|가족") errors.push(`하단 탭 순서가 다름: ${tabLabels.join(",")}`);
+  // 신년운세 시기(10~2월)에는 아직 안 본 「운세」 메뉴에 점이 붙고, 보고 있는 메뉴에는 붙지 않는다.
+  const newYearSeason = new Date().getMonth() >= 9 || new Date().getMonth() < 2;
+  const reading = await page.locator('#tabs a[href="#reading"] .tab-dot').count();
+  const todayDot = await page.locator('#tabs a[href="#today"] .tab-dot').count();
+  if (newYearSeason && reading !== 1) errors.push("신년운세 시기인데 운세 메뉴에 점이 없음");
+  if (todayDot !== 0) errors.push("보고 있는 오늘 메뉴에 점이 붙음");
+  await page.locator("#tabs").screenshot({ path: `${shots}/2-tab-dot.png` });
   const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
   if (menuColumns !== 3) errors.push(`바로 가기 메뉴가 세 칸이 아님: ${menuColumns}`);
   if ((await page.locator(".nav-strip button").count()) !== 3) errors.push("바로 가기 메뉴가 세 칸이 아님");
@@ -531,6 +538,8 @@ try {
   });
   if (!selectedVisible) errors.push("날짜 이동 뒤 선택한 그래프 막대가 잘림");
   await shot("3-reading");
+  if ((await page.locator(".best-now").count()) !== 1) errors.push("운세 맨 위에 「지금 가장 좋은 때」 줄이 없음");
+  else await page.locator(".best-now").screenshot({ path: `${shots}/3-best-now.png` });
   for (const name of ["이번 주", "이번 달", "연도별", "평생", "내 사주"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await noSideScroll(name);

@@ -1,5 +1,5 @@
 import { chartFor, type Chart, type Period } from "../chart";
-import { activeProfile, localDate, type Profile } from "../store";
+import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { band, fact, monthDay } from "../facts";
 import { icon, type IconName } from "../icons";
 import { button, card, h, segmented, stopSpeaking, talkButtons } from "../ui";
@@ -112,6 +112,11 @@ function oneYear(now: number): HTMLElement[] {
   const show = async () => {
     const mine = ++turn;
     const picked = (year ??= reportYear());
+    // 신년운세 시기에 그 해를 열어 보면 아래 메뉴의 점이 사라진다.
+    if (picked === reportYear() && state.newYearSeen !== picked) {
+      state.newYearSeen = picked;
+      save();
+    }
     label.textContent = `${picked}년${picked === now ? " (올해)" : ""}`;
     prev.disabled = picked <= now - YEARS_BACK;
     next.disabled = picked >= now + YEARS_AHEAD;
@@ -259,13 +264,38 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
     fact("쉬어 갈 날", monthDay(rest.date), `${rest.score}점`)));
 }
 
+/** 「지금 가장 좋은 때」 한 줄 — 이번 주 남은 날 중 가장 좋은 날과 올해 남은 달 중 가장 좋은 달. 누르면 그 칸으로 간다. */
+function bestNow(c: Chart, go: (next: Tab) => void): HTMLElement | null {
+  const parts: HTMLElement[] = [];
+  const ahead = c.week_un.days.filter((d) => d.date >= localDate());
+  const day = [...ahead].sort((a, b) => b.score - a.score)[0];
+  if (day) {
+    const name = day.date === localDate() ? "오늘" : `${day.weekday}요일`;
+    parts.push(button(`이번 주는 ${name}`, () => go("week"), "best-part"));
+  }
+  const thisYear = new Date().getFullYear();
+  const month = new Date().getMonth() + 1;
+  const nextMonth = c.year_un.highlights.best_months.filter((m) => m >= month).sort((a, b) => a - b)[0];
+  if (nextMonth) {
+    parts.push(button(`올해는 ${nextMonth}월`, () => {
+      [year, comparing] = [thisYear, false];
+      go("year");
+    }, "best-part"));
+  }
+  if (!parts.length) return null;
+  return h("div", { class: "best-now" }, h("small", {}, "지금 가장 좋은 때"), h("div", {}, ...parts.flatMap((p, i) => (i ? [h("span", {}, "·"), p] : [p]))));
+}
+
 export async function renderReading(): Promise<HTMLElement[]> {
   const profile = activeProfile()!;
   const chart = await chartFor(profile);
   const content = h("div", { class: "reading-content" });
   // 연도별 화면은 안내 문구를 스스로 붙인다.
-  const draw = () => content.replaceChildren(...body(profile, chart), ...(tab === "year" ? [] : [h("p", { class: "note" }, chart.disclaimer)]));
-  draw();
+  let best: HTMLElement | null = null;
+  const draw = () => {
+    best?.toggleAttribute("hidden", tab === "life" || tab === "saju");
+    content.replaceChildren(...body(profile, chart), ...(tab === "year" ? [] : [h("p", { class: "note" }, chart.disclaimer)]));
+  };
   const buttons = new Map<Tab, HTMLButtonElement>();
   const go = (next: Tab) => {
     const changed = next !== tab;
@@ -276,6 +306,8 @@ export async function renderReading(): Promise<HTMLElement[]> {
     if (changed) scrollTo({ top: 0 });
   };
   goTo = go;
+  best = bestNow(chart, go);
+  draw();
   const entry = (id: Tab, mark: IconName, label: string) => {
     const b = button(label, () => go(id), "choice period-choice");
     b.prepend(icon(mark));
@@ -289,6 +321,7 @@ export async function renderReading(): Promise<HTMLElement[]> {
     group("평생 풀이", entry("life", "graph", "평생"), entry("saju", "saju", "내 사주")));
   return [
     picker,
+    ...(best ? [best] : []),
     content,
   ];
 }
