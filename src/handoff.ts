@@ -96,7 +96,7 @@ export async function receive(): Promise<void> {
     const pick = <K extends "textSize" | "focus" | "theme" | "depth">(key: K, allowed: (typeof state)[K][]) => {
       if (allowed.includes(settings?.[key])) state[key] = settings[key];
     };
-    pick("textSize", ["normal", "large", "xlarge"]);
+    pick("textSize", ["auto", "normal", "large", "xlarge"]);
     pick("focus", ["", "health", "money", "family", "love", "friend"]);
     pick("theme", ["light", "dark", "auto"]);
     pick("depth", ["full", "short"]);

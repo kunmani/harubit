@@ -37,7 +37,7 @@ export type State = {
   profiles: Profile[];
   activeId: string | null;
   anniversaries: Anniversary[];
-  textSize: "normal" | "large" | "xlarge";
+  textSize: "auto" | "normal" | "large" | "xlarge";
   speechRate: number;
   swipeSensitivity: "roomy" | "normal" | "quick";
   tabVisits: Partial<Record<string, number>>;
@@ -155,7 +155,7 @@ function recover(saved: unknown): State {
   else if (typeof saved.activeId === "string" || saved.activeId === null) next.activeId = saved.activeId;
   else storageRecovered = true;
   if (saved.textSize === undefined) next.textSize = DEFAULTS.textSize;
-  else if (["normal", "large", "xlarge"].includes(String(saved.textSize))) next.textSize = saved.textSize as State["textSize"];
+  else if (["auto", "normal", "large", "xlarge"].includes(String(saved.textSize))) next.textSize = saved.textSize as State["textSize"];
   else storageRecovered = true;
   if (saved.speechRate === undefined) next.speechRate = DEFAULTS.speechRate;
   else if (typeof saved.speechRate === "number" && saved.speechRate >= 0.5 && saved.speechRate <= 2) next.speechRate = saved.speechRate;
@@ -248,3 +248,19 @@ export const newId = () => Date.now().toString(36) + Math.random().toString(36).
 export function localDate(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
+/** 폰의 글자 크기 설정을 재서 보통/크게/아주 크게 중 하나로 돌려준다. (휴대폰 기본 크기 = 「크게」) */
+export function phoneTextSize(): "normal" | "large" | "xlarge" {
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;visibility:hidden;font-size:medium";
+  document.body.append(probe);
+  let scale = parseFloat(getComputedStyle(probe).fontSize) / 16;
+  probe.style.font = "-apple-system-body";
+  const ios = parseFloat(getComputedStyle(probe).fontSize);
+  if (ios > 0 && probe.style.font) scale = Math.max(scale, ios / 17);
+  probe.remove();
+  return scale < 0.95 ? "normal" : scale < 1.2 ? "large" : "xlarge";
+}
+
+/** 「자동」이면 폰 설정을 따라간 실제 크기, 아니면 고른 크기. */
+export const effectiveTextSize = (): "normal" | "large" | "xlarge" => (state.textSize === "auto" ? phoneTextSize() : state.textSize);

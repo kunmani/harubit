@@ -119,11 +119,24 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 
 .today-hero {
   --c: #4c7dff; position: relative; border-radius: 1.8rem; padding: 0.9rem 1.15rem 1rem; margin-bottom: 0.6rem; overflow: hidden;
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--warm) 42%, transparent), transparent 60%),
-    radial-gradient(110% 100% at 0% 100%, color-mix(in srgb, var(--c) 26%, transparent), transparent 65%),
-    linear-gradient(160deg, var(--brand-soft), var(--card));
+  /* 색 섞기를 못 읽는 오래된 폰에서도 배경이 빠지지 않게 먼저 단색+은은한 비탈을 깔아 둔다. */
+  background: linear-gradient(160deg, var(--brand-soft), var(--card));
   box-shadow: var(--shadow);
+}
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .today-hero {
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--warm) 42%, transparent), transparent 60%),
+      radial-gradient(110% 100% at 0% 100%, color-mix(in srgb, var(--c) 26%, transparent), transparent 65%),
+      linear-gradient(160deg, var(--brand-soft), var(--card));
+  }
+  /* 글씨가 커져 카드가 길어지면 번짐 색이 같이 늘어나 얼룩져 보이므로, 크기가 일정한 번짐으로 바꾼다. */
+  :root[data-size="large"] .today-hero, :root[data-size="xlarge"] .today-hero {
+    background:
+      radial-gradient(14rem 9rem at 100% 0%, color-mix(in srgb, var(--warm) 34%, transparent), transparent),
+      radial-gradient(14rem 9rem at 0% 100%, color-mix(in srgb, var(--c) 20%, transparent), transparent),
+      linear-gradient(180deg, var(--brand-soft), var(--card));
+  }
 }
 .today-hero.s5 { --c: #12b878; } .today-hero.s4 { --c: #4c7dff; } .today-hero.s3 { --c: #f0a500; } .today-hero.s2 { --c: #f97a2b; } .today-hero.s1 { --c: #ee4f6b; }
 .hero-score { display: flex; align-items: center; gap: 0.8rem; }

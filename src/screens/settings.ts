@@ -4,7 +4,7 @@ import { icon, withIcon, type IconName } from "../icons";
 import { kakaoApp } from "../kakao";
 import { installBox } from "../install";
 import { share, shareApp, smsApp } from "../share";
-import { save, state } from "../store";
+import { effectiveTextSize, save, state } from "../store";
 import { openReminder } from "../reminder";
 import { button, choices, FOCUS, h, segmented, sheet, speakButton, toast } from "../ui";
 import { clearUsage, readUsage, usageReport } from "../usage";
@@ -13,13 +13,36 @@ import { familyRows } from "./family-manage";
 
 export function applyAppearance(): void {
   const root = document.documentElement;
-  root.dataset.size = state.textSize;
+  root.dataset.size = effectiveTextSize();
   root.dataset.theme = state.theme;
   const dark = state.theme === "dark" || (state.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   // 「only light」는 휴대폰이 밝은 화면을 멋대로 어둡게 바꾸지 말라는 표시다.
   const scheme = state.theme === "light" ? "only light" : state.theme === "dark" ? "dark" : "light dark";
   document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", scheme);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#101114" : "#f4f3f8");
+}
+
+const SIZE_NAME = { normal: "보통", large: "크게", xlarge: "아주 크게" };
+
+/** 글자 크기 고르는 칸 + 고른 크기로 보이는 모습 미리보기 */
+export function textSizePicker(): HTMLElement {
+  const preview = h("div", { class: "size-preview" });
+  const draw = () => {
+    const size = effectiveTextSize();
+    preview.dataset.size = size;
+    preview.replaceChildren(
+      h("b", {}, "오늘의 운세 82점"),
+      h("span", {}, "마음 편히 하루를 시작해 보세요."),
+      h("small", {}, state.textSize === "auto" ? `자동: 지금 폰 설정에 맞춰 「${SIZE_NAME[size]}」로 보여요` : `「${SIZE_NAME[size]}」로 보여요`));
+  };
+  draw();
+  const seg = segmented<typeof state.textSize>("글자 크기", [["auto", "폰 따라"], ["normal", "보통"], ["large", "크게"], ["xlarge", "아주 크게"]], state.textSize, (v) => {
+    state.textSize = v;
+    save();
+    applyAppearance();
+    draw();
+  });
+  return h("div", {}, seg, preview);
 }
 
 const VERSION = "0.2";
@@ -137,11 +160,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
     root.replaceChildren(
       ...group("보기 편하게",
         h("div", { class: "row-body open" }, h("p", { class: "label" }, mark("textsize"), "글자 크기"),
-          segmented<typeof state.textSize>("글자 크기", [["normal", "보통"], ["large", "크게"], ["xlarge", "아주 크게"]], state.textSize, (v) => {
-            state.textSize = v;
-            save();
-            applyAppearance();
-          })),
+          textSizePicker()),
         pickRow<typeof state.depth>("layout", "오늘 화면", "오늘 화면", [["short", "간단히"], ["full", "자세히"]], state.depth, (v) => {
           state.depth = v;
           state.shortToday = true;

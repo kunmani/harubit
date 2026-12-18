@@ -15,14 +15,14 @@ import { renderFamily } from "./screens/family";
 import { profileForm } from "./screens/profile";
 import { renderReading } from "./screens/reading";
 import { renderMe } from "./screens/me";
-import { applyAppearance, backupPicker, renderSettings } from "./screens/settings";
+import { applyAppearance, backupPicker, renderSettings, textSizePicker } from "./screens/settings";
 import { renderFun } from "./screens/fun";
 import { starsPaint } from "./paint";
 import { landing } from "./screens/landing";
 import { renderToday } from "./screens/today";
-import { activeProfile, localDate, recoveredStorage, save, state } from "./store";
+import { activeProfile, localDate, recoveredStorage, state } from "./store";
 import { recordError, track, watchErrors } from "./usage";
-import { button, card, h, segmented, settingsLink, stopSpeaking, toast, whoPicker } from "./ui";
+import { button, card, h, settingsLink, stopSpeaking, toast, whoPicker } from "./ui";
 
 const ROUTES = {
   today: { label: "오늘", title: "오늘의 운세", render: renderToday },
@@ -74,12 +74,7 @@ const skeleton = () => {
 };
 
 /** 처음 쓰는 화면에서 먼저 보기 편한 글자 크기를 고른다. */
-const textSizeCard = () => card("글자 크기를 골라 주세요",
-  segmented<typeof state.textSize>("글자 크기", [["normal", "보통"], ["large", "크게"], ["xlarge", "아주 크게"]], state.textSize, (v) => {
-    state.textSize = v;
-    save();
-    applyAppearance();
-  }));
+const textSizeCard = () => card("글자 크기를 골라 주세요", textSizePicker());
 
 /** 다른 휴대폰이나 브라우저에서 저장한 정보를 첫 화면에서 바로 가져온다. */
 const restore = () => {
