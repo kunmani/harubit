@@ -276,11 +276,6 @@ export async function renderToday(): Promise<HTMLElement[]> {
       dispatchEvent(new Event("redraw"));
     }, "btn text")) : null;
 
-  let diaryTile: HTMLButtonElement | null = null;
-  const markDiarySaved = () => {
-    const hint = diaryTile?.querySelector("small");
-    if (hint) hint.textContent = "기록을 남겼어요";
-  };
   // 더 자세한 풀이 — 간단히(기본)에서는 눌러야 나오는 시트, 자세히 설정에서는 바로 펼쳐 보인다.
   const buildDetail = async (): Promise<HTMLElement[]> => [
     card("내일의 내가 보낸 한마디", ...wishBody()),
@@ -299,7 +294,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     card("오늘 이런 일은 어때요?", purposeFacts(days[i],
       fact("이사·집수리", moons[i].sonless ? "좋아요" : "보통", moons[i].sonless ? "손 없는 날" : "손 있는 날", moons[i].sonless))),
     ...(await extraCards(days, moons, i, profile)),
-    diaryCard(profile, score, markDiarySaved),
+    diaryCard(profile, score),
     card("다가오는 절기·명절", h("ul", { class: "days" }, ...seasons.map((s) =>
       h("li", {}, h("strong", {}, `${s.kind} · ${s.name}`), h("span", { class: "dday" }, s.dday === 0 ? "오늘" : `${s.dday}일 남음`), h("p", {}, niceDate(s.date)))))),
     card("하루 안부", h("p", {}, "잘 지내고 있다고 가족에게 알려 보세요."), withIcon(button("오늘 안부 보내기", hello, "btn big"), "love")),
@@ -345,11 +340,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
       toast((error as Error).message);
     });
   });
-  diaryTile = tileButton("오늘 기록", state.diary[profile.id]?.[localDate()] ? "기록을 남겼어요" : "한 줄 메모하기", "chat",
-    () => sheet("오늘 기록", diaryCard(profile, score, markDiarySaved)));
-  const tiles = h("nav", { class: "nav-strip", ariaLabel: "바로 가기 메뉴" },
+  const tiles = h("nav", { class: "nav-strip duo", ariaLabel: "바로 가기 메뉴" },
     tileButton("분야별 운세", `${topArea.a.label} ${topArea.score}점`, "love", () => openAreas(t.areas, t.advanced.areas)),
-    diaryTile,
     full ? null : more);
   // 10월~2월에만 점수 칸 아래에 크게 둔다. 누르면 「운세 → 연도별」의 그해가 열린다.
   const newYear = month < 2 || month >= 9

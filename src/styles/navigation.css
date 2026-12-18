@@ -42,7 +42,7 @@ button.row.add { justify-content: center; color: var(--brand); }
 #tabs a[aria-current] { color: var(--brand); }
 #tabs a[aria-current] .tab-icon {
   background: none;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent);
+  box-shadow: none;
   transform: translateY(-1px);
 }
 #tabs a { position: relative; }

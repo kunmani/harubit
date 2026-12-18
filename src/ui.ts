@@ -53,8 +53,18 @@ export function sheet(title: string, ...children: Child[]): () => void {
       front.inert = false;
     }
   };
+  // 내용이 창보다 길면 아래쪽에 「아래에 더 있어요」 안내를 띄우고, 끝까지 내리면 사라진다.
+  const more = button("아래에 더 있어요 ↓", () => box.scrollTo({ top: box.scrollHeight, behavior: "smooth" }), "sheet-more");
+  more.hidden = true;
+  const edge = h("div", { class: "sheet-edge" }, more);
+  box.append(edge);
+  const checkMore = () => { more.hidden = box.scrollHeight - box.scrollTop - box.clientHeight < 24; };
+  box.addEventListener("scroll", checkMore, { passive: true });
   document.body.append(box);
   box.showModal();
+  checkMore();
+  requestAnimationFrame(checkMore);
+  setTimeout(checkMore, 400);
   box.scrollTop = 0;
   box.querySelector<HTMLElement>(".sheet-body")?.scrollTo?.(0, 0);
   heading.focus({ preventScroll: true });

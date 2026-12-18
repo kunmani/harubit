@@ -6,6 +6,13 @@
 .sheet-body h2:focus { outline: none; }
 .sheet-body::before { content: ""; display: block; width: 2.8rem; height: 0.3rem; border-radius: 99px; background: var(--line); margin: 0 auto 1rem; }
 .sheet .kakao { margin: 0; }
+/* 팝업 아래쪽에 내용이 더 있을 때만 보이는 안내 */
+.sheet-edge { position: sticky; bottom: 0; height: 0; overflow: visible; pointer-events: none; }
+.sheet-edge::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4.2rem; background: linear-gradient(to top, var(--card) 25%, transparent); pointer-events: none; opacity: 1; }
+.sheet-edge:has(.sheet-more[hidden])::before { opacity: 0; }
+.sheet-more { position: absolute; left: 50%; bottom: 0.7rem; translate: -50% 0; pointer-events: auto; border: 0; border-radius: 99px; padding: 0.5rem 1rem; min-height: 2.4rem; background: var(--brand); color: #fff; font-weight: 800; font-size: 0.85rem; box-shadow: 0 6px 16px -4px rgb(20 10 60 / 0.4); cursor: pointer; animation: nudge 1.6s ease-in-out infinite; }
+.sheet-more[hidden] { display: none; }
+@keyframes nudge { 50% { transform: translateY(3px); } }
 @keyframes up { from { transform: translateY(100%); } }
 
 /* 풀이 화면 */

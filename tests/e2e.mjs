@@ -181,7 +181,7 @@ try {
   await page.locator(".mascot-img").waitFor();
   await must("1일째");
   await must("분야별 운세");
-  await must("오늘 기록");
+  await must("이번 주·자세히");
   const trend = page.locator(".today-trend");
   if (await trend.evaluate((node) => node.open)) errors.push("간단히 화면의 주간 비교가 처음부터 펼쳐져 있음");
   await trend.locator("summary").click();
@@ -192,8 +192,8 @@ try {
     !!(hero.querySelector(".guide").compareDocumentPosition(hero.querySelector(".today-trend")) & Node.DOCUMENT_POSITION_FOLLOWING))))
     errors.push("오늘의 실천 내용보다 주간 비교가 먼저 표시됨");
   await trend.locator("summary").click();
-  await page.locator(".nav-strip").getByRole("button", { name: "오늘 기록" }).click();
-  await page.getByRole("dialog", { name: "오늘 기록" }).getByRole("button", { name: "좋았어요" }).waitFor();
+  await page.getByRole("button", { name: "이번 주·자세히" }).click();
+  await page.getByRole("dialog", { name: "더 보기" }).getByRole("button", { name: "좋았어요" }).waitFor();
   await page.locator(".diary-month-fold summary").click();
   await must("기록 달력으로 보기");
   await page.getByRole("button", { name: "이전 달" }).click();
@@ -214,8 +214,8 @@ try {
   if (todayDot !== 0) errors.push("보고 있는 오늘 메뉴에 점이 붙음");
   await page.locator("#tabs").screenshot({ path: `${shots}/2-tab-dot.png` });
   const menuColumns = await page.locator(".nav-strip").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
-  if (menuColumns !== 2) errors.push(`바로 가기 메뉴가 두 줄 배치(큰 칸 하나 + 작은 칸 둘)가 아님: ${menuColumns}`);
-  if ((await page.locator(".nav-strip button").count()) !== 3) errors.push("바로 가기 메뉴가 세 칸이 아님");
+  if (menuColumns !== 2) errors.push(`바로 가기 메뉴가 두 칸 반반 배치가 아님: ${menuColumns}`);
+  if ((await page.locator(".nav-strip button").count()) !== 2) errors.push("바로 가기 메뉴가 두 칸이 아님");
   const tabsWidth = await page.locator("#tabs").evaluate((node) => node.getBoundingClientRect().width);
   const tabsSize = await page.locator("#tabs").evaluate((node) => ({
     height: node.getBoundingClientRect().height,

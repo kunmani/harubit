@@ -396,3 +396,14 @@ span.map-cell { display: flex; align-items: center; justify-content: center; cur
 }
 :root[data-size="xlarge"] .nav-strip > :last-child:nth-child(odd) { grid-column: auto; }
 :root[data-size="xlarge"] .nav-chip { background-image: none; box-shadow: none; }
+
+/* 오늘 탭 바로 가기: 두 버튼을 한 줄에 반반. 하나만 있으면 가로로 꽉 채운다. */
+.nav-strip.duo > :first-child { grid-column: auto; flex-direction: column; justify-content: flex-start; gap: 0.2rem; padding: 0.55rem 0.2rem; text-align: center; min-height: 3.6rem; }
+.nav-strip.duo > :first-child > span:last-child { align-items: center; }
+.nav-strip.duo > :first-child .icon { width: 1.2rem; height: 1.2rem; }
+.nav-strip.duo > :first-child b { font-size: min(0.9rem, 4vw); }
+.nav-strip.duo > :first-child small { font-size: min(0.72rem, 3.4vw); }
+.nav-strip.duo > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.nav-strip.duo .nav-chip:nth-child(2) { --t: #3b78e7; }
+.nav-strip.duo .nav-chip:nth-child(2) .icon { color: #3b78e7; }
+@media (min-width: 760px) { .today-side .nav-strip.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } .today-side .nav-strip.duo .nav-chip { flex-direction: column; text-align: center; padding: 0.6rem 0.3rem; } .today-side .nav-strip.duo .nav-chip > span:last-child { align-items: center; } }
