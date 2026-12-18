@@ -154,7 +154,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
     const familyGroup = group("가족·백업",
       ...familyRows(edit),
       button("＋ 가족 추가", () => edit(null), "row add"),
-      row("archive", "백업·옮기기", state.lastBackup ? `최근: ${state.lastBackup}` : "한 번 저장해 주세요", ...backupBody(() => dispatchEvent(new Event("redraw")))));
+      row("archive", "백업·옮기기", state.lastBackup ? `최근 ${state.lastBackup.slice(5).replace("-", "/")}` : "한 번 저장해 주세요", ...backupBody(() => dispatchEvent(new Event("redraw")))));
     familyGroup[1].classList.add("settings-family");
 
     root.replaceChildren(
@@ -188,7 +188,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           button("다른 방법으로 공유", () => void shareApp(), "btn big secondary")),
         withMark(button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "row"), "spark"),
         row("graph", "앱 사용 기록", "", ...usageBody()),
-        row("info", "앱 정보·개인정보", __BUILT__.replace(/ \d+:\d+$/, ""), ...about())));
+        row("info", "앱 정보·개인정보", __BUILT__.replace(/(\d+)월 (\d+)일.*/, "$1/$2"), ...about())));
   };
   const edit = (id: string | null) => {
     root.replaceChildren(
