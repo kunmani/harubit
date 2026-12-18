@@ -26,3 +26,27 @@ export function todayLink(c: Chart): { element: string; text: string; match: boo
   }
   return { element: e, match: false, text: `오늘은 ${e} 기운이 들어오는 날이에요.` };
 }
+
+/** 기운마다 오늘 해 볼 수 있는 작은 행동 세 가지 (날짜에 따라 하나씩 돌아가며 보인다). */
+const FILL_ACTIONS: Record<string, string[]> = {
+  목: ["아침에 5분만 가볍게 몸 풀기", "화분이나 나무를 잠깐 바라보며 물 주기", "오늘 새로 해 볼 작은 일 하나 적어 보기"],
+  화: ["먼저 한 사람에게 밝게 안부 인사하기", "낮에 10분 햇볕을 쬐며 걷기", "좋아하는 노래를 크게 한 곡 듣기"],
+  토: ["식사 시간을 정해 두고 지키기", "미뤄 둔 일 하나를 끝까지 마치기", "방이나 책상 한 곳만 정리하기"],
+  금: ["안 쓰는 물건 세 개 비우기", "오늘 가장 중요한 일 한 가지만 정하기", "천천히 깊게 숨을 다섯 번 쉬기"],
+  수: ["따뜻한 물 한 잔 천천히 마시기", "눈을 감고 5분 쉬기", "머릿속 생각을 세 줄만 적어 보기"],
+};
+
+/** 오늘 채워 볼 기운과 행동. 빈 기운이 있으면 그중에서, 없으면 가장 조용한 기운에서 고르고, 고르게 있으면 null. */
+export function fillPlan(c: Chart, seed: number): { element: string; action: string; more: string[] } | null {
+  const items = c.ohaeng_balance.items;
+  const min = Math.min(...items.map((i) => i.count));
+  const max = Math.max(...items.map((i) => i.count));
+  if (min === max) return null;
+  const low = items.filter((i) => i.count === min).map((i) => i.element);
+  const today = todayElement(c);
+  const element = today && low.includes(today) ? today : low[seed % low.length];
+  const list = FILL_ACTIONS[element];
+  if (!list) return null;
+  const k = seed % list.length;
+  return { element, action: list[k], more: list.filter((_, i) => i !== k) };
+}

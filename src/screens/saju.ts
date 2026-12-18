@@ -4,6 +4,7 @@ import { GROUPS } from "../glossary";
 import { elementBars, elementRadar } from "../graphics";
 import { todayLink } from "../ohaeng";
 import { luckyOf } from "../lucky";
+import { fillCard } from "./fill";
 import { card, h } from "../ui";
 
 const HAPCHUNG: Record<string, string> = {
@@ -185,6 +186,7 @@ export function sajuView(c: Chart): HTMLElement[] {
         h("summary", {}, `${p.title} · ${p.meaning}`),
         ...mergeSame(p.items).map((i) => h("p", {}, h("b", {}, `${i.label} · ${i.term}: `), i.text))))),
     ohaengCard(c),
+    ...[fillCard(c)].filter((n): n is HTMLElement => !!n),
     card("글자끼리의 관계 (합·충)", ...(relations.length
       ? relations.map((r) => h("p", {}, h("b", {}, `${r.members} ${r.kind.hangul}: `), HAPCHUNG[r.kind.hangul] ?? "특별히 눈여겨보는 짝이에요."))
       : [h("p", {}, "눈에 띄는 합이나 충이 없어요.")])),

@@ -21,6 +21,7 @@ import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
 import { reportYear } from "./newyear";
 import { openReading } from "./reading";
 import { todayLink } from "../ohaeng";
+import { fillCard } from "./fill";
 import { advice, extraCards, hoursCard, luckyCard, weekCard, type Lunar } from "./today-detail";
 import { button, card, choices, FOCUS, h, settingsLink, sheet, toast, whoPicker, talkButtons } from "../ui";
 
@@ -291,6 +292,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     weekCard(days, i),
     hoursCard(chart.hours),
     ...(todayLink(chart)?.match ? [card("오늘의 기운", h("p", { class: "today-link" }, todayLink(chart)!.text))] : []),
+    ...[fillCard(chart)].filter((n): n is HTMLElement => !!n),
     ...[luckyCard(chart.yong)].filter((n): n is HTMLElement => !!n),
     ...areaCards(t.areas, t.advanced.areas),
     whyScore(t.advanced.factors, score),
