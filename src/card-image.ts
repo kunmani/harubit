@@ -1,6 +1,7 @@
 /** 오늘의 운세를 그림 한 장(1080×1350)으로 만들어 보낸다. */
 import { CAUTION_MIN, GOOD_MIN, GREAT_MIN, NEUTRAL_MIN } from "./grade";
 import { drawLife, type Decade } from "./life-draw";
+import { TINT } from "./graphics";
 import { gemStar } from "./paint";
 import { toast } from "./ui";
 
@@ -372,3 +373,67 @@ export const sendDiscoveryCard = (d: DiscoveryData) => deliver(async () => {
   return toBlob(canvas);
 }, "내일빛-나알아보기.png");
 
+
+export type ElementCardData = {
+  profileName: string; title: string; sentence: string; nature: string; help: string;
+  items: { element: string; count: number }[]; mascotImage: string; mascotName: string;
+};
+
+/** 다섯 기운을 오각형으로 그린다. 위에서부터 목·화·토·금·수. */
+function drawRadar(ctx: CanvasRenderingContext2D, items: { element: string; count: number }[], cx: number, cy: number, R: number): void {
+  const order = ["목", "화", "토", "금", "수"];
+  const keys: Record<string, string> = { 목: "wood", 화: "fire", 토: "earth", 금: "metal", 수: "water" };
+  const countOf = (e: string) => items.find((i) => i.element === e)?.count ?? 0;
+  const scale = Math.max(3, ...items.map((i) => i.count));
+  const at = (i: number, r: number): [number, number] => {
+    const a = (-90 + i * 72) * (Math.PI / 180);
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  };
+  const path = (r: (i: number) => number) => {
+    ctx.beginPath();
+    order.forEach((_, i) => { const [x, y] = at(i, r(i)); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.closePath();
+  };
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#ffffffcc";
+  for (const f of [1 / 3, 2 / 3, 1]) { path(() => R * f); ctx.stroke(); }
+  path((i) => (R * countOf(order[i])) / scale);
+  ctx.fillStyle = "rgba(91,63,224,0.25)";
+  ctx.fill();
+  ctx.strokeStyle = ACCENT;
+  ctx.lineWidth = 5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  order.forEach((e, i) => {
+    const [x, y] = at(i, (R * countOf(e)) / scale);
+    ctx.beginPath();
+    ctx.arc(x, y, 11, 0, Math.PI * 2);
+    ctx.fillStyle = TINT[keys[e]];
+    ctx.fill();
+    const [lx, ly] = at(i, R + 46);
+    ctx.font = '800 34px "Pretendard Variable", sans-serif';
+    ctx.fillStyle = INK;
+    ctx.fillText(`${e} ${countOf(e)}`, lx, ly);
+  });
+  ctx.textBaseline = "alphabetic";
+}
+
+export const sendElementCard = (d: ElementCardData) => deliver(async () => {
+  const { canvas, ctx, text, paragraph, fit } = await poster();
+  text(`${d.profileName}님의 기운 카드`, 150, 48, ACCENT);
+  text(d.title, 245, 76);
+  const mascot = await loadImage(d.mascotImage);
+  drawRound(ctx, mascot, 90, 360, 380);
+  ctx.font = '700 36px "Pretendard Variable", sans-serif';
+  ctx.fillStyle = SUB;
+  ctx.textAlign = "center";
+  ctx.fillText(d.mascotName, 280, 800);
+  drawRadar(ctx, d.items, 780, 560, 165);
+  ctx.textAlign = "center";
+  const next = paragraph(d.sentence, 920, 44, ACCENT);
+  fit([d.nature, d.help].filter(Boolean), next + 10, 1225, 40, 14);
+  text("나의 기운은? · 내일빛", 1290, 34, SUB, 600);
+  return toBlob(canvas);
+}, "내일빛-기운카드.png");

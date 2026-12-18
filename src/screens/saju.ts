@@ -2,10 +2,14 @@
 import type { Chart } from "../chart";
 import { GROUPS } from "../glossary";
 import { elementBars, elementRadar } from "../graphics";
-import { ELEMENT_MEANING, todayLink } from "../ohaeng";
+import { ELEMENT_MEANING, ohaengSentence, todayLink } from "../ohaeng";
+import { mascotFor } from "../character";
+import { sendElementCard } from "../card-image";
+import { withIcon } from "../icons";
+import { activeProfile } from "../store";
 import { luckyOf } from "../lucky";
 import { fillCard } from "./fill";
-import { card, h } from "../ui";
+import { button, card, h } from "../ui";
 
 const HAPCHUNG: Record<string, string> = {
   천간합: "겉으로 드러나는 기운이 서로 손잡는 자리예요.", 합: "서로 끌려 어울리는 자리예요.", 반합: "절반쯤 뜻이 모이는 자리예요.", 육합: "짝처럼 잘 어울리는 자리예요.", 삼합: "셋이 힘을 모으는 자리예요.",
@@ -78,13 +82,7 @@ function ohaengGuide(): HTMLElement {
 
 /** 카드 맨 위 한 줄 요약 */
 function ohaengSummary(items: { element: string; count: number }[]): HTMLElement {
-  const min = Math.min(...items.map((i) => i.count));
-  const max = Math.max(...items.map((i) => i.count));
-  if (min === max) return h("p", {}, h("b", {}, "다섯 기운이 고르게 있는 사주예요."));
-  const strong = items.filter((i) => i.count === max).map((i) => i.element).join("·");
-  const low = items.filter((i) => i.count === min).map((i) => i.element).join("·");
-  const has = (w: string) => (w.charCodeAt(w.length - 1) - 0xac00) % 28 !== 0;
-  return h("p", {}, h("b", {}, `${strong}${has(strong) ? "이" : "가"} 든든하고, ${low}${has(low) ? "은" : "는"} ${min === 0 ? "채워 가는" : "조용한"} 사주예요.`));
+  return h("p", {}, h("b", {}, ohaengSentence(items)));
 }
 
 /** 다섯 기운의 균형: 없는 기운은 「채워 가는 기운」으로, 센 말 없이 부드럽게 */
@@ -142,6 +140,33 @@ function summaryCard(c: Chart): HTMLElement {
     lucky ? line(`힘이 되는 기운(${c.yong}):`, `색은 ${lucky.color}, 방향은 ${lucky.direction}. ${lucky.habit}도 좋아요.`) : null);
 }
 
+/** 일간(태어난 날 첫 글자)을 한마디 별명으로 */
+const STEM_NICK: Record<string, string> = {
+  갑: "큰 나무", 을: "풀꽃", 병: "햇살", 정: "촛불", 무: "큰 산", 기: "너른 밭", 경: "무쇠", 신: "보석", 임: "큰 강", 계: "봄비",
+};
+
+/** 내 기운을 캐릭터와 한 장으로 — 눌러서 그림으로 보낸다. */
+function elementCard(c: Chart): HTMLElement {
+  const stem = c.pillars.day!.hangul[0];
+  const mascot = mascotFor(c.pillars.day!.hangul);
+  const name = activeProfile()?.name ?? "나";
+  const title = `${STEM_NICK[stem] ?? "나"} 같은 사람`;
+  const sentence = ohaengSentence(c.ohaeng_balance.items);
+  const lucky = luckyOf(c.yong);
+  const img = h("img", { src: mascot.image, alt: "", class: "mytype-img" });
+  img.setAttribute("aria-hidden", "true");
+  return card("나의 기운 카드",
+    h("div", { class: "mytype" }, img,
+      h("p", { class: "mytype-title" }, title),
+      h("p", {}, sentence),
+      h("p", { class: "note" }, `${mascot.name} · ${mascot.tagline}`)),
+    withIcon(button("그림으로 보내기", () => void sendElementCard({
+      profileName: name, title, sentence, nature: NATURE[stem] ?? "",
+      help: lucky ? `힘이 되는 기운은 ${c.yong}. ${lucky.habit}도 좋아요.` : "",
+      items: c.ohaeng_balance.items, mascotImage: mascot.image, mascotName: mascot.name,
+    }), "btn big secondary"), "spark"));
+}
+
 /** 10년마다 운이 바뀌는 나이. 지금 지나는 시기는 색으로 보인다. */
 function ageStrip(c: Chart): HTMLElement | null {
   const decades = c.life_graph;
@@ -171,6 +196,7 @@ export function sajuView(c: Chart): HTMLElement[] {
       h("p", { class: "note" }, `양력 ${c.input.solar.slice(0, 10)} · 음력 ${c.input.lunar}`),
       ageStrip(c)),
     summaryCard(c),
+    elementCard(c),
     card("나는 어떤 사람",
       h("details", {}, h("summary", {}, "옛 사주 말로 자세히 보기"), h("p", {}, c.readings.ilgan))),
     card("기둥마다의 뜻", ...c.readings.pillar_notes.map((p) =>

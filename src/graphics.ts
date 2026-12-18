@@ -3,7 +3,7 @@ import { band } from "./facts";
 import { BAND_COLOR, ringPaint, swatch } from "./paint";
 import { h } from "./ui";
 
-const TINT: Record<string, string> = { wood: "#22b573", fire: "#f2644f", earth: "#e8a317", metal: "#9aa3b8", water: "#3b8ef0" };
+export const TINT: Record<string, string> = { wood: "#22b573", fire: "#f2644f", earth: "#e8a317", metal: "#9aa3b8", water: "#3b8ef0" };
 
 /** grow: 화면이 열릴 때 고리가 차오른다. */
 export function scoreRing(score: number, grow = false): HTMLElement {

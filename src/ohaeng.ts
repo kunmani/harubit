@@ -79,3 +79,14 @@ export function matchFill(counts: Record<string, number>[], names: [string, stri
   }
   return lines;
 }
+
+/** 「토가 든든하고, 금은 채워 가는 사주예요.」처럼 내 기운 모양을 한 문장으로 */
+export function ohaengSentence(items: { element: string; count: number }[]): string {
+  const min = Math.min(...items.map((i) => i.count));
+  const max = Math.max(...items.map((i) => i.count));
+  if (min === max) return "다섯 기운이 고르게 있는 사주예요.";
+  const strong = items.filter((i) => i.count === max).map((i) => i.element).join("·");
+  const low = items.filter((i) => i.count === min).map((i) => i.element).join("·");
+  const has = (w: string) => (w.charCodeAt(w.length - 1) - 0xac00) % 28 !== 0;
+  return `${strong}${has(strong) ? "이" : "가"} 든든하고, ${low}${has(low) ? "은" : "는"} ${min === 0 ? "채워 가는" : "조용한"} 사주예요.`;
+}
