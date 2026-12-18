@@ -43,18 +43,17 @@ export function luckyCard(element: string): HTMLElement | null {
     advice(`${l.habit}도 좋아요.`));
 }
 
-/** 어제부터 일주일 — 날짜를 누르면 그날 한 줄이 바뀐다. */
-export function weekCard(days: DayRow[], i: number): HTMLElement {
-  const first = Math.max(0, i - 1);
+/** 이번 주(월~일) — 날짜를 누르면 그날 한 줄이 바뀐다. 운세 탭의 「이번 주」와 같은 날들이다. */
+export function weekCard(days: DayRow[], today: string): HTMLElement {
+  const i = Math.max(0, days.findIndex((d) => d.date === today));
   const line = h("p", { class: "week-line" });
   line.setAttribute("aria-live", "polite");
   const picks: HTMLButtonElement[] = [];
   const select = (k: number) => {
-    picks.forEach((b, n) => b.setAttribute("aria-pressed", String(first + n === k)));
+    picks.forEach((b, n) => b.setAttribute("aria-pressed", String(n === k)));
     line.replaceChildren(h("b", {}, `${monthDay(days[k].date)} ${softLevel(days[k].score)} · `), days[k].summary);
   };
-  days.slice(first, first + 7).forEach((d, n) => {
-    const k = first + n;
+  days.forEach((d, k) => {
     const label = k === i - 1 ? "어제" : k === i ? "오늘" : k === i + 1 ? "내일" : d.weekday;
     const b = button("", () => select(k), `day ${band(d.score)}${k === i ? " today" : ""}`);
     const mark = h("span", { class: "points" }, String(d.score));
@@ -63,7 +62,7 @@ export function weekCard(days: DayRow[], i: number): HTMLElement {
     picks.push(b);
   });
   select(i);
-  return card("어제부터 일주일", h("div", { class: "strip" }, ...picks), line);
+  return card("월요일부터 일요일까지", h("div", { class: "strip" }, ...picks), line);
 }
 
 /** 더 자세히 보기에서만: 오늘의 달력, 앞으로의 좋은 날, 가족 */

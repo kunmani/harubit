@@ -1,5 +1,6 @@
 import { call } from "./engine";
-import { dayLine, decadeReading, homeReading, softLevel } from "./text";
+import { headline } from "./headline";
+import { decadeReading, homeReading, softLevel } from "./text";
 import { localDate, state, type Profile } from "./store";
 
 export type Area = { key: string; label: string; shipsin: string; summary: string; advice: string; caution: string };
@@ -17,7 +18,7 @@ export type Period = {
   advanced: { score: number; level: string; factors: Factor[]; areas: { key: string; score: number }[] };
 };
 type Rating = { grade: string; tone_label: string; score: number };
-export type DayRow = Rating & { date: string; weekday: string; summary: string; purposes: Record<string, Rating> };
+export type DayRow = Rating & { date: string; weekday: string; summary: string; shipsin: string; purposes: Record<string, Rating> };
 export type Chart = {
   disclaimer: string;
   turns: Record<string, number>;
@@ -58,7 +59,8 @@ function homely(chart: Chart): Chart {
   // 「10년마다 바뀌는 흐름」은 인생 그래프와 같은 시기·같은 기운으로 풀이한다.
   chart.life_un.daewoon_story = chart.life_graph.map((d) => ({ age_label: `${d.age}~${d.age + 9}세`, shipsin: d.shipsin, ...decadeReading(d.shipsin) }));
   for (const day of [...chart.week_un.days, ...chart.month_calendar.days]) {
-    day.summary = dayLine(day.score, day.date);
+    // 어느 화면에서든 같은 날은 오늘 화면의 제목과 같은 한 줄을 쓴다.
+    day.summary = headline(day.shipsin, day.score, day.date).title;
     for (const rating of [day, ...Object.values(day.purposes ?? {})]) {
       rating.tone_label = softLevel(rating.score);
     }

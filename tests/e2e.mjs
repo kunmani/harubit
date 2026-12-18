@@ -329,13 +329,13 @@ try {
   await must("누구나 시작하는 점수");
   await totalSheet.getByRole("button", { name: "닫기" }).click();
   await page.getByRole("button", { name: "이번 주 흐름" }).click();
-  await must("어제부터 일주일");
+  await must("월요일부터 일요일까지");
   await must("앞으로 30일 좋은 날 3일");
   const firstSheet = page.locator(".sheet[open]").last();
   await firstSheet.evaluate((node) => { node.scrollTop = 300; });
   await firstSheet.getByRole("button", { name: "닫기" }).click();
   await page.getByRole("button", { name: "이번 주 흐름" }).click();
-  await must("어제부터 일주일");
+  await must("월요일부터 일요일까지");
   if (await page.locator(".sheet[open]").last().evaluate((node) => node.scrollTop) !== 0)
     errors.push("새 아래 창이 위에서 열리지 않음");
   const inWeek = await page.locator(".day.today .points").innerText();
@@ -419,7 +419,7 @@ try {
     node.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [move], changedTouches: [move] }));
     node.dispatchEvent(new TouchEvent("touchend", { bubbles: true, cancelable: true, changedTouches: [move] }));
   });
-  await must("재미 운세");
+  await page.getByRole("heading", { name: "재미", exact: true }).waitFor();
   await tab("나");
   await must("순자님의 캐릭터");
   const faceAfterSwipe = page.getByRole("button", { name: "얼굴로 알아보기" });

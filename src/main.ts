@@ -27,11 +27,11 @@ import { countVisits } from "./visit";
 
 const ROUTES = {
   today: { label: "오늘", title: "오늘의 운세", render: renderToday },
-  reading: { label: "운세", title: "운세 풀이", render: renderReading },
+  reading: { label: "운세", title: "운세", render: renderReading },
   calendar: { label: "좋은 날", title: "좋은 날", render: renderCalendar },
-  me: { label: "관상·손금", title: "관상·손금", render: renderMe },
-  fun: { label: "재미", title: "재미 운세", render: renderFun },
-  family: { label: "가족", title: "우리 가족", render: renderFamily },
+  me: { label: "관상·손금", title: "관상 손금", render: renderMe },
+  fun: { label: "재미", title: "재미", render: renderFun },
+  family: { label: "가족", title: "가족", render: renderFamily },
   settings: { label: "설정", title: "설정", render: renderSettings },
 };
 type Route = keyof typeof ROUTES;

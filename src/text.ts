@@ -252,20 +252,6 @@ export function homeReading(key: string, shipsin: string, score: number | null, 
   };
 }
 
-const DAY_LINES: Record<Band, string[]> = {
-  good: ["하고 싶던 일을 해 보기 좋아요", "미뤄 둔 연락을 하기 좋아요", "가벼운 나들이가 잘 어울려요", "새로운 것을 하나 시작해 보세요",
-    "가족과 약속을 잡기 좋아요", "마음먹은 일을 말해 보기 좋아요", "반가운 사람을 만나 보세요", "살림을 새롭게 꾸며 보기 좋아요"],
-  mid: ["평소 걸음으로 지내면 편안해요", "서랍 하나 정리하기 좋아요", "익숙한 산책길이 잘 맞아요", "따뜻한 차 한 잔과 쉬어 가세요",
-    "하던 일을 차분히 이어 가세요", "안부 전화 한 통이 좋아요", "장보기 전에 목록을 적어 보세요", "좋아하는 노래를 들어 보세요"],
-  care: ["약속은 한 가지만 잡으세요", "따뜻하게 입고 일찍 쉬세요", "큰 결정은 하루 미뤄 보세요", "천천히 움직이면 마음이 편해요",
-    "말하기 전에 한 번 더 헤아려 보세요", "무거운 일은 나눠서 하세요", "계단과 길에서는 발밑을 살피세요", "조용히 몸을 돌보기 좋아요"],
-};
-/** 날짜마다 돌아가며 고르므로 이어지는 날에 같은 문장이 되풀이되지 않는다. */
-export const dayLine = (score: number, date: string): string => {
-  const lines = DAY_LINES[bandOf(score)];
-  return lines[Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400000) % lines.length];
-};
-
 /** 「왜 이 점수일까」 — 계산 근거 이름을 쉬운 말로. */
 export const FACTOR_NAMES: Record<string, string> = {
   "기본 점수": "누구나 시작하는 점수", "천간 기운": "겉으로 오는 기운", "지지 기운": "바탕에 깔린 기운",

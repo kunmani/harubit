@@ -316,7 +316,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
       self.disabled = true;
       void extraCards(days, moons, i, profile).then((extra) => {
         self.disabled = false;
-        sheet("이번 주 흐름", weekCard(days, i), purposeCard, ...extra);
+        sheet("이번 주 흐름", weekCard(week, t.date), purposeCard, ...extra);
       }).catch((error) => {
         self.disabled = false;
         toast((error as Error).message);
