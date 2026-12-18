@@ -60,18 +60,6 @@
 .diary-day.mood-soso { background: var(--brand-soft); color: var(--brand); }
 .diary-note { min-height: 2.5em; margin: 0.65rem 0 0; padding: 0.55rem 0.7rem; border-radius: var(--r-s); background: var(--soft); font-size: 0.75rem; line-height: 1.4; }
 
-/* 화면별 색감 — 구조와 기본 조작법은 같게 유지한다. */
-#app[data-route="today"], #app[data-route="settings"], #app[data-route="calendar"] { --route-brand: #5b3fe0; --route-brand-soft: #eeeaff; --route-dark-brand: #a996ff; --route-dark-brand-soft: #2b2647; }
-#app[data-route="reading"] { --route-brand: #3f61d8; --route-brand-soft: #e9efff; --route-dark-brand: #91adff; --route-dark-brand-soft: #263458; }
-#app[data-route="me"] { --route-brand: #247b6a; --route-brand-soft: #e3f5ee; --route-dark-brand: #6ed7bf; --route-dark-brand-soft: #183c35; }
-#app[data-route="fun"] { --route-brand: #a3408b; --route-brand-soft: #f9e7f4; --route-dark-brand: #efa4df; --route-dark-brand-soft: #49233f; }
-#app[data-route="family"] { --route-brand: #b65f28; --route-brand-soft: #fff0e4; --route-dark-brand: #ffb17f; --route-dark-brand-soft: #492d20; }
-#app[data-route]:not([data-route=""]) { --brand: var(--route-brand); --brand-soft: var(--route-brand-soft); }
-:root[data-theme="dark"] #app[data-route]:not([data-route=""]) { --brand: var(--route-dark-brand); --brand-soft: var(--route-dark-brand-soft); }
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="auto"] #app[data-route]:not([data-route=""]) { --brand: var(--route-dark-brand); --brand-soft: var(--route-dark-brand-soft); }
-}
-
 @media (min-width: 760px) {
   #app { max-width: 42rem; }
   #tabs { max-width: 42rem; }
