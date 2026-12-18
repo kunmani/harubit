@@ -6,6 +6,9 @@
 .sheet-body h2:focus { outline: none; }
 .sheet-body::before { content: ""; display: block; width: 2.8rem; height: 0.3rem; border-radius: 99px; background: var(--line); margin: 0 auto 1rem; }
 .sheet .kakao { margin: 0; }
+/* 팝업 안의 카드는 한 겹 더 두르지 않고 팝업 바탕 위에 바로 놓는다(안쪽 여백 이중 방지). */
+.sheet-body > .card { background: none; box-shadow: none; padding: 0; }
+.sheet-body > .note { padding: 0; }
 /* 팝업 아래쪽에 내용이 더 있을 때만 보이는 안내 */
 .sheet-edge { position: sticky; bottom: 0; height: 0; overflow: visible; pointer-events: none; }
 .sheet-edge::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4.2rem; background: linear-gradient(to top, var(--card) 25%, transparent); pointer-events: none; opacity: 1; }

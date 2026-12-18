@@ -41,6 +41,12 @@ export function sheet(title: string, ...children: Child[]): () => void {
   }
   box.append(h("div", { class: "sheet-body" }, h("h2", {}, title), ...children.filter((c): c is Node | string => typeof c === "string" || !!c), button("닫기", close, "btn big outline")));
   box.setAttribute("aria-label", title);
+  // 카드 제목이 팝업 제목과 같은 말이면(첫 낱말 또는 끝 낱말이 같을 때) 한 번만 보이게 감춘다.
+  const words = title.split(/\s+/);
+  box.querySelectorAll<HTMLElement>(".sheet-body > .card > h2:first-child").forEach((t) => {
+    const w = (t.textContent ?? "").trim().split(/\s+/);
+    if (w[0] === words[0] || w.at(-1) === words.at(-1)) t.hidden = true;
+  });
   const heading = box.querySelector<HTMLElement>(".sheet-body h2")!;
   heading.tabIndex = -1;
   box.onclick = (e) => { if (e.target === box) close(); };
