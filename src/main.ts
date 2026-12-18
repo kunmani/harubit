@@ -149,7 +149,6 @@ async function show(): Promise<void> {
   // 좋은 날은 운세에서 이어지는 화면이라 「운세」를 켜 둔다.
   renderTabs(tabs, route, page as TabKey);
   app.replaceChildren(heading, skeleton());
-  for (const name of ["--sky", "--sky-amount", "--sky-length"]) document.documentElement.style.removeProperty(name);
   try {
     const nodes = await render();
     if (mine !== turn) return;

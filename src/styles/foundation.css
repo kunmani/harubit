@@ -238,7 +238,7 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 :root[data-theme="dark"] { --area-ink: #a994ff; }
 @media (prefers-color-scheme: dark) { :root[data-theme="auto"] { --area-ink: #a994ff; } }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
-  body { background: linear-gradient(180deg, color-mix(in srgb, var(--sky, var(--brand)) var(--sky-amount, 10%), transparent) 0, transparent var(--sky-length, 20rem)) no-repeat; }
+  body { background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 10%, transparent) 0, transparent 20rem) no-repeat; }
   .card { box-shadow: var(--shadow); }
 }
 .card h2 { font-weight: 800; letter-spacing: -0.035em; }
