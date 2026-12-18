@@ -294,7 +294,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
       const meter = h("span", { class: "meter" }, h("i", {}));
       (meter.firstChild as HTMLElement).style.width = `${s}%`;
       return h("span", { class: `area-mini ${band(s)}` }, h("span", { class: "area-mini-line" }, h("b", {}, a.label), h("em", {}, String(s))), meter);
-    })));
+    })),
+    h("span", { class: "note" }, "오늘 점수에서 분야마다 더하고 뺀 점수예요."));
 
   // 더 알아볼 것은 목록 세 묶음으로. 누르면 아래에서 창이 올라온다.
   const row = (mark: IconName, title: string, hint: string, go: (self: HTMLButtonElement) => void): HTMLButtonElement => {
