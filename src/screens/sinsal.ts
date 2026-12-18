@@ -1,5 +1,5 @@
 /** 내 사주 — 신살 카드: 무엇인지, 내게 해당하는지, 왜 해당하는지, 어떻게 쓰면 좋은지. */
-import type { Chart, SinsalNow, SinsalRow } from "../chart";
+import type { Chart, RelationRow, SinsalNow, SinsalRow } from "../chart";
 import { card, h } from "../ui";
 
 const TONE: Record<SinsalRow["tone"], { title: string; short: string; lead: string }> = {
@@ -81,6 +81,30 @@ function item(r: SinsalRow): HTMLElement {
     h("p", {}, h("b", {}, "이렇게 쓰면 좋아요 "), r.tip));
 }
 
+/** 글자끼리의 관계(합·충·형·파·해): 어느 글자끼리 그런지와 그렇게 보는 이유 */
+const REL_TONE: Record<RelationRow["tone"], string> = { help: "어울림", both: "변화", care: "살핌" };
+export function relationCard(c: Chart): HTMLElement {
+  const rows = c.relations;
+  const intro = h("p", {}, "합·충·형·파·해는 사주의 글자끼리 서로 어떻게 만나는지를 보는 옛 방식이에요. 끌려서 어울리면 ‘합’, 마주 보며 부딪히면 ‘충’처럼 이름을 붙여요. 좋고 나쁨이 아니라 서로 주고받는 기운의 모양이에요.");
+  if (!rows.length) return card("글자끼리의 관계 (합·충)", intro, h("p", {}, "내 사주에는 눈에 띄는 합이나 충이 없어요. 글자들이 각자 조용히 자리를 지키는 모양이에요."));
+  return card("글자끼리의 관계 (합·충)", intro,
+    h("p", {}, h("b", {}, `내 사주에서 ${rows.length}가지를 찾았어요.`)),
+    ...rows.map((r) => h("details", { class: `sinsal-item ${r.tone}` },
+      h("summary", {}, h("span", { class: `sinsal-chip ${r.tone}` }, REL_TONE[r.tone]), h("b", {}, ` ${r.kind}`), h("span", { class: "sinsal-nick" }, ` · ${r.nick}`)),
+      h("p", {}, h("b", {}, "어느 글자끼리? "), r.where),
+      h("p", {}, r.meaning),
+      h("div", { class: "sinsal-why" }, h("p", {}, h("b", {}, "왜 그렇게 보나요?")), ...r.why.map((line) => h("p", {}, line))),
+      h("p", {}, h("b", {}, "이렇게 쓰면 좋아요 "), r.tip))),
+    h("p", { class: "note" }, "글자가 같은 자리에서 여러 번 만나면 한 가지 관계로 묶이지 않고 각각 따로 나올 수 있어요. 시간을 모르면 시주 글자는 빠져요."));
+}
+
+/** 내게 없는 것까지 모든 신살 이름을 뜻과 함께 */
+function dictionary(c: Chart): HTMLElement {
+  return h("details", { class: "sinsal-dict" },
+    h("summary", {}, "신살 이름 전체 보기 (28가지)"),
+    ...c.sinsal_dict.map((d) => h("p", {}, h("span", { class: `sinsal-chip ${d.tone}` }, TONE[d.tone].short), h("b", {}, ` ${d.hangul}(${d.hanja})`), ` · ${d.nick}. ${d.desc}`)));
+}
+
 export function sinsalCard(c: Chart): HTMLElement {
   const rows = c.sinsal;
   const count = (t: SinsalRow["tone"]) => rows.filter((r) => r.tone === t).length;
@@ -91,7 +115,7 @@ export function sinsalCard(c: Chart): HTMLElement {
   if (!rows.length) {
     return card("신살 (옛 이름으로 본 특징)", intro,
       h("p", {}, "내 사주에서는 눈에 띄는 신살이 나오지 않았어요. 없다고 부족한 것이 아니라, 옛 이름이 붙을 만한 특별한 글자 짝이 없다는 뜻이에요."),
-      famousTable(rows), nowBlock(c), missing);
+      famousTable(rows), nowBlock(c), dictionary(c), missing);
   }
   const groups = ORDER.filter((t) => count(t) > 0).map((t) =>
     h("div", { class: "sinsal-group" },
@@ -101,6 +125,6 @@ export function sinsalCard(c: Chart): HTMLElement {
   return card("신살 (옛 이름으로 본 특징)", intro,
     h("p", {}, h("b", {}, `내 사주에서 ${rows.length}개를 찾았어요. `),
       `도움 쪽 ${count("help")}개 · 힘과 주의가 함께 ${count("both")}개 · 살펴 두면 좋은 쪽 ${count("care")}개`),
-    whereTable(c, rows), ...groups, famousTable(rows), nowBlock(c), missing,
+    whereTable(c, rows), ...groups, famousTable(rows), nowBlock(c), dictionary(c), missing,
     h("p", { class: "note" }, "이름이 무섭게 들려도 겁먹을 필요는 없어요. 같은 이름이라도 사람마다 쓰임이 달라서, 하나씩 눌러 ‘왜 해당되는지’와 ‘잘 쓰는 법’을 확인해 보세요."));
 }

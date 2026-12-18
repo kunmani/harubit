@@ -63,6 +63,24 @@ class SinsalTest(unittest.TestCase):
         self.assertIn("천을귀인", [i["hangul"] for i in now["year"]["items"]])
         self.assertNotIn("천을귀인", [i["hangul"] for i in now["month"]["items"]])
 
+    def test_relations_say_which_letters_and_why(self):
+        from fortune_core import hapchung_explain as H
+        # 묘(卯)와 유(酉)는 정반대 자리라 충
+        s = fake((G.SIN, J.YU), (G.SIN, J.MYO), (G.SIN, J.MYO), (G.IM, J.JIN))
+        for p in (s.year_pillar, s.month_pillar, s.day_pillar, s.hour_pillar):
+            p.cheon_gan  # 속성 확인
+        rows = H.relation_rows(s)
+        chung = [r for r in rows if r["kind"] == "충"]
+        self.assertTrue(chung)
+        self.assertIn("묘(卯)", chung[0]["where"])
+        self.assertIn("유(酉)", chung[0]["where"])
+        self.assertTrue(all(r["why"] and r["tip"] for r in rows))
+
+    def test_dictionary_lists_all_names_without_bok_sin(self):
+        names = [d["hangul"] for d in E.sinsal_dictionary()]
+        self.assertEqual(len(names), 28)
+        self.assertNotIn("복신", names)
+
 
 if __name__ == "__main__":
     unittest.main()

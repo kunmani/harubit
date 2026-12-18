@@ -37,6 +37,8 @@ export type Chart = {
   sinsal: SinsalRow[];
   sinsal_unchecked: string[];
   sinsal_now: Record<"year" | "month", { label: string; items: SinsalNow[] }>;
+  relations: RelationRow[];
+  sinsal_dict: { hangul: string; hanja: string; tone: "help" | "both" | "care"; nick: string; desc: string }[];
   hapchung: Record<"hap" | "chung_hyung", { kind: { hangul: string }; members: string }[]>;
   ohaeng_balance: { items: { element: string; count: number }[]; tips: string[] };
 };
@@ -106,3 +108,6 @@ export type SinsalRow = {
 
 /** 그해·그달에 들어오는 신살 */
 export type SinsalNow = { hangul: string; tone: SinsalRow["tone"]; nick: string; tip: string; natal: boolean; line: string };
+
+/** 합·충·형·파·해 한 줄 */
+export type RelationRow = { kind: string; tone: "help" | "both" | "care"; nick: string; meaning: string; tip: string; why: string[]; where: string };

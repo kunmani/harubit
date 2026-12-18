@@ -227,3 +227,16 @@ def sinsal_now(saju: Any, year_gj: Any, year: int, month_gj: Any, month: int, na
         "year": _incoming(saju, year_gj, f"{year}년", natal_names, True),
         "month": _incoming(saju, month_gj, f"{month}월", natal_names, False),
     }
+
+
+def sinsal_dictionary() -> list[dict[str, str]]:
+    """내게 없어도 볼 수 있는 신살 이름 사전."""
+    out = []
+    for sinsal in S.Sinsal:
+        if sinsal is S.Sinsal.BOK_SIN:
+            continue
+        tone, nick, _ = SINSAL_INFO[sinsal.hangul]
+        out.append({"hangul": sinsal.hangul, "hanja": sinsal.hanja, "tone": tone, "nick": nick, "desc": SINSAL_NOTE[sinsal.hangul]})
+    order = {"help": 0, "both": 1, "care": 2}
+    out.sort(key=lambda r: order[r["tone"]])
+    return out

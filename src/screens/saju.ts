@@ -9,13 +9,8 @@ import { withIcon } from "../icons";
 import { activeProfile } from "../store";
 import { luckyOf } from "../lucky";
 import { fillCard } from "./fill";
-import { sinsalCard } from "./sinsal";
+import { relationCard, sinsalCard } from "./sinsal";
 import { button, card, h } from "../ui";
-
-const HAPCHUNG: Record<string, string> = {
-  천간합: "겉으로 드러나는 기운이 서로 손잡는 자리예요.", 합: "서로 끌려 어울리는 자리예요.", 반합: "절반쯤 뜻이 모이는 자리예요.", 육합: "짝처럼 잘 어울리는 자리예요.", 삼합: "셋이 힘을 모으는 자리예요.",
-  충: "마주 보며 움직임과 변화가 생기기 쉬운 자리예요.", 형: "서로 맞춰 가는 조정이 필요한 자리예요.", 파: "한 번 더 살피면 좋은 자리예요.", 해: "서운함이 생기기 쉬워 말을 아끼면 좋은 자리예요.",
-};
 
 /** 태어난 날의 첫 글자(일간)로 본 타고난 모습 */
 const NATURE: Record<string, string> = {
@@ -190,7 +185,6 @@ export function sajuView(c: Chart): HTMLElement[] {
       h("strong", {}, p ? p.hanja : "—"),
       h("span", {}, p ? p.hangul : "모름"));
   });
-  const relations = [...c.hapchung.hap, ...c.hapchung.chung_hyung];
   return [
     card("내 만세력 (네 기둥)",
       h("div", { class: "pillars" }, ...pillars),
@@ -199,16 +193,14 @@ export function sajuView(c: Chart): HTMLElement[] {
     summaryCard(c),
     elementCard(c),
     card("나는 어떤 사람",
-      h("details", {}, h("summary", {}, "옛 사주 말로 자세히 보기"), h("p", {}, c.readings.ilgan))),
+      h("details", {}, h("summary", {}, "옛 사주 말로 자세히 보기"), h("p", {}, c.readings.ilgan), h("p", { class: "note" }, "모르는 말은 맨 아래 「용어 풀이」에서 찾아볼 수 있어요."))),
     card("기둥마다의 뜻", ...c.readings.pillar_notes.map((p) =>
       h("details", {},
         h("summary", {}, `${p.title} · ${p.meaning}`),
         ...mergeSame(p.items).map((i) => h("p", {}, h("b", {}, `${i.label} · ${i.term}: `), i.text))))),
     ohaengCard(c),
     ...[fillCard(c)].filter((n): n is HTMLElement => !!n),
-    card("글자끼리의 관계 (합·충)", ...(relations.length
-      ? relations.map((r) => h("p", {}, h("b", {}, `${r.members} ${r.kind.hangul}: `), HAPCHUNG[r.kind.hangul] ?? "특별히 눈여겨보는 짝이에요."))
-      : [h("p", {}, "눈에 띄는 합이나 충이 없어요.")])),
+    relationCard(c),
     sinsalCard(c),
     card("용어 풀이", ...GROUPS.map(([title, terms]) =>
       h("details", {},
