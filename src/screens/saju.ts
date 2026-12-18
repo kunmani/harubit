@@ -193,7 +193,7 @@ export function sajuView(c: Chart): HTMLElement[] {
     summaryCard(c),
     elementCard(c),
     card("나는 어떤 사람",
-      h("details", {}, h("summary", {}, "옛 사주 말로 자세히 보기"), h("p", {}, c.readings.ilgan), h("p", { class: "note" }, "모르는 말은 맨 아래 「용어 풀이」에서 찾아볼 수 있어요."))),
+      h("details", {}, h("summary", {}, "옛 사주 말로 자세히 보기"), h("p", {}, c.readings.ilgan), h("p", { class: "note" }, "모르는 말은 이 화면 맨 아래 풀이 모음에서 찾아볼 수 있어요."))),
     card("기둥마다의 뜻", ...c.readings.pillar_notes.map((p) =>
       h("details", {},
         h("summary", {}, `${p.title} · ${p.meaning}`),

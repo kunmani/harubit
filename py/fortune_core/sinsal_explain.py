@@ -11,7 +11,6 @@ from typing import Any
 
 from korean_saju.saju import sinsal as S
 from korean_saju.saju.ji_ji import JiJi
-from korean_saju.saju.shipsin import Shipsin, ShipsinCalculator
 
 from fortune_core.saju_fortune_text import SINSAL_INFO, SINSAL_NOTE
 
@@ -138,7 +137,7 @@ def _explain(name: str, saju: Any, locs: list[Any]) -> list[str]:
         hits = _pair_hits(saju, pairs)
         rule = "·".join(f"{_ch(_BRANCH[a])}와 {_ch(_BRANCH[b])}" for a, b in pairs) if name != "천라지망" else \
             f"{_ch(JiJi.SUL)}와 {_ch(JiJi.HAE)}, {_ch(JiJi.JIN)}와 {_ch(JiJi.SA)}"
-        lines = [f"기준 · 사주의 아래 글자(지지)들 사이의 짝", f"{name}이 되는 짝 · {rule}"]
+        lines = ["기준 · 사주의 아래 글자(지지)들 사이의 짝", f"{name}이 되는 짝 · {rule}"]
         for ja, jb, ls in hits:
             lines.append("내 사주 · " + f"{_ch(ja)}와 {_ch(jb)}가 함께 있어요 ({', '.join(l.label for l in ls)})")
         return lines
