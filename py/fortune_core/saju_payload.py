@@ -151,7 +151,9 @@ def _ohaeng_balance_counts(pillars: dict[str, Any]) -> dict[str, int]:
     return counts
 
 
-def _rate_pillar(day_master: Any, yong_element: str, day_branch: str, pillar: Any) -> dict[str, Any]:
+def _rate_pillar(
+    day_master: Any, yong_element: str, day_branch: str, pillar: Any, hee_element: str = ""
+) -> dict[str, Any]:
     """일진·월주·세운 간지를 원국과 견준 판정(점수·등급·근거)과 일지 관계."""
     relation = _branch_relation(str(_enum_label(pillar.ji_ji).get("hangul") or ""), day_branch)
     rating = rate_ganji(
@@ -159,6 +161,7 @@ def _rate_pillar(day_master: Any, yong_element: str, day_branch: str, pillar: An
         branch_element=str(_ohaeng(pillar.ji_ji).get("hangul") or ""),
         yong_element=yong_element,
         branch_relation=relation,
+        hee_element=hee_element,
     )
     return {**rating, "branch_relation": relation}
 
@@ -167,6 +170,7 @@ def _day_chart_rows(
     *,
     day_master: Any,
     yong_o_haeng_hangul: str,
+    hee_o_haeng_hangul: str,
     day_branch_hangul: str,
     solar_terms: Any,
     lon: float,
@@ -187,7 +191,7 @@ def _day_chart_rows(
             yaja_si_separated=yaja_si_separated,
         )
         dp = chart.day_pillar
-        rating = _rate_pillar(day_master, yong_o_haeng_hangul, day_branch_hangul, dp)
+        rating = _rate_pillar(day_master, yong_o_haeng_hangul, day_branch_hangul, dp, hee_o_haeng_hangul)
         stem_sp = ShipsinCalculator.for_cheon_gan(day_master, dp.cheon_gan)
         branch_sp = ShipsinCalculator.for_ji_ji(day_master, dp.ji_ji)
         out.append(

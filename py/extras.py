@@ -221,7 +221,7 @@ _STEM_ELEMENTS = "목목화화토토금금수수"
 _BRANCH_ELEMENTS = "수토목목토화화토금금토수"
 
 
-def hours(master: str, day_branch: str, yong: str, today: date) -> list[dict]:
+def hours(master: str, day_branch: str, yong: str, hee: str, today: date) -> list[dict]:
     """깨어 있는 시간(묘시~해시)의 점수. 날짜 점수와 같은 규칙을 그 시각의 간지에 쓴다."""
     day_stem = ganji_of(today) % 10
     rows = []
@@ -232,6 +232,7 @@ def hours(master: str, day_branch: str, yong: str, today: date) -> list[dict]:
             stem_element=_STEM_ELEMENTS[stem],
             branch_element=_BRANCH_ELEMENTS[branch],
             yong_element=yong,
+            hee_element=hee,
             branch_relation=_branch_relation(BRANCHES[branch], day_branch),
         )
         start = (branch * 2 - 1) % 24
@@ -244,7 +245,7 @@ def hours(master: str, day_branch: str, yong: str, today: date) -> list[dict]:
     return rows
 
 
-def life_graph(entries: list[dict], master: str, day_branch: str, yong: str) -> list[dict]:
+def life_graph(entries: list[dict], master: str, day_branch: str, yong: str, hee: str) -> list[dict]:
     """10년 운(대운)마다의 점수. 날짜 점수와 같은 규칙을 대운의 간지에 쓴다. 99세 이후는 뺀다."""
     mine = STEMS.index(master)
     rows = []
@@ -257,6 +258,7 @@ def life_graph(entries: list[dict], master: str, day_branch: str, yong: str) -> 
             stem_element=_STEM_ELEMENTS[stem],
             branch_element=_BRANCH_ELEMENTS[branch],
             yong_element=yong,
+            hee_element=hee,
             branch_relation=_branch_relation(BRANCHES[branch], day_branch),
         )
         rows.append({"age": e["start_age"], "score": rating["score"], "shipsin": god})

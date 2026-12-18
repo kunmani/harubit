@@ -23,7 +23,7 @@ _CONTROLS: dict[str, str] = {"목": "토", "토": "수", "수": "화", "화": "�
 # --- 간지 판정 ---
 BASE_SCORE = 70
 # 그 시기의 오행과 필요한 기운(용신)의 관계 → (천간 가감, 지지 가감, 설명)
-# 용신·희신은 더하고, 한신은 0, 구신·기신은 뺀다(기신이 가장 크다).
+# 용신·희신은 더하고, 한신은 0, 구신·기신은 뺀다(기신이 가장 크다). 희신은 오행 관계와 상관없이 더한다.
 _ELEMENT_EFFECT: dict[str, tuple[int, int, str]] = {
     "same": (14, 7, "필요한 {yong} 기운과 같습니다."),
     "feeds": (10, 5, "{period} 기운이 필요한 {yong} 기운을 북돋웁니다."),
@@ -31,6 +31,8 @@ _ELEMENT_EFFECT: dict[str, tuple[int, int, str]] = {
     "blocks": (-14, -7, "{period} 기운이 필요한 {yong} 기운을 누릅니다."),
     "resisted": (-8, -4, "필요한 {yong} 기운이 {period} 기운과 맞섭니다."),
 }
+# 돕는 기운(희신) → (천간 가감, 지지 가감). 필요한 기운(14, 7)보다 조금 작게 더한다.
+_HEE_EFFECT = (10, 5)
 _HAP_EFFECT = 10
 _CHUNG_EFFECT = -14
 
@@ -83,12 +85,15 @@ def rate_ganji(
     branch_element: str,
     yong_element: str,
     branch_relation: str | None,
+    hee_element: str = "",
 ) -> dict[str, Any]:
     """간지 하나(일진·월주·세운)의 점수·등급·근거."""
     reasons = [factor("기본 점수", BASE_SCORE, "모든 판정의 출발점입니다.")]
     for label, element, index in (("천간 기운", stem_element, 0), ("지지 기운", branch_element, 1)):
         relation = element_relation(element, yong_element)
-        if relation:
+        if element and element == hee_element and element != yong_element:
+            reasons.append(factor(label, _HEE_EFFECT[index], f"돕는 {element} 기운이 들어옵니다."))
+        elif relation:
             effect = _ELEMENT_EFFECT[relation]
             reasons.append(factor(label, effect[index], effect[2].format(period=element, yong=yong_element)))
     if branch_relation == "hap":

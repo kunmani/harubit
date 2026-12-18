@@ -21,8 +21,9 @@ def _chart(p: dict) -> dict:
     # 날짜마다의 한 줄을 오늘 화면과 같은 기준으로 고르도록 그날의 십신을 붙인다.
     for d in chart["week_un"]["days"] + chart["month_calendar"]["days"]:
         d["shipsin"] = extras._pick_shipsin(d["stem_shipsin"]["hangul"], d["branch_shipsin"]["hangul"], "overall")
-    chart["hours"] = extras.hours(master, day_branch, chart["yong"], date.today())
-    chart["life_graph"] = extras.life_graph(chart["daewoon"]["entries"], master, day_branch, chart["yong"])
+    hee = chart["yongsin"]["hee"]["hangul"]
+    chart["hours"] = extras.hours(master, day_branch, chart["yong"], hee, date.today())
+    chart["life_graph"] = extras.life_graph(chart["daewoon"]["entries"], master, day_branch, chart["yong"], hee)
     return chart
 
 

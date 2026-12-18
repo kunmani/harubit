@@ -64,6 +64,10 @@ class _Natal:
     def yong(self) -> str:
         return str(self.analysis.yongsin.yong_o_haeng.hangul)
 
+    @property
+    def hee(self) -> str:
+        return str(self.analysis.yongsin.hee_o_haeng.hangul)
+
 
 def _natal_shipsin_unseong(
     analysis: Any,
@@ -113,6 +117,7 @@ def _day_rows_from(natal: _Natal, *, start: date, days: int, today: date) -> lis
     return _day_chart_rows(
         day_master=natal.day_master,
         yong_o_haeng_hangul=natal.yong,
+        hee_o_haeng_hangul=natal.hee,
         day_branch_hangul=natal.day_branch,
         solar_terms=natal.solar_terms,
         lon=natal.lon,
@@ -161,7 +166,7 @@ def _period_insight(natal: _Natal, gan_ji: Any, period: str) -> dict[str, Any]:
 
 def _scored_insight(natal: _Natal, pillar: Any, period: str, name: str | None) -> dict[str, Any]:
     """점수가 있는 기간의 한 줄 인사이트 — 이름·이모지·흐름은 간지 판정을 따른다."""
-    rating = _rate_pillar(natal.day_master, natal.yong, natal.day_branch, pillar)
+    rating = _rate_pillar(natal.day_master, natal.yong, natal.day_branch, pillar, natal.hee)
     insight = build_daily_insight(rating["tone"], rating["branch_relation"], period=period, period_name=name)
     insight.update(tone_label=rating["tone_label"], tone_emoji=rating["tone_emoji"])
     return insight
@@ -278,7 +283,7 @@ def _period_advanced(
     return build_period_analysis(
         period=period,
         period_name=name,
-        rating=_rate_pillar(natal.day_master, natal.yong, natal.day_branch, pillar),
+        rating=_rate_pillar(natal.day_master, natal.yong, natal.day_branch, pillar, natal.hee),
         areas=block["areas"],
         stem_shipsin=str(block["stem_shipsin"].get("hangul") or ""),
         branch_shipsin=str(block["branch_shipsin"].get("hangul") or ""),

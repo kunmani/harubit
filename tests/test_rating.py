@@ -46,6 +46,15 @@ class RatingRules(unittest.TestCase):
         self.assertEqual(rate("화", "화", "목")["score"], 70)  # 용신이 화로 흘러 나가는 한신: 0점
         self.assertEqual(rate("토", "토", "목")["score"], 70 - 8 - 4)  # 구신
 
+    def test_helper_element_adds_points(self):
+        # 희신은 오행 관계가 「흘러 나감」·「누름」이어도 더한다. 필요한 기운보다는 작다.
+        for hee in ("화", "수", "토"):
+            r = R.rate_ganji(stem_element=hee, branch_element=hee, yong_element="목",
+                             branch_relation=None, hee_element=hee)
+            self.assertEqual(r["score"], 70 + 10 + 5)
+            self.assertEqual(sum(x["impact"] for x in r["reasons"]), r["score"])
+        self.assertEqual(rate("목", "목", "목")["score"], 70 + 14 + 7)
+
     def test_love_depends_on_gender(self):
         man = R.area_effects("love", "정재", "", "남")[0]
         woman = R.area_effects("love", "정재", "", "여")[0]
