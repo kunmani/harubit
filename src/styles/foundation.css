@@ -92,13 +92,13 @@ button.btn.talk, .actions.talk-pair > button.btn.talk { min-height: 2.1rem; padd
 .choices[aria-label="목적"], .choices[aria-label="타로 주제"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
 .choices[aria-label="목적"] .choice, .choices[aria-label="타로 주제"] .choice { padding: 0.3rem 0.2rem; font-size: min(1rem, 4vw); word-break: keep-all; }
 .choices[aria-label="재미 메뉴"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
-.choices[aria-label="재미 메뉴"] .choice { flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.3rem; padding: 0.6rem 0.1rem; border-radius: var(--r-m); font-size: min(0.85rem, 3.6vw); line-height: 1.25; text-align: center; word-break: keep-all; background: var(--card); box-shadow: var(--shadow); }
+.choices[aria-label="재미 메뉴"] .choice { flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.3rem; padding: 0.6rem 0.1rem; border-radius: var(--r-m); font-size: min(0.85rem, 3.6vw); line-height: 1.25; text-align: center; word-break: keep-all; background: var(--card); box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
 .choices[aria-label="재미 메뉴"] .choice[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
 .choices[aria-label="재미 메뉴"] .icon { width: 1.6rem; height: 1.6rem; }
 :root[data-size="xlarge"] .choices[aria-label="재미 메뉴"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* 카드 밖에 놓인 선택 칩은 바탕과 구분되도록 흰 칸으로 */
-.choices:not(.card .choices, .group .choices, .seg, [aria-label="재미 메뉴"]) .choice:not([aria-pressed="true"]) { background: var(--card); box-shadow: var(--shadow); }
+.choices:not(.card .choices, .group .choices, .seg, [aria-label="재미 메뉴"]) .choice:not([aria-pressed="true"]) { background: var(--card); box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
 
 .field { display: block; margin: 0.8rem 0; }
 .field > span, .label { display: block; font-weight: 700; font-size: 0.85rem; margin: 0.7rem 0 0.3rem; }
