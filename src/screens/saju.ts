@@ -33,6 +33,20 @@ const PLENTY: Record<string, string> = {
 };
 
 /** 어려운 말 없이 세 줄로 */
+type PillarItem = Chart["readings"]["pillar_notes"][number]["items"][number];
+
+/** 겉과 바탕이 같은 기운이면 같은 문장을 두 번 보이지 않고 하나로 합쳐 「더 짙다」고 알려 준다. */
+function mergeSame(items: PillarItem[]): PillarItem[] {
+  const out: PillarItem[] = [];
+  for (const item of items) {
+    const same = out.find((o) => o.term === item.term && o.text === item.text);
+    if (!same) { out.push({ ...item }); continue; }
+    same.label = `${same.label.replace(/\(.*\)/, "")}과 바탕`.replace("겉과 바탕", "겉과 바탕이 모두");
+    same.text = `${same.text} 겉과 바탕에 같은 기운이 겹쳐 있어 더 짙게 나타납니다.`;
+  }
+  return out;
+}
+
 function summaryCard(c: Chart): HTMLElement {
   const most = Math.max(...c.ohaeng_balance.items.map((i) => i.count));
   const strong = c.ohaeng_balance.items.filter((i) => i.count === most).map((i) => i.element);
@@ -42,6 +56,20 @@ function summaryCard(c: Chart): HTMLElement {
     line("타고난 모습:", NATURE[c.pillars.day!.hangul[0]] ?? ""),
     line(`많은 기운(${strong.join("·")}):`, strong.map((e) => PLENTY[e]).join(" ")),
     lucky ? line(`힘이 되는 기운(${c.yong}):`, `색은 ${lucky.color}, 방향은 ${lucky.direction}. ${lucky.habit}도 좋아요.`) : null);
+}
+
+/** 10년마다 운이 바뀌는 나이. 지금 지나는 시기는 색으로 보인다. */
+function ageStrip(c: Chart): HTMLElement | null {
+  const decades = c.life_graph;
+  if (!decades.length) return null;
+  const age = new Date().getFullYear() - Number(c.input.solar.slice(0, 4));
+  const now = decades.findIndex((d) => age >= d.age && age < d.age + 10);
+  const cell = (d: (typeof decades)[number], i: number) =>
+    h("div", { class: i === now ? "on" : "" }, h("i", {}, String(d.age)), "세");
+  return h("div", { class: "age-strip-box" },
+    h("p", {}, h("b", {}, "10년마다 운이 바뀌는 나이")),
+    h("div", { class: "age-strip" }, ...decades.map(cell)),
+    now >= 0 ? h("p", { class: "note" }, `지금은 ${decades[now].age}~${decades[now].age + 9}세 흐름을 지나고 있어요.`) : null);
 }
 
 export function sajuView(c: Chart): HTMLElement[] {
@@ -54,16 +82,17 @@ export function sajuView(c: Chart): HTMLElement[] {
   });
   const relations = [...c.hapchung.hap, ...c.hapchung.chung_hyung];
   return [
-    summaryCard(c),
-    card("내 사주 네 기둥",
+    card("내 만세력 (네 기둥)",
       h("div", { class: "pillars" }, ...pillars),
-      h("p", { class: "note" }, `양력 ${c.input.solar.slice(0, 10)} · 음력 ${c.input.lunar}`)),
+      h("p", { class: "note" }, `양력 ${c.input.solar.slice(0, 10)} · 음력 ${c.input.lunar}`),
+      ageStrip(c)),
+    summaryCard(c),
     card("나는 어떤 사람",
       h("details", {}, h("summary", {}, "옛 사주 말로 자세히 보기"), h("p", {}, c.readings.ilgan))),
     card("기둥마다의 뜻", ...c.readings.pillar_notes.map((p) =>
       h("details", {},
         h("summary", {}, `${p.title} · ${p.meaning}`),
-        ...p.items.map((i) => h("p", {}, h("b", {}, `${i.label} · ${i.term}: `), i.text))))),
+        ...mergeSame(p.items).map((i) => h("p", {}, h("b", {}, `${i.label} · ${i.term}: `), i.text))))),
     card("다섯 기운의 균형", elementBars(c.ohaeng_balance.items), ...c.ohaeng_balance.tips.map((t) => h("p", {}, t))),
     card("글자끼리의 관계 (합·충)", ...(relations.length
       ? relations.map((r) => h("p", {}, h("b", {}, `${r.members} ${r.kind.hangul}: `), HAPCHUNG[r.kind.hangul] ?? "특별히 눈여겨보는 짝이에요."))

@@ -1,6 +1,7 @@
 import { chartFor, type Chart, type Period } from "../chart";
 import { activeProfile, localDate, type Profile } from "../store";
 import { band, fact, monthDay } from "../facts";
+import { icon, type IconName } from "../icons";
 import { button, card, h, segmented, stopSpeaking, talkButtons } from "../ui";
 import { chartNote } from "../graphics";
 import { BAND_COLOR, swatch } from "../paint";
@@ -149,6 +150,7 @@ function body(profile: Profile, c: Chart): HTMLElement[] {
   if (tab === "life") {
     const text = () => readingText(`${who}의 평생 운세`, c.life_un.intro, c.life_un.areas);
     return [
+      pageHead("평생 운세", "나이에 따라 오르내리는 운의 흐름"),
       lifeGraphCard(profile, c),
       card("타고난 성향", h("p", {}, c.life_un.intro)),
       talkButtons(text),
@@ -163,10 +165,29 @@ function body(profile: Profile, c: Chart): HTMLElement[] {
           h("p", {}, s.summary),
           advice(s.advice));
       })),
+      neighborLink("타고난 바탕이 궁금하다면", "태어난 날로 보는 나", "내 사주", "saju"),
     ];
   }
-  return sajuView(c);
+  return [
+    pageHead("내 사주 (만세력)", "태어난 날로 정해진 나의 바탕"),
+    ...sajuView(c),
+    neighborLink("나이에 따른 흐름이 궁금하다면", "10년마다 바뀌는 운", "평생 운세", "life"),
+  ];
 }
+
+/** 화면 맨 위의 제목 한 줄과 짧은 부제 */
+function pageHead(title: string, sub: string): HTMLElement {
+  return h("div", { class: "page-head" }, h("h2", {}, title), h("p", {}, sub));
+}
+
+/** 화면 맨 끝에서 이웃 화면으로 바로 가는 줄 */
+function neighborLink(lead: string, small: string, label: string, to: Tab): HTMLElement {
+  const link = h("button", { type: "button", class: "neighbor-link", onclick: () => goTo?.(to) },
+    h("span", {}, h("b", {}, lead), h("small", {}, small)),
+    h("em", {}, `${label} ›`));
+  return link;
+}
+let goTo: ((next: Tab) => void) | null = null;
 
 /** 이번 달: 날마다의 점수와 가장 좋은 날·쉬어 갈 날 */
 async function monthFlow(profile: Profile): Promise<HTMLElement> {
@@ -245,11 +266,27 @@ export async function renderReading(): Promise<HTMLElement[]> {
   // 연도별 화면은 안내 문구를 스스로 붙인다.
   const draw = () => content.replaceChildren(...body(profile, chart), ...(tab === "year" ? [] : [h("p", { class: "note" }, chart.disclaimer)]));
   draw();
-  const picker = segmented<Tab>("기간", [["week", "주간"], ["month", "이번 달"], ["year", "연도별"], ["life", "평생"], ["saju", "내 사주"]], tab, (v) => {
-    tab = v;
+  const buttons = new Map<Tab, HTMLButtonElement>();
+  const go = (next: Tab) => {
+    const changed = next !== tab;
+    tab = next;
+    for (const [id, b] of buttons) b.setAttribute("aria-pressed", String(id === tab));
     stopSpeaking();
     draw();
-  });
+    if (changed) scrollTo({ top: 0 });
+  };
+  goTo = go;
+  const entry = (id: Tab, mark: IconName, label: string) => {
+    const b = button(label, () => go(id), "choice period-choice");
+    b.prepend(icon(mark));
+    b.setAttribute("aria-pressed", String(id === tab));
+    buttons.set(id, b);
+    return b;
+  };
+  const group = (caption: string, ...items: HTMLElement[]) => h("div", { class: "period-group" }, h("small", {}, caption), h("div", {}, ...items));
+  const picker = h("nav", { class: "period-nav", ariaLabel: "운세 보는 방법" },
+    group("기간별 내 운세", entry("week", "week", "이번 주"), entry("month", "month", "이번 달"), entry("year", "newyear", "연도별")),
+    group("평생 풀이", entry("life", "graph", "평생"), entry("saju", "saju", "내 사주")));
   return [
     picker,
     content,

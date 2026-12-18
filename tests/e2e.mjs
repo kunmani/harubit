@@ -498,12 +498,12 @@ try {
   await page.getByRole("button", { name: "처음으로" }).first().click();
   await tab("운세");
   await page.getByRole("button", { name: "내 사주", exact: true }).click();
-  await must("내 사주 네 기둥");
+  await must("내 만세력");
   await tab("나");
   await noSideScroll("영역 바로가기");
 
   await tab("운세");
-  await page.getByRole("button", { name: "주간", exact: true }).click();
+  await page.getByRole("button", { name: "이번 주", exact: true }).click();
   await must("이번 주 흐름");
   if ((await page.getByRole("button", { name: /좋은 날 고르기/ }).count()) !== 1) errors.push("주간에 좋은 날 고르기가 없음");
   if (!(await page.getByRole("button", { name: "읽어 주기" }).count())) errors.push("주간에 읽어 주기가 없음");
@@ -531,7 +531,7 @@ try {
   });
   if (!selectedVisible) errors.push("날짜 이동 뒤 선택한 그래프 막대가 잘림");
   await shot("3-reading");
-  for (const name of ["주간", "이번 달", "연도별", "평생", "내 사주"]) {
+  for (const name of ["이번 주", "이번 달", "연도별", "평생", "내 사주"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await noSideScroll(name);
   }
