@@ -26,7 +26,7 @@ export type Chart = {
   yong: string;
   hours: { name: string; start: string; end: string; score: number }[];
   life_graph: { age: number; score: number; shipsin: string }[];
-  input: { solar: string; lunar: string };
+  input: { solar: string; lunar: string; term_notice: string | null };
   pillars: Record<"year" | "month" | "day" | "hour", { hangul: string; hanja: string } | null>;
   today_un: Period & { date: string };
   week_un: { days: DayRow[] };

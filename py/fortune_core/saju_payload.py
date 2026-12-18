@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from dataclasses import replace
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any
 
@@ -23,9 +24,32 @@ except ImportError as e:  # pragma: no cover
     ) from e
 
 
+# 엔진에 든 천문연구원 절기 자료 중 틀린 값의 바른 시각(UTC). 2011년 입동은 09:26(한국 시각)으로
+# 적혀 있지만 실제는 03:35쯤이라, 그 사이에 태어난 분의 월주가 다르게 나온다.
+_TERM_FIXES = {(2011, "입동"): datetime(2011, 11, 7, 18, 35, tzinfo=timezone.utc)}
+
+
 @lru_cache(maxsize=1)
 def _bundled():
-    return load_bundled_data()
+    lunar, source = load_bundled_data()
+    terms = [replace(t, datetime=_TERM_FIXES.get((t.year, t.name), t.datetime)) for t in source._kasi.terms]
+    return lunar, type(source)(type(source._kasi)(terms))
+
+
+def term_day_notice(terms: Any, birth: datetime, hour_unknown: bool, traditional_hour: bool) -> str | None:
+    """태어난 때가 정확하지 않은데 마침 월(입춘이면 해도)이 바뀌는 날·시간대면 알려 준다."""
+    if not (hour_unknown or traditional_hour):
+        return None
+    for t in terms.terms_for_year(birth.year):
+        if t.type.hangul != "절":
+            continue
+        at = (t.datetime + timedelta(hours=9)).replace(tzinfo=None)
+        # 옛 시각(자시~해시)은 고른 시각 앞뒤 한 시간이 그 범위다.
+        if hour_unknown and at.date() == birth.date():
+            return f"태어난 날은 절기({t.name})가 바뀌는 날이에요. 태어난 시간에 따라 사주가 달라질 수 있으니, 시간을 알면 넣어 주세요."
+        if not hour_unknown and abs(at - birth) <= timedelta(hours=1):
+            return f"고른 시간대에 절기({t.name})가 바뀌어요. 정확한 시각에 따라 사주가 달라질 수 있으니, 알면 시·분으로 넣어 주세요."
+    return None
 
 
 def _enum_label(obj: Any) -> dict[str, str]:

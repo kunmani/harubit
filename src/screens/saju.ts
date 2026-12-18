@@ -189,6 +189,7 @@ export function sajuView(c: Chart): HTMLElement[] {
     card("내 만세력 (네 기둥)",
       h("div", { class: "pillars" }, ...pillars),
       h("p", { class: "note" }, `양력 ${c.input.solar.slice(0, 10)} · 음력 ${c.input.lunar}`),
+      c.input.term_notice ? h("p", { class: "note" }, c.input.term_notice) : null,
       ageStrip(c)),
     summaryCard(c),
     elementCard(c),

@@ -38,6 +38,20 @@ class BridgeTest(unittest.TestCase):
         ]
         self.assertEqual(call("validate_backup", profiles=profiles, anniversaries=anniversaries)["data"], [])
 
+    def test_2011_ipdong_uses_corrected_time(self):
+        def month(hour):
+            r = call("chart", year=2011, month=11, day=8, hour=hour, minute=0, gender="남")["data"]
+            return r["pillars"]["month"]["hangul"]
+        self.assertEqual((month(3), month(6)), ("무술", "기해"))
+
+    def test_term_day_notice(self):
+        def notice(**birth):
+            return call("chart", gender="남", minute=0, **birth)["data"]["input"]["term_notice"]
+        self.assertIn("입춘", notice(year=1984, month=2, day=5, hour=None))
+        self.assertIsNone(notice(year=1984, month=2, day=10, hour=None))
+        self.assertIsNone(notice(year=1984, month=2, day=5, hour=9, traditional_hour=False))
+        self.assertIn("입춘", notice(year=1984, month=2, day=5, hour=0, traditional_hour=True))
+
     def test_chart_has_plain_language_insight(self):
         r = call("chart", year=1980, month=1, day=1, hour=None, minute=0,
                  gender="여", city="서울", calendar="solar", lunar_leap=False)["data"]
