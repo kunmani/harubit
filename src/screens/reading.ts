@@ -264,26 +264,42 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
     fact("쉬어 갈 날", monthDay(rest.date), `${rest.score}점`)));
 }
 
-/** 「지금 가장 좋은 때」 한 줄 — 이번 주 남은 날 중 가장 좋은 날과 올해 남은 달 중 가장 좋은 달. 누르면 그 칸으로 간다. */
-function bestNow(c: Chart, go: (next: Tab) => void): HTMLElement | null {
-  const parts: HTMLElement[] = [];
+/** 「지금 가장 좋은 때」 칩 세 개 — 이번 주 요일, 이번 달 날짜, 올해 달. 남은 날이 없으면 그 칩은 숨긴다. 누르면 그 칸으로 간다. */
+function bestNow(c: Chart, profile: Profile, go: (next: Tab) => void): HTMLElement | null {
+  const wrap = h("div", { class: "best-now" }, h("small", {}, "지금 가장 좋은 때"));
+  const row = h("div", { class: "best-row" });
+  wrap.append(row);
+  const chip = (label: string, value: string, onGo: () => void) => {
+    const b = button("", onGo, "best-chip");
+    b.append(h("small", {}, label), h("b", {}, value));
+    b.setAttribute("aria-label", `${label} 가장 좋은 때 ${value}`);
+    return b;
+  };
   const ahead = c.week_un.days.filter((d) => d.date >= localDate());
   const day = [...ahead].sort((a, b) => b.score - a.score)[0];
-  if (day) {
-    const name = day.date === localDate() ? "오늘" : `${day.weekday}요일`;
-    parts.push(button(`이번 주는 ${name}`, () => go("week"), "best-part"));
-  }
+  const weekChip = day ? chip("이번 주", day.date === localDate() ? "오늘" : `${day.weekday}요일`, () => go("week")) : null;
   const thisYear = new Date().getFullYear();
   const month = new Date().getMonth() + 1;
   const nextMonth = c.year_un.highlights.best_months.filter((m) => m >= month).sort((a, b) => a - b)[0];
-  if (nextMonth) {
-    parts.push(button(`올해는 ${nextMonth}월`, () => {
-      [year, comparing] = [thisYear, false];
-      go("year");
-    }, "best-part"));
-  }
-  if (!parts.length) return null;
-  return h("div", { class: "best-now" }, h("small", {}, "지금 가장 좋은 때"), h("div", {}, ...parts.flatMap((p, i) => (i ? [h("span", {}, "·"), p] : [p]))));
+  const yearChip = nextMonth ? chip("올해", `${nextMonth}월`, () => {
+    [year, comparing] = [thisYear, false];
+    go("year");
+  }) : null;
+  const monthSlot = h("span", { class: "best-slot" });
+  const draw = () => {
+    const chips = [weekChip, monthSlot.firstElementChild as HTMLElement | null, yearChip].filter((x): x is HTMLElement => !!x);
+    row.replaceChildren(...chips);
+    row.style.setProperty("--n", String(Math.max(1, chips.length)));
+    wrap.toggleAttribute("data-empty", !chips.length);
+  };
+  draw();
+  void chartFor(profile, thisYear, month).then((mc) => {
+    const left = mc.month_calendar.days.filter((d) => d.date >= localDate()).sort((a, b) => b.score - a.score)[0];
+    if (!left) return;
+    monthSlot.replaceChildren(chip("이번 달", left.date === localDate() ? "오늘" : `${Number(left.date.slice(8))}일`, () => go("month")));
+    draw();
+  }).catch(() => {});
+  return wrap;
 }
 
 export async function renderReading(): Promise<HTMLElement[]> {
@@ -306,7 +322,7 @@ export async function renderReading(): Promise<HTMLElement[]> {
     if (changed) scrollTo({ top: 0 });
   };
   goTo = go;
-  best = bestNow(chart, go);
+  best = bestNow(chart, profile, go);
   draw();
   const entry = (id: Tab, mark: IconName, label: string) => {
     const b = button(label, () => go(id), "choice period-choice");
