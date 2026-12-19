@@ -349,7 +349,7 @@ const line = (kind: "life" | "head" | "heart", name: string) => h("em", { class:
 function pickCard(ctx: Ctx, kind: Kind, title: string, about: string | (string | HTMLElement)[], go: string): HTMLElement {
   const b = button("", () => chooser(ctx, kind), "me-card");
   b.append(
-    h("img", { src: new URL(`./me/${kind === "face" ? "face" : "palm"}.svg`, document.baseURI).href, alt: "" }),
+    h("img", { src: new URL(`./me/${kind === "face" ? "face" : "palm"}.webp`, document.baseURI).href, alt: "" }),
     h("b", {}, title),
     h("small", {}, ...[about].flat()),
     h("span", {}, go));
