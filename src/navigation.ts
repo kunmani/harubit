@@ -109,7 +109,7 @@ export function enableTabSwipes(app: HTMLElement, tabs: HTMLElement, route: () =
     const dy = touch.clientY - from.y;
     if (Math.abs(dx) < threshold() || Math.abs(dx) < Math.abs(dy) * 1.4) return;
     if (tabs.hidden || document.querySelector("dialog[open]")) return;
-    const currentKey = route() === "calendar" ? "reading" : route();
+    const currentKey = route();
     const current = TAB_ITEMS.findIndex(([key]) => key === currentKey);
     if (current < 0) return;
     const next = TAB_ITEMS[current + (dx < 0 ? 1 : -1)]?.[0];

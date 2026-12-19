@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import extras
 
@@ -36,18 +36,50 @@ def _tarot(p: dict) -> dict:
     return draw_cards(p.get("count", 1), question=p.get("question"))
 
 
+_LUNAR_DAYS = {
+    (1, 1): "설날", (1, 2): "설 연휴", (1, 15): "정월대보름", (4, 8): "부처님오신날", (5, 5): "단오",
+    (7, 7): "칠석", (8, 14): "추석 연휴", (8, 15): "추석", (8, 16): "추석 연휴",
+}
+
+
+def _terms_in(terms, year: int, month: int) -> dict[date, str]:
+    """그 달에 드는 절기 (날짜 → 이름)."""
+    found: dict[date, str] = {}
+    moment = datetime(year, month, 1, tzinfo=extras._KST) - timedelta(seconds=1)
+    while True:
+        term = terms.term_after(moment)
+        when = term.datetime.astimezone(extras._KST)
+        if (when.year, when.month) != (year, month):
+            return found
+        found[when.date()] = term.name
+        moment = when + timedelta(days=1)
+
+
 def _month(p: dict) -> list[dict]:
-    """그 달의 날짜별 음력 날짜와 손 없는 날(음력 끝자리 9·0일)."""
-    lunar, _ = _bundled()
+    """그 달의 날짜별 음력 날짜, 손 없는 날(음력 끝자리 9·0일), 절기와 음력 명절."""
+    lunar, terms = _bundled()
     day = date(p["year"], p["month"], 1)
+    season = _terms_in(terms, p["year"], p["month"])
     rows = []
     while day.month == p["month"]:
         ld = lunar.solar_to_lunar(day)
+        # 윤달에는 명절을 쇠지 않는다. 앞뒤 날의 음력과 달이 같고 평달이 따로 있으면 윤달이다.
+        name = None
+        if ld:
+            key = (ld.month, ld.day)
+            if key in _LUNAR_DAYS and solar_from_lunar(lunar, day.year, *key, False) == day:
+                name = _LUNAR_DAYS[key]
+            # 섣달그믐(설 전날)
+            next_ld = lunar.solar_to_lunar(day + timedelta(days=1))
+            if next_ld and (next_ld.month, next_ld.day) == (1, 1):
+                name = "설 연휴"
         rows.append({
             "date": day.isoformat(),
             "lunar_month": ld.month if ld else None,
             "lunar_day": ld.day if ld else None,
             "sonless": bool(ld) and ld.day % 10 in (9, 0),
+            "term": season.get(day),
+            "lunar_name": name,
         })
         day += timedelta(days=1)
     return rows

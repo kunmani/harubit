@@ -57,8 +57,13 @@ const shot = async (name) => {
 };
 const tab = async (name) => {
   if (name === "좋은 날") return page.goto(url + "#calendar");
+  // 달력은 화면 전체를 써서 아래 메뉴가 없다. 닫고 옮긴다.
+  if (page.url().endsWith("#calendar")) {
+    await page.getByRole("button", { name: "닫기 ✕" }).click();
+    await page.locator("#tabs").waitFor();
+  }
   if (name !== "설정") return page.locator("#tabs a", { hasText: name === "나" ? "관상 손금" : name }).click();
-  if (!page.url().endsWith("#settings")) await page.locator("a.gear").click();
+  if (!page.url().endsWith("#settings")) await page.locator("a.gear[href='#settings']").click();
 };
 
 try {
@@ -551,13 +556,16 @@ try {
   await must("가족 생신·제사");
   await page.getByRole("button", { name: "손 없는 날" }).click();
   await must("음력 끝자리가");
-  await page.getByRole("button", { name: "다음 ▶" }).click();
+  await page.getByRole("button", { name: "다음 달" }).click();
   await must("2027년 1월");
   await must("계약·큰 결정");
   await page.locator(".month .cell").filter({ has: page.locator(".d", { hasText: /^5$/ }) }).click();
+  await page.locator(".day-panel", { hasText: "1월 5일" }).waitFor();
+  await page.getByRole("button", { name: "자세히 · 날짜 견주기" }).click();
   await page.locator(".sheet[open] .day-detail .fact").first().waitFor();
   await page.getByRole("button", { name: "비교에 담기" }).click();
   await page.locator(".month .cell").filter({ has: page.locator(".d", { hasText: /^7$/ }) }).click();
+  await page.getByRole("button", { name: "자세히 · 날짜 견주기" }).click();
   await page.getByRole("button", { name: "비교에 담기" }).click();
   await must("후보 중 가장 좋아요");
   await page.locator(".month").screenshot({ path: `${shots}/4-calendar-grid.png` });
@@ -570,6 +578,33 @@ try {
   await ics.saveAs(`${shots}/days.ics`);
   const events = readFileSync(`${shots}/days.ics`, "utf8").split("BEGIN:VEVENT").length - 1;
   if (events !== 10) errors.push(`달력 파일 일정 수 ${events}`);
+  // 넣은 제사는 위의 달력에도 표시되고, 휴일·명절 이름이 함께 보인다.
+  await page.getByRole("button", { name: "다음 달" }).click();
+  await must("2027년 2월");
+  await page.locator(".month .cell .cal-tag.family").or(page.locator(".month .cell[aria-label*='제사']")).first().waitFor();
+  if (!(await page.locator(".month .cell.sun[aria-label*='설날 아버님 제사']").count())) errors.push("달력에 설날·제사 표시가 없음");
+  await shot("4-calendar-feb");
+  await page.getByRole("button", { name: "오늘로" }).click();
+  await page.locator(".month .cell.today").waitFor();
+  // 오늘 화면의 달력 버튼으로 열고, 닫기로 돌아온다.
+  await tab("오늘");
+  await page.locator(".top a.cal-link").click();
+  await page.locator(".month .cell.today").waitFor();
+  if (await page.locator("#tabs").isVisible()) errors.push("달력에서 아래 메뉴가 보임");
+  await page.getByRole("button", { name: "닫기 ✕" }).click();
+  await page.locator(".today-hero").waitFor();
+  await page.locator(".top a.cal-link").click();
+  await page.locator(".month .cell.today").waitFor();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.evaluate(() => document.documentElement.setAttribute("data-size", "xlarge"));
+  await shot("4-calendar-xlarge");
+  const cut = await page.locator(".month .cell").evaluateAll((cs) => cs.filter((c) => c.scrollWidth > c.clientWidth + 1).length);
+  if (cut) errors.push(`큰 글씨 달력 칸 ${cut}개가 잘림`);
+  await page.evaluate(() => document.documentElement.removeAttribute("data-size"));
+  await page.setViewportSize(originalViewport);
+  await page.goBack();
+  await page.locator(".today-hero").waitFor();
+  await shot("2-today-calendar-button");
   await tab("오늘");
   if (await page.locator(".newyear-strip").count()) {
     await page.locator(".newyear-strip .strip-go").click();

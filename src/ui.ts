@@ -109,6 +109,8 @@ export function segmented<T extends string | number>(label: string, options: [T,
 }
 
 /** 화면 오른쪽 위의 설정 버튼 */
+export const calendarLink = (): HTMLAnchorElement => h("a", { href: "#calendar", class: "gear cal-link" }, icon("calendar"), "달력");
+
 export const settingsLink = (): HTMLAnchorElement => h("a", { href: "#settings", class: "gear" }, icon("settings"), "설정");
 
 /** 위쪽 막대의 「○○님」 — 누르면 다른 가족으로 바꾸거나 가족 관리로 간다. */

@@ -10,7 +10,7 @@ import { call } from "./engine";
 import { autoLeave, receive } from "./handoff";
 import { loadingBar } from "./loading-bar";
 import { enableTabSwipes, enableTapFeel, recordTabVisit, renderTabs, TAB_ITEMS, type TabKey } from "./navigation";
-import { renderCalendar } from "./screens/calendar";
+import { renderCalendar, resetCalendar } from "./screens/calendar";
 import { renderFamily } from "./screens/family";
 import { profileForm } from "./screens/profile";
 import { renderReading } from "./screens/reading";
@@ -28,7 +28,7 @@ import { countVisits } from "./visit";
 const ROUTES = {
   today: { label: "오늘", title: "오늘의 운세", render: renderToday },
   reading: { label: "운세", title: "운세", render: renderReading },
-  calendar: { label: "좋은 날", title: "좋은 날", render: renderCalendar },
+  calendar: { label: "좋은 날", title: "달력", render: renderCalendar },
   me: { label: "관상·손금", title: "관상 손금", render: renderMe },
   fun: { label: "재미", title: "재미", render: renderFun },
   family: { label: "가족", title: "가족", render: renderFamily },
@@ -46,8 +46,14 @@ let shownDate = localDate();
 let lastPage: TabKey | null = null;
 let pendingUpdate = false;
 let shownRoute: Route | null = null;
-/** 「좋은 날」에서 돌아갈 화면 */
-let calendarFrom: Route = "reading";
+/** 달력을 닫으면 돌아갈 화면. 그 화면에서 바로 왔으면 「뒤로 가기」로 닫는다. */
+let calendarFrom: Route = "today";
+let calendarPushed = false;
+
+function closeCalendar(): void {
+  if (calendarPushed) history.back();
+  else location.replace(`#${calendarFrom}`);
+}
 
 function usingScreen(): boolean {
   const active = document.activeElement;
@@ -128,9 +134,14 @@ async function show(): Promise<void> {
     return;
   }
   const key = route();
-  if (key === "calendar" && shownRoute && shownRoute !== "calendar" && shownRoute !== "settings") calendarFrom = shownRoute;
+  if (key === "calendar" && shownRoute !== "calendar") {
+    resetCalendar();
+    calendarPushed = !!shownRoute && shownRoute !== "settings";
+    if (calendarPushed) calendarFrom = shownRoute!;
+  }
   shownRoute = key;
-  const page = key === "calendar" ? "reading" : key;
+  // 달력은 화면 전체를 쓰는 창이라 아래 메뉴를 감춘다.
+  const page = key === "calendar" ? null : key;
   const nextPage = TAB_ITEMS.map(([item]) => item).find((item) => item === page);
   const entered = !!nextPage && nextPage !== lastPage;
   let slide = "";
@@ -144,19 +155,17 @@ async function show(): Promise<void> {
   const heading = key === "today" ? h("h1", { class: "sr-only" }, title)
     : h("header", { class: "appbar" }, h("h1", {}, title),
       // 가족·설정 화면은 모두의 화면이라 사람 고르기를 붙이지 않는다.
-      key === "settings" ? null : h("div", { class: "appbar-tools" }, key === "family" ? null : whoPicker(), settingsLink()));
-  tabs.hidden = false;
+      key === "settings" ? null : h("div", { class: "appbar-tools" }, key === "family" ? null : whoPicker(),
+        key === "calendar" ? button("닫기 ✕", closeCalendar, "btn outline cal-close") : settingsLink()));
+  tabs.hidden = key === "calendar";
   // 설정은 아래 메뉴 대신 화면 오른쪽 위에 둔다.
-  // 좋은 날은 운세에서 이어지는 화면이라 「운세」를 켜 둔다.
-  renderTabs(tabs, route, page as TabKey);
+  if (page) renderTabs(tabs, route, page as TabKey);
   app.replaceChildren(heading, skeleton());
   try {
     const nodes = await render();
     if (mine !== turn) return;
     app.dataset.route = key;
-    const back = key !== "calendar" ? null
-      : button(`← ${ROUTES[calendarFrom].label} 화면으로 돌아가기`, () => (location.hash = `#${calendarFrom}`), "btn outline back");
-    app.replaceChildren(heading, ...(back ? [back] : []), ...nodes);
+    app.replaceChildren(heading, ...nodes);
     if (nextPage && entered) recordTabVisit(nextPage);
     if (slide) app.dataset.slide = slide;
     if (applyPendingUpdate()) return;

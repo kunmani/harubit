@@ -2,16 +2,19 @@ import { saveCalendar, type Occurrence } from "../calendar-file";
 import { chartFor, type DayRow } from "../chart";
 import { call } from "../engine";
 import { niceDate, purposeFacts } from "../facts";
+import { NEUTRAL_MIN } from "../grade";
+import { hasHolidayList, holidayName } from "../holidays";
 import { activeProfile, localDate, newId, save, state, type Anniversary } from "../store";
 import { button, card, choices, field, h, select, sheet, toast } from "../ui";
 
-type LunarRow = { date: string; lunar_month: number; lunar_day: number; sonless: boolean };
+type LunarRow = { date: string; lunar_month: number; lunar_day: number; sonless: boolean; term: string | null; lunar_name: string | null };
 type Upcoming = Anniversary & { next: string; dday: number };
 
 const PURPOSES: [string, string][] = [
   ["all", "전체"], ["sonless", "손 없는 날"], ["contract", "계약·큰 결정"],
   ["meeting", "만남·상의"], ["present", "부탁·말하기"], ["rest", "휴식·정리"],
 ];
+const WEEK = "일월화수목금토";
 let purpose = "all";
 let cursor: Date | null = null;
 let picked = "";
@@ -21,6 +24,12 @@ let owner = "";
 /** 마지막으로 요청한 달력만 화면에 넣는다. */
 let latest = 0;
 
+/** 다른 화면에서 달력을 새로 열면 이번 달 오늘부터 보여 준다. */
+export function resetCalendar(): void {
+  cursor = null;
+  picked = "";
+}
+
 const isGood = (grade: string) => grade === "good" || grade === "great";
 
 function marked(day: DayRow, lunar: LunarRow): boolean {
@@ -29,18 +38,39 @@ function marked(day: DayRow, lunar: LunarRow): boolean {
   return isGood(day.purposes[purpose]?.grade ?? "");
 }
 
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+const dday = (date: string, today: string) => {
+  const n = daysBetween(today, date);
+  return n === 0 ? "오늘" : n > 0 ? `D-${n}` : "";
+};
+const weekday = (date: string) => WEEK[new Date(`${date}T12:00:00`).getDay()];
+/** 좁은 칸에 들어갈 만큼 줄인 이름 */
+const short = (name: string) => ({ "부처님오신날": "부처님", "대체공휴일": "대체휴일", "지방선거일": "선거일", "새해 첫날": "새해", "정월대보름": "대보름", "설 연휴": "설연휴", "추석 연휴": "추석연휴" })[name]
+  ?? name.split(" ").at(-1)!.slice(0, 4);
+
 async function monthCard(): Promise<HTMLElement> {
   if (owner !== activeProfile()!.id) [owner, candidates] = [activeProfile()!.id, []];
   cursor ??= new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   const year = cursor.getFullYear();
   const month = cursor.getMonth() + 1;
-  const [chart, lunar] = await Promise.all([
+  const first = `${year}-${String(month).padStart(2, "0")}-01`;
+  const [chart, lunar, upcoming] = await Promise.all([
     chartFor(activeProfile()!, year, month),
     call<LunarRow[]>("month", { year, month }),
+    call<Upcoming[]>("anniversaries", { items: state.anniversaries, today: first }),
   ]);
   const days = chart.month_calendar.days;
   const today = localDate();
   if (!days.some((d) => d.date === picked)) picked = days.some((d) => d.date === today) ? today : days[0].date;
+
+  // 그날의 이름: 쉬는 날, 가족 생신·제사, 명절, 절기 순서.
+  const names = days.map((d, i) => {
+    const off = holidayName(d.date, lunar[i].lunar_name);
+    const family = upcoming.filter((a) => a.next === d.date).map((a) => a.title);
+    const extra = [lunar[i].lunar_name, lunar[i].term].filter((n): n is string => !!n && n !== off);
+    return { off, family, all: [...(off ? [off] : []), ...family, ...extra] };
+  });
+  const scoreOfDay = (d: DayRow) => (d.purposes[purpose] ?? d).score;
 
   const compare = h("div", {});
   const showCompare = () => {
@@ -56,7 +86,7 @@ async function monthCard(): Promise<HTMLElement> {
           button("빼기", () => { candidates = candidates.filter((x) => x.date !== d.date); showCompare(); }, "btn text")))),
     ] : []));
   };
-  // 누른 날의 설명은 아래에서 올라오는 창에 보여, 밀지 않고 바로 읽는다.
+  // 목적별 풀이와 견주기 담기는 아래에서 올라오는 창에서 본다.
   const openDetail = () => {
     const i = days.findIndex((d) => d.date === picked);
     const d = days[i];
@@ -79,24 +109,56 @@ async function monthCard(): Promise<HTMLElement> {
         }, "btn big secondary")));
   };
 
-  const grid = h("div", { class: "grid" }, ...["일", "월", "화", "수", "목", "금", "토"].map((w) => h("span", { class: "week" }, w)));
-  for (let i = 0; i < new Date(year, month - 1, 1).getDay(); i++) grid.append(h("span", {}));
+  // 누른 날의 설명은 달력 바로 아래 칸에서 바뀐다.
+  const panel = h("div", { class: "day-panel" });
+  panel.setAttribute("aria-live", "polite");
+  const showPanel = () => {
+    const i = days.findIndex((d) => d.date === picked);
+    const d = days[i];
+    const l = lunar[i];
+    const rating = d.purposes[purpose] ?? d;
+    const left = dday(d.date, today);
+    panel.replaceChildren(
+      h("h3", {}, `${month}월 ${i + 1}일 (${d.weekday})${left ? ` · ${left}` : ""}`),
+      h("p", { class: "note" }, [`음력 ${l.lunar_month}월 ${l.lunar_day}일`, l.sonless ? "손 없는 날" : "", ...names[i].all].filter(Boolean).join(" · ")),
+      h("p", { class: "lead" }, `${rating.tone_label} (${rating.score}점)`),
+      h("p", {}, d.summary),
+      button("자세히 · 날짜 견주기", openDetail, "btn big secondary"));
+  };
+
+  const cells: HTMLButtonElement[] = [];
+  const pick = (i: number) => {
+    picked = days[i].date;
+    cells.forEach((c, n) => (n === i ? c.setAttribute("aria-current", "date") : c.removeAttribute("aria-current")));
+    showPanel();
+    panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+
+  const grid = h("div", { class: "grid" }, ...[...WEEK].map((w, i) => h("span", { class: `week${i === 0 ? " sun" : i === 6 ? " sat" : ""}` }, w)));
+  grid.setAttribute("data-no-swipe", "");
+  const start = new Date(year, month - 1, 1).getDay();
+  for (let i = 0; i < start; i++) grid.append(h("span", {}));
   days.forEach((d, i) => {
-    const good = d.date >= today && marked(d, lunar[i]); // 지난 날은 추천 표시를 하지 않는다.
-    const cell: HTMLButtonElement = button("", () => {
-      picked = d.date;
-      grid.querySelector("[aria-current]")?.removeAttribute("aria-current");
-      cell.setAttribute("aria-current", "date");
-      openDetail();
-    }, `cell${good ? " good" : ""}${d.date === today ? " today" : ""}`);
+    const score = scoreOfDay(d);
+    const good = marked(d, lunar[i]);
+    const recommend = good && d.date >= today; // 지난 날은 추천 표시를 하지 않는다.
+    const wd = (start + i) % 7;
+    const { off, family, all } = names[i];
+    const label = off ?? family[0] ?? all[0] ?? "";
+    const cell: HTMLButtonElement = button("", () => pick(i), ["cell",
+      good ? "good" : score < NEUTRAL_MIN ? "care" : "",
+      d.date < today ? "gone" : "", d.date === today ? "today" : "",
+      off || wd === 0 ? "sun" : wd === 6 ? "sat" : ""].filter(Boolean).join(" "));
     // 점수는 고른 목적의 점수를 보여, 상세 창과 같은 값이 된다. 손 없는 날은 그날의 종합 점수다.
-    const score = (d.purposes[purpose] ?? d).score;
-    cell.append(h("span", { class: "d" }, String(i + 1)), h("small", {}, String(score)));
-    if (good) cell.append(h("em", {}, "◎"));
-    cell.setAttribute("aria-label", `${i + 1}일 ${score}점${good ? " 추천" : ""}`);
+    cell.append(h("span", { class: "d" }, String(i + 1)), h("small", {}, String(score)),
+      h("span", { class: `cal-tag${!off && family.length ? " family" : ""}` }, label ? short(label) : ""));
+    if (recommend) cell.append(h("em", {}, "◎"));
+    cell.setAttribute("aria-label", [`${i + 1}일 ${score}점`, recommend ? "추천" : "", ...all].filter(Boolean).join(" "));
     if (d.date === picked) cell.setAttribute("aria-current", "date");
+    cells.push(cell);
     grid.append(cell);
   });
+  showPanel();
   showCompare();
 
   const redraw = async () => {
@@ -109,37 +171,82 @@ async function monthCard(): Promise<HTMLElement> {
       toast((error as Error).message);
     }
   };
-  const move = (step: number) => () => {
-    const next = new Date(year, month - 1 + step, 1);
+  const show = (next: Date) => {
     if (next.getFullYear() < 1901 || next.getFullYear() > 2049) return toast("1901년부터 2049년까지 볼 수 있습니다.");
     cursor = next;
     void redraw();
   };
-  const section: HTMLElement = card("좋은 날 고르기",
+  const move = (step: number) => show(new Date(year, month - 1 + step, 1));
+  const arrow = (mark: string, name: string, step: number) => {
+    const b = button(mark, () => move(step), "btn secondary");
+    b.setAttribute("aria-label", name);
+    return b;
+  };
 
+  // 달력을 좌우로 쓸면 달이 넘어간다.
+  let from: { x: number; y: number } | null = null;
+  grid.addEventListener("touchstart", (e) => {
+    from = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  grid.addEventListener("touchend", (e) => {
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from.x;
+    const dy = e.changedTouches[0].clientY - from.y;
+    from = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    e.preventDefault();
+    move(dx < 0 ? 1 : -1);
+  });
+
+  const best = days.map((d, i) => ({ d, i })).filter(({ d, i }) => d.date > today && marked(d, lunar[i]))
+    .sort((a, b) => scoreOfDay(b.d) - scoreOfDay(a.d) || a.i - b.i).slice(0, 3);
+  const bestBox = h("div", { class: "best-days" },
+    h("p", {}, h("b", {}, "앞으로 좋은 날"), best.length ? " · 누르면 그 날짜로" : ""),
+    best.length
+      ? h("div", {}, ...best.map(({ d, i }) => {
+        const b = button("", () => pick(i), "best-day");
+        b.append(h("span", {}, `${i + 1}일 (${weekday(d.date)})`), h("b", {}, `${scoreOfDay(d)}점`));
+        return b;
+      }))
+      : h("p", { class: "note" }, "이 달에는 남은 추천일이 없어요. 다른 달을 넘겨 보세요."));
+
+  const events = days.flatMap((d, i) => names[i].all.map((name) => ({ d, i, name })));
+  const eventList = events.length ? h("details", { class: "month-events", open: true },
+    h("summary", {}, "이 달의 절기·명절·휴일"),
+    h("ul", { class: "days" }, ...events.map(({ d, i, name }) =>
+      h("li", {}, h("strong", {}, `${i + 1}일 (${weekday(d.date)}) ${name}`), dday(d.date, today) ? h("span", { class: "dday" }, dday(d.date, today)) : null)))) : null;
+
+  const thisMonth = today.startsWith(first.slice(0, 7));
+  const section: HTMLElement = h("section", { class: "month" },
+    h("div", { class: "month-nav" },
+      arrow("◀", "이전 달", -1),
+      h("div", {}, h("strong", {}, `${year}년 ${month}월`),
+        thisMonth ? null : button("오늘로", () => { picked = ""; show(new Date(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, 1)); }, "btn text")),
+      arrow("▶", "다음 달", 1)),
     choices("목적", PURPOSES, purpose, (v) => {
       purpose = v;
       void redraw();
     }),
-    h("div", { class: "month-nav" },
-      button("◀ 이전", move(-1), "btn secondary"),
-      h("strong", {}, `${year}년 ${month}월`),
-      button("다음 ▶", move(1), "btn secondary")),
+    bestBox,
     grid,
-    h("p", { class: "note" }, purpose === "sonless"
-      ? "◎ 손 없는 날: 음력 끝자리가 9·0인 날 (이사·집수리에 많이 고릅니다)"
-      : "칸 아래 숫자는 점수예요. ◎ 표시가 추천하는 날입니다. 날짜를 누르면 설명이 나옵니다."),
-    compare);
-  section.classList.add("month");
+    h("p", { class: "cal-key" }, h("span", { class: "good" }, "좋은 날 ◎"), h("span", {}, "보통"), h("span", { class: "care" }, "조심"), h("span", { class: "off" }, "빨간 글씨 = 휴일")),
+    purpose === "sonless" ? h("p", { class: "note" }, "◎ 손 없는 날: 음력 끝자리가 9·0인 날 (이사·집수리에 많이 고릅니다)") : null,
+    hasHolidayList(year) ? null : h("p", { class: "note" }, "이 해는 대체공휴일·선거일이 달력에 빠져 있어요."),
+    panel,
+    compare,
+    eventList);
   return section;
 }
 
-async function familyCard(open = false): Promise<HTMLElement> {
+async function familyCard(changed: () => void, open = false): Promise<HTMLElement> {
   const rows = await call<Upcoming[]>("anniversaries", { items: state.anniversaries, today: localDate() });
   const draft: Anniversary = { id: "", title: "", month: 1, day: 1, calendar: "lunar" };
   const range = (n: number, unit: string): [string, string][] => Array.from({ length: n }, (_, i) => [String(i + 1), `${i + 1}${unit}`]);
   const name = h("input", { type: "text", maxLength: 20, placeholder: "예: 아버님 제사" });
-  const redraw = async () => section.replaceWith(await familyCard());
+  const redraw = async () => {
+    changed();
+    section.replaceWith(await familyCard(changed));
+  };
 
   const list = rows.map((r) => h("li", {},
     h("strong", {}, r.title),
@@ -183,5 +290,13 @@ async function familyCard(open = false): Promise<HTMLElement> {
 }
 
 export async function renderCalendar(): Promise<HTMLElement[]> {
-  return [await monthCard(), await familyCard()];
+  let month = await monthCard();
+  const changed = () => {
+    const mine = ++latest;
+    const old = document.querySelector<HTMLElement>("section.month");
+    void monthCard().then((next) => {
+      if (mine === latest && old?.isConnected) old.replaceWith((month = next));
+    }).catch((error) => toast((error as Error).message));
+  };
+  return [month, await familyCard(changed)];
 }

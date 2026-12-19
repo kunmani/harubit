@@ -26,6 +26,19 @@ class BridgeTest(unittest.TestCase):
         self.assertTrue(errors)
         self.assertIn("없는날", errors[0])
 
+    def test_month_marks_solar_terms_and_lunar_holidays(self):
+        def marks(year, month, key):
+            return {r["date"][5:]: r[key] for r in call("month", year=year, month=month)["data"] if r[key]}
+
+        self.assertEqual(marks(2026, 12, "term"), {"12-07": "대설", "12-22": "동지"})
+        self.assertEqual(marks(2027, 2, "lunar_name"),
+                         {"02-06": "설 연휴", "02-07": "설날", "02-08": "설 연휴", "02-21": "정월대보름"})
+        september = marks(2027, 9, "lunar_name")
+        self.assertEqual([september.get(f"09-{d}") for d in (14, 15, 16)], ["추석 연휴", "추석", "추석 연휴"])
+        self.assertEqual(marks(2027, 5, "lunar_name")["05-13"], "부처님오신날")
+        for year in (1901, 2049):
+            self.assertEqual(len(marks(year, 12, "term")), 2)
+
     def test_backup_accepts_real_solar_and_lunar_dates(self):
         profiles = [{
             "id": "good", "name": "순자", "calendar": "lunar", "leap": True,

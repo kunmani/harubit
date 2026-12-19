@@ -23,7 +23,7 @@ import { openReading } from "./reading";
 import { todayLink } from "../ohaeng";
 import { fillCard } from "./fill";
 import { advice, extraCards, hoursCard, luckyCard, weekCard, type Lunar } from "./today-detail";
-import { button, card, choices, FOCUS, h, settingsLink, sheet, toast, whoPicker, talkButtons } from "../ui";
+import { button, card, choices, FOCUS, h, calendarLink, settingsLink, sheet, toast, whoPicker, talkButtons } from "../ui";
 
 export { advice, skyIcon } from "./today-detail";
 
@@ -230,7 +230,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     h("div", {},
       h("p", { class: "top-date" }, shortDate),
       h("p", { class: "top-hello" }, `음력 ${moons[i].lunar_month}월 ${moons[i].lunar_day}일`)),
-    h("div", { class: "appbar-tools" }, whoPicker(), settingsLink()));
+    h("div", { class: "appbar-tools" }, whoPicker(), calendarLink(), settingsLink()));
 
   const yesterday = days[i - 1];
   const week = chart.week_un.days;
