@@ -95,8 +95,8 @@ function special(profile: Profile, today: string, moon: Lunar | undefined, seaso
 
 /** 저녁 6시부터는 내일의 빛을 보낸다. */
 export const isEvening = (now = new Date()): boolean => now.getHours() >= EVENING;
-/** 받은 날을 적는 값. 낮의 빛과 저녁의 내일 빛은 따로 받는다. */
-export const lightKey = (): string => (isEvening() ? `${localDate()} 저녁` : localDate());
+/** 받은 날을 적는 칸. 낮의 빛과 저녁의 내일 빛은 따로 받는다. */
+export const lightSlot = (id: string): string => (isEvening() ? `${id} 저녁` : id);
 
 /** 내일 카드: 내일의 점수·한 줄·해 볼 일. 생신·절기·보름도 내일 기준으로 본다. */
 async function tomorrowCard(profile: Profile): Promise<LightCard> {

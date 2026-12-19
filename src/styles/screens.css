@@ -163,7 +163,7 @@ dialog.camera[open] { display: flex; flex-direction: column; }
 .discovery-mascot img { width: 3.6rem; height: 3.6rem; object-fit: contain; flex: none; }
 .discovery-mascot p { margin: 0; font-size: 0.85rem; }
 .me-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0.6rem 0 0.9rem; }
-.me-links .btn { min-height: 3rem; }
+.me-links .btn { min-height: max(44px, var(--control-large-height)); }
 /* 캐릭터 그림은 바탕이 흰 회색이라 동그랗게 잘라 네모 자국을 없앤다. */
 img[src*="/mascots/"] { border-radius: 50%; }
 .day-link { display: flex; flex-direction: column; align-items: center; margin: 0 0 0.8rem; padding-block: 0.6rem; }

@@ -250,7 +250,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
       scoreRing(score, true),
       h("p", {}, h("small", {}, `${profile.name}님의 오늘 · ${streakCount}일째`), h("b", {}, t.advanced.level)),
       castButton),
-    h("h2", {}, say.title),
+    // 오늘의 빛 카드에서 이미 본 날은 바로 「해 보세요」로 이어진다.
+    state.startStyle === "light" && state.lightDay[profile.id] === localDate() ? null : h("h2", {}, say.title),
     h("div", { class: "today-flow" },
       h("span", {}, diffText),
       h("span", {}, `주 평균 ${weekAverage}점`),

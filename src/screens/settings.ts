@@ -178,18 +178,20 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           state.focus = v;
           save();
         }, h("p", { class: "note" }, "고른 분야를 먼저 보여 드려요.")),
-        pickRow<typeof state.startStyle>("spark", "처음 화면 모양", "처음 화면 모양", [["light", "빛 받기 카드"], ["classic", "이전 화면"]], state.startStyle, (v) => {
-          state.startStyle = v;
-          save();
-        }, h("p", { class: "note" }, "「빛 받기 카드」는 버튼을 누르면 카드가 열려요. 「이전 화면」은 누르면 바로 오늘 화면으로 가요.")),
-        pickRow<string>("spark", "빛 받을 때 소리", "빛 받기 소리", [["on", "켜기"], ["off", "끄기"]], state.lightSound ? "on" : "off", (v) => {
-          state.lightSound = v === "on";
-          save();
-        }, h("p", { class: "note" }, "시작 화면에서 「빛 받기」를 누를 때 나는 종소리예요.")),
         pickRow<number>("speak", "읽어 주는 빠르기", "읽기 속도", [[0.7, "천천히"], [0.85, "보통"], [1.05, "빠르게"]], state.speechRate, (v) => {
           state.speechRate = v;
           save();
         }, speakButton(() => "이 빠르기로 읽어 드려요."))),
+      ...group("처음 화면",
+        pickRow<typeof state.startStyle>("phone", "처음 화면 모양", "처음 화면 모양", [["light", "빛 받기 카드"], ["classic", "이전 화면"]], state.startStyle, (v) => {
+          state.startStyle = v;
+          save();
+        }, h("p", { class: "note" }, "「빛 받기 카드」는 버튼을 누르면 카드가 열려요. 「이전 화면」은 누르면 바로 오늘 화면으로 가요.")),
+        pickRow<string>("speak", "빛 받을 때 소리", "빛 받기 소리", [["on", "켜기"], ["off", "끄기"]], state.lightSound ? "on" : "off", (v) => {
+          state.lightSound = v === "on";
+          save();
+        }, h("p", { class: "note" }, "시작 화면에서 「빛 받기」를 누를 때 나는 종소리예요.")),
+        withMark(button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "row"), "spark")),
       ...familyGroup,
       ...group("관리",
         withMark(button("매일 아침 알림 받기", openReminder, "row"), "bell"),
@@ -198,7 +200,6 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           kakaoApp(),
           withIcon(button("문자로 보내기", smsApp, "btn big secondary"), "share"),
           button("다른 방법으로 공유", () => void shareApp(), "btn big secondary")),
-        withMark(button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "row"), "spark"),
         row("graph", "앱 사용 기록", "", ...usageBody()),
         row("info", "앱 정보·개인정보", __BUILT__.replace(/(\d+)월 (\d+)일.*/, "$1/$2"), ...about())));
   };

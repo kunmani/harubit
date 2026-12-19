@@ -46,6 +46,14 @@
 .light-card .light-todo { background: color-mix(in srgb, var(--tone) 16%, var(--card)); border-radius: var(--r-m); padding: 0.7rem; animation: landing-up 0.6s 1.1s both; }
 :root[data-size="xlarge"] .light-pills { flex-direction: column; }
 
+/* 저녁: 노을 하늘 (어두운 화면은 이미 밤하늘이라 그대로 둔다) */
+:root[data-theme="light"] .landing.light.evening { --sky: linear-gradient(#8d86d4 0, #c2a2df 22%, #ffb9a6 48%, #ffd6ae 66%, #f6f3fd 84%); }
+:root[data-theme="light"] .landing.light.evening:not(.received) > .light-gold { background: linear-gradient(#f5a3a0, #ffc07c 45%, #fff0d8); }
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] .landing.light.evening { --sky: linear-gradient(#8d86d4 0, #c2a2df 22%, #ffb9a6 48%, #ffd6ae 66%, #f6f3fd 84%); }
+  :root[data-theme="auto"] .landing.light.evening:not(.received) > .light-gold { background: linear-gradient(#f5a3a0, #ffc07c 45%, #fff0d8); }
+}
+
 :root[data-theme="dark"] .landing.light { --light-sky: linear-gradient(#17133a, #2c2458 55%, #43305a); }
 :root[data-theme="dark"] .landing.light > .light-gold { background: linear-gradient(#1c1748, #4a3273 45%, #a8623f); }
 :root[data-theme="dark"] .landing.light.received > .light-gold { background: var(--light-sky); }

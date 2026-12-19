@@ -4,7 +4,7 @@
   --bg: #f4f3f8; --card: #fff; --text: #1b1a22; --sub: #5f5d6e; --line: #e8e6f0; --soft: #f2f0f8;
   --brand: #5b3fe0; --brand-soft: #eeeaff; --on-brand: #fff; --warm: #ff8f5e;
   --action: #5b3fe0; --action-soft: #eeeaff; --on-action: #fff;
-  --control-radius: 1rem; --control-height: 2.4rem; --control-large-height: 2.8rem;
+  --control-radius: 1rem; --control-height: 2.4rem; --control-large-height: 2.7rem;
   --tabs-height: 3.1rem;
   --glass: rgb(255 255 255 / 0.84); --shadow: 0 1px 2px rgb(30 20 70 / 0.04), 0 8px 24px rgb(30 20 70 / 0.06);
   --go: #0d8a5b; --go-bg: #e2f6ed; --stop: #b25a0c; --stop-bg: #fff0e0; --talk: #2e5fd0; --talk-bg: #e7eefe;
@@ -72,7 +72,7 @@ button { min-height: max(44px, var(--control-height)); }
 .btn.secondary:hover, .btn.secondary:focus-visible { background: color-mix(in srgb, var(--action-soft) 78%, var(--action)); }
 .btn.secondary:active { background: var(--action); color: var(--on-action); box-shadow: none; }
 .btn.outline { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sub) 55%, transparent); }
-.btn.big { width: 100%; min-height: max(52px, var(--control-large-height)); font-size: 1rem; margin-top: 0.6rem; }
+.btn.big { width: 100%; min-height: max(44px, var(--control-large-height)); font-size: 1rem; margin-top: 0.6rem; }
 /* 카드 바로 아래 큰 버튼은 카드 아래 여백만 쓴다(여백이 두 번 더해지지 않게) */
 .card + .btn.big, .hero + .btn.big, .actions + .btn.big, .field + .btn.big { margin-top: 0; }
 .btn.text { background: none; color: var(--sub); text-decoration: underline; padding: 0; }
@@ -180,7 +180,7 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 .guide small { display: block; font-size: 0.85rem; font-weight: 700; color: var(--sub); }
 .guide li p { margin: 0; font-size: 1rem; font-weight: 650; line-height: 1.4; word-break: keep-all; }
 .guide .actions { margin: 0.4rem 0 0; }
-.guide .actions > * { flex: 1 1 7rem; min-height: max(46px, 2.4rem); }
+.guide .actions > * { flex: 1 1 7rem; min-height: max(44px, 2.4rem); }
 
 .block { margin: 1.4rem 0 0.8rem; }
 .block-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0.3rem 0.6rem; }
@@ -216,7 +216,7 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
   box-shadow: 0 8px 20px color-mix(in srgb, var(--action) 22%, transparent);
 }
 .btn.family-add .icon { width: 1.2rem; height: 1.2rem; }
-.btn.family-add.compact { min-height: 3rem; width: fit-content; margin: 0.2rem auto 0; padding-inline: 1rem; }
+.btn.family-add.compact { min-height: max(44px, var(--control-large-height)); width: fit-content; margin: 0.2rem auto 0; padding-inline: 1rem; }
 .btn.family-add:hover, .btn.family-add:focus-visible { box-shadow: 0 10px 24px color-mix(in srgb, var(--action) 32%, transparent); }
 .privacy-line { display: block; text-align: center; }
 .privacy-line .icon { display: inline-block; width: 1rem; height: 1rem; vertical-align: -0.2em; margin-right: 0.3rem; }

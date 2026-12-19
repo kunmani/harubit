@@ -1,5 +1,5 @@
 /** 「빛 받기」의 소리와 화면 효과 — 소리는 파일 없이 휴대폰이 직접 만든다. */
-import type { Fall } from "./light-card";
+import { moonPath, type Fall } from "./light-card";
 import { state } from "./store";
 
 let audio: AudioContext | null = null;
@@ -65,6 +65,8 @@ export type Fx = {
   /** 빛을 받은 뒤에는 별과 빛줄기를 그리지 않는다. */
   done: boolean;
   fall: Fall;
+  /** 저녁에는 가운데 별 대신 달이 뜬다. */
+  moon: boolean;
   burst: (from: Point) => void;
 };
 
@@ -77,7 +79,7 @@ export function startFx(canvas: HTMLCanvasElement, anchor: () => { stars: DOMRec
   let sparks: Spark[] = [], flakes: Flake[] = [];
   let comet = 0, flash = 0, last = 0, seen = false;
   const fx: Fx = {
-    charge: 0, done: false, fall: null,
+    charge: 0, done: false, fall: null, moon: false,
     burst(from) {
       flash = 1;
       for (let i = 0; i < 60; i++) {
@@ -90,6 +92,20 @@ export function startFx(canvas: HTMLCanvasElement, anchor: () => { stars: DOMRec
     ctx!.globalAlpha = Math.max(0, alpha);
     ctx!.drawImage(sprite(color), x - r * 1.5, y - r * 1.5, r * 3, r * 3);
     ctx!.globalAlpha = 1;
+  };
+
+  const crescent = new Path2D(moonPath(5));
+  const drawMoon = (x: number, y: number, r: number, color: string) => {
+    ctx!.save();
+    ctx!.translate(x, y);
+    ctx!.rotate(-0.4);
+    ctx!.scale(r / 66, r / 66);
+    ctx!.translate(-90, -70);
+    ctx!.fillStyle = color;
+    ctx!.shadowColor = "#ffb44d";
+    ctx!.shadowBlur = 24;
+    ctx!.fill(crescent);
+    ctx!.restore();
   };
 
   function frame(now: number): void {
@@ -139,6 +155,7 @@ export function startFx(canvas: HTMLCanvasElement, anchor: () => { stars: DOMRec
         }
         if (i === 1 && comet < 1) return;
         const on = i < lit;
+        if (i === 1 && fx.moon) return drawMoon(s.x, s.y, on ? 29 : 25, on ? "#ffb23e" : "#fff3c4");
         star(s.x, s.y, s.r * (on ? 1.3 + Math.sin(now / 120 + i) * 0.1 : 1 + Math.sin(now / 600 + i * 2) * 0.05), on ? "#ffb23e" : "#ffffff", 1);
       });
     }
