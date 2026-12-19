@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any
 
+from fortune_core.saju_judgment import strength_level
 from fortune_core.solar_terms_data import FIRST_YEAR, MINUTES
 from fortune_core.saju_fortune import SHIPSIN_MEANING, STAGE_NOTE, build_area_fortune
 from fortune_core.saju_rating import (
@@ -380,16 +381,12 @@ def _gyeokguk_payload(jg: Any) -> dict[str, Any]:
 
 
 def _yongsin_payload(ys: Any) -> dict[str, Any]:
-    strength = ys.ilgan_strength
+    level = strength_level(ys)
     return {
         "yong": {"hanja": str(ys.yong_o_haeng.hanja), "hangul": str(ys.yong_o_haeng.hangul)},
         "hee": {"hanja": str(ys.hee_o_haeng.hanja), "hangul": str(ys.hee_o_haeng.hangul)} if ys.hee_o_haeng else None,
         "method": _enum_label(ys.method),
         "reason": ys.reason or "",
-        "strength": {
-            "level": _enum_label(strength.level),
-            "total": float(strength.total),
-            "reason": strength.reason or "",
-        },
+        "strength": {"level": {"hangul": level}, "reason": ys.eokbu.reason},
         "johu": str(ys.johu) if ys.johu else "",
     }

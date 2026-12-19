@@ -26,6 +26,7 @@ from fortune_core.saju_analysis import (
 from fortune_core.hapchung_explain import relation_rows
 from fortune_core.sinsal_explain import sinsal_dictionary, sinsal_now, sinsal_rows
 from fortune_core.saju_birth import solar_from_lunar, to_standard_time
+from fortune_core.saju_judgment import AppAnalysis, strength_level
 from fortune_core.saju_cities import CITY_LONGITUDES, DEFAULT_CITY, resolve_city_name
 from fortune_core.saju_fortune import (
     add_purpose_ratings,
@@ -57,7 +58,6 @@ try:
         Gender,
         MonthPillar,
         Saju,
-        SajuAnalysis,
         Sewoon,
         YearPillar,
     )
@@ -154,7 +154,7 @@ def compute_saju(
         longitude=lon,
         yaja_si_separated=yaja_si_separated,
     )
-    natal = _Natal(saju, SajuAnalysis(saju), solar_terms, lon, yaja_si_separated, "남" if g is Gender.MALE else "여")
+    natal = _Natal(saju, AppAnalysis(saju), solar_terms, lon, yaja_si_separated, "남" if g is Gender.MALE else "여")
     _validate_target(target_year, target_month)
     fortune_year = target_year or datetime.now().year
     fortune_month = target_month or datetime.now().month
@@ -189,7 +189,7 @@ def compute_saju(
     o_haeng = str(natal.day_master.o_haeng.hangul)
     gyeokguk_name = str(_enum_label(jg.gyeokguk).get("hangul") or jg)
     hee = str(ys.hee_o_haeng.hangul) if ys.hee_o_haeng else None
-    strength_label = str(ys.ilgan_strength.level.hangul)
+    strength_label = strength_level(ys)
     shipsin_stem, shipsin_branch, unseong = _natal_shipsin_unseong(analysis)
 
     pillars = _natal_pillars(saju, hour_unknown)
