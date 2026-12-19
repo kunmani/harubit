@@ -5,7 +5,7 @@ import { call } from "./engine";
 import { dayElement, type Season } from "./greeting";
 import { headline } from "./headline";
 import { luckyOf } from "./lucky";
-import { localDate, type Profile } from "./store";
+import { localDate, state, type Profile } from "./store";
 import { softLevel } from "./text";
 import { around } from "./screens/today";
 import type { Lunar } from "./screens/today-detail";
@@ -29,6 +29,8 @@ export type LightCard = {
   fall: Fall;
   /** 태어난 밤의 달: 초승(0)부터 센 날수 */
   moonAge?: number;
+  /** 새해 첫 빛의 「올해의 한 글자」 */
+  word?: string;
   /** 일주의 오행 — 캐릭터를 고른다 */
   element: ElementKey;
 };
@@ -72,6 +74,8 @@ type Special = Pick<LightCard, "ribbon" | "motif" | "fall"> & Partial<Pick<Light
 
 function special(profile: Profile, today: string, moon: Lunar | undefined, seasons: Season[]): Special | null {
   const [year, month, day] = today.split("-").map(Number);
+  // 전날 저녁의 「내일의 빛」이 새해를 알린다.
+  if (month === 1 && day === 1) return { ribbon: "새해 카드", motif: "🌅", fall: "confetti", lines: ["내일 아침이면", "새해가 떠올라요"] };
   const birthday = profile.calendar === "lunar"
     ? moon?.lunar_month === profile.month && moon.lunar_day === profile.day
     : month === profile.month && day === profile.day;
@@ -91,6 +95,52 @@ function special(profile: Profile, today: string, moon: Lunar | undefined, seaso
       todo: "저녁에 달을 보며 소원 하나 빌어 보세요.", tone: "#e0a21a", sky: ["#b7aeea", "#e6d8f8", "#fff0c4"] };
   }
   return null;
+}
+
+/** 「올해의 한 글자」 — 그해 총운에 들어오는 기운(십신)마다 하나. */
+const YEAR_WORDS: Record<string, [string, string]> = {
+  비견: ["벗", "곁에 있는 사람과 함께 걸으면 좋은 해예요."],
+  겁재: ["담", "든든한 담을 두르듯 내 것을 잘 지키는 해예요."],
+  식신: ["복", "맛있게 먹고 즐겁게 지내며 복을 짓는 해예요."],
+  상관: ["꽃", "숨은 재주가 꽃처럼 피어나는 해예요."],
+  편재: ["길", "새로 난 길에서 좋은 기회를 만나는 해예요."],
+  정재: ["알", "꾸준히 들인 수고가 알차게 여무는 해예요."],
+  편관: ["힘", "차근차근 견디며 더 단단해지는 해예요."],
+  정관: ["빛", "애써 온 일을 알아주는 사람이 생기는 해예요."],
+  편인: ["샘", "새로운 생각이 샘처럼 솟는 해예요."],
+  정인: ["품", "따뜻한 도움과 배움이 찾아오는 해예요."],
+};
+
+/** 1월 1일부터 7일 사이, 올해 아직 새해 첫 빛을 받지 않았으면(받은 그날은 다시 열어도) 참. */
+export function newYearDue(id: string, today = localDate()): boolean {
+  const [year, month, day] = today.split("-").map(Number);
+  const got = state.newLight[id];
+  return month === 1 && day <= 7 && (got === today || !got?.startsWith(`${year}-`));
+}
+
+async function newYearCard(profile: Profile): Promise<LightCard> {
+  const year = Number(localDate().slice(0, 4));
+  const chart = await chartFor(profile, year, 1);
+  const y = chart.year_un;
+  const overall = y.areas.find((a) => a.key === "overall")!;
+  const [word, meaning] = YEAR_WORDS[overall.shipsin] ?? YEAR_WORDS.식신;
+  const lucky = luckyOf(chart.yong);
+  const months = y.highlights.best_months.slice(0, 3);
+  return {
+    kind: "day",
+    ribbon: "새해 첫 빛",
+    date: `${year}년을 여는 빛`,
+    lines: [`${year}년의 해가`, "떠올랐어요"],
+    pills: [
+      { label: "올해 점수", value: `${Math.round(y.advanced.score)}점` },
+      ...(months.length ? [{ label: "좋은 달", value: `${months.join("·")}월` }] : []),
+      ...(lucky ? [{ label: "힘이 되는 색", value: lucky.color.split("·")[0], swatch: lucky.swatch }] : []),
+    ],
+    todo: meaning,
+    word,
+    tone: "#f08a3c", sky: ["#f4b7a8", "#ffd9a0", "#fff6dc"], motif: "🌅", fall: "confetti",
+    element: elementOf(chart.pillars.day!.hangul[0]),
+  };
 }
 
 /** 저녁 6시부터는 내일의 빛을 보낸다. */
@@ -143,6 +193,8 @@ export function twoLines(text: string): [string, string] {
 }
 
 export async function loadCard(profile: Profile, birth: boolean): Promise<LightCard> {
+  // 새해 첫 빛은 저녁에 열어도 놓치지 않는다.
+  if (!birth && newYearDue(profile.id)) return newYearCard(profile);
   if (!birth && isEvening()) return tomorrowCard(profile);
   const today = localDate();
   const [y, m] = today.split("-").map(Number);

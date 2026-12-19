@@ -367,5 +367,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
   strip?.querySelector(".strip-x")?.setAttribute("aria-label", "신년운세 안내 숨기기");
   const backupBox = backup ? h("section", { class: "backup-box" }, h("h2", {}, "가족 정보 챙기기"), backup) : null;
 
-  return [h("div", { class: "today-main" }, head, strip, hero, ...(tomorrowCard ? [tomorrowCard] : []), areasCard, knowGroup, tryGroup, recordGroup, backupBox)];
+  // 「아주 크게」에서는 「해 보세요」가 첫 화면에 보이도록 신년운세 띠를 점수 아래에 둔다.
+  const big = document.documentElement.dataset.size === "xlarge";
+  return [h("div", { class: "today-main" }, head, big ? null : strip, hero, big ? strip : null, ...(tomorrowCard ? [tomorrowCard] : []), areasCard, knowGroup, tryGroup, recordGroup, backupBox)];
 }

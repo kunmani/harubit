@@ -1,6 +1,6 @@
 /** 다시 온 사람의 시작 화면 — 「빛 받기」를 누르면 해가 떠오르고 오늘의 빛 카드가 열린다. */
 import { mascotOf, type ElementKey } from "../character";
-import { isEvening, lightSlot, loadCard, moonPath, type LightCard } from "../light-card";
+import { isEvening, lightSlot, loadCard, moonPath, newYearDue, type LightCard } from "../light-card";
 import { bell, buzz, startFx, wakeSound } from "../light-fx";
 import { localDate, save, state, type Profile } from "../store";
 import { button, h } from "../ui";
@@ -18,6 +18,7 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
   const slot = lightSlot(profile.id);
   const when = isEvening() ? "내일" : "오늘";
   const birth = !state.nightSeen.includes(profile.id);
+  const newYear = !birth && newYearDue(profile.id);
   // 「처음 화면 보기」로 다시 연 때는 처음 장면부터 보여 준다.
   const again = auto && !birth && state.lightDay[slot] === today;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,7 +52,7 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
   hold.setAttribute("aria-label", "빛 받기");
   const stage = h("div", { class: "light-stage" }, h("div", { class: "light-hill" }), mascot);
   const home = h("div", { class: "light-home" },
-    h("p", { class: "brand" }, "내일빛"), sky, title, h("p", { class: "sub" }, `${isEvening() ? "달과 별" : "별 셋"}에 ${when}의 빛을 담아 보냈어요`),
+    h("p", { class: "brand" }, "내일빛"), sky, title, h("p", { class: "sub" }, `${isEvening() ? "달과 별" : "별 셋"}에 ${newYear ? "새해 첫" : `${when}의`} 빛을 담아 보냈어요`),
     stage, hint, hold, ...extras);
   const screen = h("section", { class: isEvening() ? "landing light evening" : "landing light" }, gold, home, canvas);
 
@@ -139,6 +140,7 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
       // 오늘의 빛을 받았으면 같은 말인 덕담은 저절로 띄우지 않는다.
       state.greetingShown = today;
     }
+    if (card.word) state.newLight[profile.id] = today;
     save();
 
     const friend = h("img", { class: "light-friend", src: cut(card.element), alt: `${mascotOf(card.element).name} 캐릭터`, draggable: false });
@@ -165,11 +167,15 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
     if (moon) {
       moon.innerHTML = `<svg viewBox="0 0 140 140" role="img" aria-label="태어난 밤의 달"><circle cx="70" cy="70" r="66" fill="#4a427d"/><path d="${moonPath(card.moonAge!)}" fill="#ffd36b"/></svg>`;
     }
+    const sunrise = card.word ? h("div", { class: "light-sunrise" },
+      h("div", { class: "light-sun" }, h("b", {}, card.word)),
+      h("small", {}, "올해의 한 글자")) : null;
     const paper = h("article", { class: "light-card" },
       motif,
       card.ribbon ? h("p", { class: "light-ribbon" }, card.ribbon) : null,
       h("p", { class: "light-date" }, card.date),
       moon,
+      sunrise,
       h("h2", {}, card.lines[0], h("br"), card.lines[1]),
       card.pills.length ? h("div", { class: "light-pills" }, ...card.pills.map((p) => {
         const swatch = p.swatch ? h("i", {}) : null;

@@ -66,6 +66,8 @@ export type State = {
   lightDay: Record<string, string>;
   /** 「태어난 밤」 카드를 본 사람 id */
   nightSeen: string[];
+  /** 「새해 첫 빛」을 받은 날(YYYY-MM-DD), 사람마다. */
+  newLight: Record<string, string>;
   /** 빛 받을 때 소리 */
   lightSound: boolean;
   /** 처음 화면: 빛 받기 카드(light) / 이전 화면(classic) */
@@ -109,6 +111,7 @@ const DEFAULTS: State = {
   greetingShown: "",
   lightDay: {},
   nightSeen: [],
+  newLight: {},
   lightSound: true,
   startStyle: "light",
   newYearSeen: 0,
@@ -159,6 +162,7 @@ const freshState = (): State => ({
   discoveries: {},
   lightDay: {},
   nightSeen: [],
+  newLight: {},
   tabVisits: {},
 });
 
@@ -219,6 +223,7 @@ function recover(saved: unknown): State {
   else storageRecovered = true;
   if (typeof saved.greetingShown === "string") next.greetingShown = saved.greetingShown;
   if (stringMap(saved.lightDay)) next.lightDay = saved.lightDay;
+  if (stringMap(saved.newLight)) next.newLight = saved.newLight;
   if (Array.isArray(saved.nightSeen)) next.nightSeen = saved.nightSeen.filter((id): id is string => typeof id === "string");
   next.lightSound = saved.lightSound !== false;
   next.startStyle = saved.startStyle === "classic" ? "classic" : "light";

@@ -38,7 +38,9 @@ export function renderTabs(tabs: HTMLElement, route: () => string, active: TabKe
   if (pill.parentElement !== tabs) tabs.prepend(pill);
   tabs.querySelectorAll("a").forEach((a) => a.remove());
   tabs.append(...TAB_ITEMS.map(([key, mark, label]) => {
-    const a = h("a", { href: `#${key}` }, h("span", { class: "tab-icon" }, icon(mark as IconName)), h("span", { class: "tab-label" }, label));
+    const a = h("a", { href: `#${key}` }, h("span", { class: "tab-icon" }, icon(mark as IconName)), h("span", { class: "tab-label" },
+      // 「아주 크게」에서는 한 줄이 되도록 뒷말을 숨긴다.
+      ...(key === "me" ? ["관상", h("span", { class: "tab-more" }, " 손금")] : [label])));
     if (key === active) a.setAttribute("aria-current", "page");
     else if (tabHasNews(key)) {
       const dot = h("span", { class: "tab-dot" });

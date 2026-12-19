@@ -29,7 +29,7 @@
   }
 }
 :root[data-size="large"] { font-size: 19px; }
-:root[data-size="xlarge"] { font-size: 23px; --tabs-height: 3.8rem; }
+:root[data-size="xlarge"] { font-size: 23px; --tabs-height: 3.2rem; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
