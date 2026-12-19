@@ -34,8 +34,8 @@ export async function openTomorrow(who: string, day: DayRow, moon: Lunar, yong: 
     h("div", { class: `total-hero ${band(day.score)}` },
       scoreRing(day.score, true),
       h("div", {}, h("small", {}, date), h("b", {}, softLevel(day.score)), h("p", {}, say.title))),
+    ready.length ? h("section", { class: "total-part" }, h("h3", {}, "챙길 것"), ...ready.map((line) => h("p", {}, line))) : null,
     h("section", { class: "total-part" }, h("h3", {}, "해 보세요"), h("p", {}, say.todo)),
     h("section", { class: "total-part" }, h("h3", {}, "조심하세요"), h("p", {}, say.avoid)),
-    ready.length ? h("section", { class: "total-part" }, h("h3", {}, "챙길 것"), ...ready.map((line) => h("p", {}, line))) : null,
     talkButtons(words));
 }

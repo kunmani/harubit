@@ -623,6 +623,19 @@ try {
   await page.goBack();
   await page.locator(".today-hero").waitFor();
   await shot("2-today-calendar-button");
+  // 작은 휴대폰의 「아주 크게」에서도 이름이 보이고, 캐릭터는 점수 동그라미와 같은 줄에 있어야 한다.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.evaluate(() => document.documentElement.setAttribute("data-size", "xlarge"));
+  const big = await page.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect();
+    const [ring, mascot] = [box(".today-hero .hero-score > :first-child"), box(".mascot-open")];
+    return { who: box("select.who").width, sameRow: mascot.top < ring.bottom && mascot.bottom > ring.top };
+  });
+  if (big.who < 120) errors.push(`아주 크게에서 이름 칸이 좁음: ${big.who}px`);
+  if (!big.sameRow) errors.push("아주 크게에서 캐릭터가 아랫줄로 밀림");
+  await shot("2-today-xlarge-head");
+  await page.evaluate(() => document.documentElement.removeAttribute("data-size"));
+  await page.setViewportSize(originalViewport);
   await tab("오늘");
   if (await page.locator(".newyear-strip").count()) {
     await page.locator(".newyear-strip .strip-go").click();

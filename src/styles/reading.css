@@ -13,7 +13,7 @@
 .sheet-edge { position: sticky; bottom: 0; height: 0; overflow: visible; pointer-events: none; }
 .sheet-edge::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4.2rem; background: linear-gradient(to top, var(--card) 25%, transparent); pointer-events: none; opacity: 1; }
 .sheet-edge:has(.sheet-more[hidden])::before { opacity: 0; }
-.sheet-more { position: absolute; left: 50%; bottom: 0.7rem; translate: -50% 0; pointer-events: auto; border: 0; border-radius: 99px; padding: 0.5rem 1rem; min-height: 2.4rem; background: var(--brand); color: #fff; font-weight: 800; font-size: 0.85rem; box-shadow: 0 6px 16px -4px rgb(20 10 60 / 0.4); cursor: pointer; animation: nudge 1.6s ease-in-out infinite; }
+.sheet-more { position: absolute; left: 50%; bottom: 0.5rem; translate: -50% 0; width: max-content; max-width: calc(100% - 1rem); pointer-events: auto; border: 0; border-radius: 99px; padding: 0.15rem 0.8rem; min-height: 2.1rem; background: var(--brand); color: #fff; font-weight: 800; font-size: 0.75rem; box-shadow: 0 6px 16px -4px rgb(20 10 60 / 0.4); cursor: pointer; animation: nudge 1.6s ease-in-out infinite; }
 .sheet-more[hidden] { display: none; }
 @keyframes nudge { 50% { transform: translateY(3px); } }
 @keyframes up { from { transform: translateY(100%); } }
@@ -311,3 +311,7 @@
 /* 좋은 날 세 칸도 한 줄에 */
 .best-days .best-day { flex: 1 1 0; min-width: 0; }
 :root[data-size="xlarge"] .best-days .best-day { flex-basis: 5.2rem; }
+
+/* 어두운 화면에서는 고르지 않은 칸도 누르는 칸으로 보이게 테두리를 준다. */
+:root[data-theme="dark"] .month .choices[aria-label="목적"] .choice[aria-pressed="false"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sub) 55%, transparent); }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] .month .choices[aria-label="목적"] .choice[aria-pressed="false"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sub) 55%, transparent); } }
