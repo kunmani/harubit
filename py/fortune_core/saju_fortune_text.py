@@ -219,7 +219,7 @@ _TONE_TEXT: dict[str, str] = {
     "caution": "확인할 일이 있는 흐름이에요. 결정의 속도만 늦추면 위험을 충분히 줄일 수 있어요.",
 }
 _TONE_EMOJI: dict[str, str] = {"good": "🍀", "neutral": "🌤️", "caution": "🌊"}
-_TONE_LABEL: dict[str, str] = {"good": "좋음", "neutral": "무난", "caution": "조심"}
+_TONE_LABEL: dict[str, str] = {"good": "좋음", "neutral": "보통", "caution": "조심"}
 
 _BRANCH_RELATION_TEXT: dict[str, str] = {
     "chung": "변화가 생기면 일정과 선택지를 한 번 더 열어두면 유연하게 대응할 수 있는 시기예요.",

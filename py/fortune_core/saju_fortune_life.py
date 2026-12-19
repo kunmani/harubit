@@ -75,7 +75,7 @@ def _with_tone_labels(row: dict[str, Any]) -> dict[str, Any]:
     return {
         **row,
         "tone_emoji": row.get("tone_emoji") or _TONE_EMOJI.get(tone, "🌤️"),
-        "tone_label": row.get("tone_label") or _TONE_LABEL.get(tone, "무난"),
+        "tone_label": row.get("tone_label") or _TONE_LABEL.get(tone, "보통"),
     }
 
 

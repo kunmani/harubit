@@ -56,7 +56,7 @@ def build_daily_insight(
     return {
         "tone": tone,
         "tone_emoji": _TONE_EMOJI.get(tone, "🌤️"),
-        "tone_label": _TONE_LABEL.get(tone, "무난"),
+        "tone_label": _TONE_LABEL.get(tone, "보통"),
         "tone_text": tone_text,
         "branch_relation": branch_relation,
         "branch_text": (f"{prefix}{josa} " + _BRANCH_RELATION_TEXT[branch_relation]) if branch_relation else None,

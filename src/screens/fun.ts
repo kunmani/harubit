@@ -108,7 +108,7 @@ async function zodiacView(): Promise<HTMLElement[]> {
   const calmText = `앞으로 세 해는 삼재가 아니에요. 다음 삼재는 ${rows[0].next_samjae}년부터예요. 평소처럼 생활하고, 중요한 일은 사실을 확인해 천천히 진행하세요.`;
   const lines = rows.map((r) => ({
     animal: r.year_animal,
-    tag: r.samjae ? ["care", r.samjae] : r.relation === "clash" ? ["mid", "천천히"] : r.relation ? ["good", "잘 맞는 해"] : ["mid", "무난"],
+    tag: r.samjae ? ["care", r.samjae] : r.relation === "clash" ? ["mid", "천천히"] : r.relation ? ["good", "잘 맞는 해"] : ["mid", "보통"],
     title: `${r.year}년 ${r.year_animal}의 해${r.year === now ? " (지금)" : ""}`,
     flow: r.relation ? RELATION[r.relation] : "무난하게 내 흐름을 지키기 좋아요.",
     samjae: r.samjae ? `${r.samjae}에 해당해요. ${SAMJAE[r.samjae]}` : calm ? "" : "삼재가 아니에요.",

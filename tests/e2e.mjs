@@ -1053,7 +1053,7 @@ try {
   if ((await page.locator(".members li").count()) !== 2) errors.push("가족 목록이 2명이 아님");
   if ((await page.locator(".members .family-flow").count()) !== 2) errors.push("가족별 이번 달·다음 달 점수가 없음");
   for (const flow of await page.locator(".members .family-flow").allInnerTexts()) {
-    const level = "(아주 좋음|좋음|편안함|차분히|쉬어가기)";
+    const level = "(좋음|보통|조심)";
     if (!new RegExp(`^이번 달 ${level} → 다음 달 ${level}$`).test(flow)) errors.push(`가족 달 흐름 표시가 다름: ${flow}`);
   }
   if ((await page.locator(".members").getByText("앞으로 30일 좋은 날:", { exact: false }).count()) !== 2)

@@ -73,7 +73,7 @@ function careCard(members: Member[]): HTMLElement {
   const viewer = activeProfile()!.id;
   const rows = [...members].sort((a, b) => a.score - b.score).map((m) => {
     const kind = m.score < NEUTRAL_MIN ? "care" : m.score >= GOOD_MIN ? "good" : "mid";
-    const tag = kind === "care" ? "챙겨 주세요" : kind === "good" ? "좋은 달" : "무난해요";
+    const tag = kind === "care" ? "챙겨 주세요" : kind === "good" ? "좋은 달" : "보통이에요";
     const line = kind === "good" ? GOOD[m.strong] : CARE[m.weak];
     const best = [...m.days].sort((a, b) => b.score - a.score || a.date.localeCompare(b.date)).slice(0, 2);
     return h("li", { class: kind },

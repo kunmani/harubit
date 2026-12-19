@@ -42,7 +42,7 @@ function table(a: Year, b: Year, rows: [string, number, number][]): HTMLElement 
 
 type Scored = Area & { score: number };
 
-/** 「편안함 → 좋음」. 말이 같으면 한 번만 적는다. */
+/** 「보통 → 좋음」. 말이 같으면 한 번만 적는다. */
 const shift = (from: number, to: number): string =>
   softLevel(from) === softLevel(to) ? softLevel(to) : `${softLevel(from)} → ${softLevel(to)}`;
 

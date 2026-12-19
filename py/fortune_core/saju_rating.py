@@ -42,11 +42,11 @@ SAMHAP_EFFECT = 6
 
 # (이 점수부터, 등급, 이름, 이모지, 3단계 흐름)
 GRADES: tuple[tuple[int, str, str, str, str], ...] = (
-    (88, "great", "아주 좋음", "🌟", "good"),
+    (88, "great", "좋음", "🌟", "good"),
     (75, "good", "좋음", "🍀", "good"),
-    (58, "neutral", "무난", "🌤️", "neutral"),
+    (58, "neutral", "보통", "🌤️", "neutral"),
     (45, "caution", "조심", "🌊", "caution"),
-    (0, "bad", "많이 조심", "⛈️", "caution"),
+    (0, "bad", "조심", "⛈️", "caution"),
 )
 GOOD_MIN_SCORE = GRADES[1][0]
 CAUTION_BELOW_SCORE = GRADES[2][0]
@@ -112,7 +112,7 @@ def rate_ganji(
     if score != raw:
         reasons.append(range_factor(raw, score))
     if branch_relation == "chung" and score > _CHUNG_CEILING:
-        reasons.append(factor("충 상한", _CHUNG_CEILING - score, "충이 있으면 「무난」까지만 매겨요."))
+        reasons.append(factor("충 상한", _CHUNG_CEILING - score, "충이 있으면 「보통」까지만 매겨요."))
         score = _CHUNG_CEILING
     _, grade, label, emoji, tone = grade_for(score)
     return {
@@ -241,7 +241,7 @@ def rate_purpose(
     held = branch_relation == "chung" or day_score < CAUTION_BELOW_SCORE
     if held and score > _CHUNG_CEILING:
         why = "충이 있으면" if branch_relation == "chung" else "달력에서 조심하는 날은"
-        reasons.append(factor("추천 상한", _CHUNG_CEILING - score, f"{why} 「무난」까지만 매겨요."))
+        reasons.append(factor("추천 상한", _CHUNG_CEILING - score, f"{why} 「보통」까지만 매겨요."))
         score = _CHUNG_CEILING
     _, grade, label, emoji, tone = grade_for(score)
     return {

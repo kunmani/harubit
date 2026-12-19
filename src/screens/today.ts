@@ -38,7 +38,7 @@ const subject = (name: string): string => {
 const careful = (text: string): HTMLElement => h("p", { class: "careful" }, h("b", {}, "조심 "), text);
 
 /** 한 줄 요약 → 자세한 풀이 → 하면 좋은 것 → 조심할 것. 점수가 없으면(평생) 맺음말을 뺀다. */
-/** 점수 동그라미와 「차분한 달」 같은 말 — 「이번 달」과 「연도별」의 맨 위 */
+/** 점수 동그라미와 「보통인 달」 같은 말 — 「이번 달」과 「연도별」의 맨 위 */
 export function periodHero(title: string, score: number, word: string): HTMLElement {
   return h("section", { class: `hero ${band(score)}` },
     scoreRing(score),

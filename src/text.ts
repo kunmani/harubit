@@ -3,7 +3,7 @@
  * 흐름 문장은 십신(어떤 일에 마음이 가는지)만 말하고, 좋고 나쁨은 점수 구간의 조언이 말한다.
  * 참고용 문구이며 명리 전문가의 감수를 거치지 않았다.
  */
-import { CAUTION_MIN, GOOD_MIN, GREAT_MIN, NEUTRAL_MIN } from "./grade";
+import { GOOD_MIN, NEUTRAL_MIN } from "./grade";
 import { MORE_CAREFUL, MORE_DO, MORE_FLOW } from "./text-more";
 import { WORK_CAREFUL, WORK_DO, WORK_FLOW, WORK_HOW, WORK_LIFE, WORK_NEUTRAL } from "./work-text";
 
@@ -11,11 +11,11 @@ export type Band = "good" | "mid" | "care";
 export const bandOf = (score: number): Band => (score >= GOOD_MIN ? "good" : score >= NEUTRAL_MIN ? "mid" : "care");
 
 export const softLevel = (score: number): string =>
-  score >= GREAT_MIN ? "아주 좋음" : score >= GOOD_MIN ? "좋음" : score >= NEUTRAL_MIN ? "편안함" : score >= CAUTION_MIN ? "차분히" : "쉬어가기";
+  score >= GOOD_MIN ? "좋음" : score >= NEUTRAL_MIN ? "보통" : "조심";
 
 /** 한 달·한 해 전체는 날짜 점수와 헷갈리지 않게 점수 대신 말로 보여 준다. */
 export const periodWord = (score: number, unit: "달" | "해"): string =>
-  `${score >= GREAT_MIN ? "아주 좋은" : score >= GOOD_MIN ? "좋은" : score >= NEUTRAL_MIN ? "편안한" : score >= CAUTION_MIN ? "차분한" : "쉬어 가는"} ${unit}`;
+  `${score >= GOOD_MIN ? "좋은" : score >= NEUTRAL_MIN ? "보통인" : "조심할"} ${unit}`;
 
 export type AreaKey = "overall" | "health" | "money" | "family" | "love" | "friend" | "work";
 const AREAS: AreaKey[] = ["overall", "health", "money", "family", "love", "friend", "work"];
