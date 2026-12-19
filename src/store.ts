@@ -66,6 +66,8 @@ export type State = {
   newYearSeen: number;
   /** 오늘 화면의 신년운세 띠를 닫은 해 */
   newYearHidden: number;
+  /** 달력에서 색 표시 없이 점수만 보기 */
+  calendarPlain: boolean;
   /** 오늘 화면을 연 연속 날짜 수 */
   streak: { count: number; last: string };
   /** 시작 화면에 바로 보여주려고 저장해 둔 캐릭터: 사람 id → 오행 */
@@ -99,6 +101,7 @@ const DEFAULTS: State = {
   greetingShown: "",
   newYearSeen: 0,
   newYearHidden: 0,
+  calendarPlain: false,
   streak: { count: 0, last: "" },
   mascotCache: {},
   discoveries: {},
@@ -203,6 +206,7 @@ function recover(saved: unknown): State {
   if (typeof saved.greetingShown === "string") next.greetingShown = saved.greetingShown;
   if (integer(saved.newYearSeen, 0, 3000)) next.newYearSeen = saved.newYearSeen as number;
   if (integer(saved.newYearHidden, 0, 3000)) next.newYearHidden = saved.newYearHidden as number;
+  next.calendarPlain = saved.calendarPlain === true;
   if (saved.streak === undefined) next.streak = freshState().streak;
   else if (record(saved.streak) && integer(saved.streak.count, 0, 100000) && typeof saved.streak.last === "string")
     next.streak = saved.streak as State["streak"];

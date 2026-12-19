@@ -609,6 +609,27 @@ try {
   if (await page.locator("#tabs").isVisible()) errors.push("달력에서 아래 메뉴가 보임");
   const chipRows = await page.locator('.month [aria-label="목적"] button').evaluateAll((bs) => new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size);
   if (chipRows !== 1) errors.push(`달력 목적 선택이 ${chipRows}줄`);
+  // 「전체」를 한 번 더 누르면 「점수만」: 색과 ◎이 빠지고, 달력을 다시 열어도 그대로다.
+  // 앞 단계에서 고른 목적이 남아 있을 수 있어 「전체」부터 고른다.
+  if ((await page.locator('.month [aria-label="목적"] button').first().getAttribute("aria-pressed")) !== "true") {
+    await page.getByRole("button", { name: "전체", exact: true }).click();
+    await page.locator('.month [aria-label="목적"] button[aria-pressed="true"]', { hasText: "전체" }).waitFor();
+    await page.locator(".month .cell.good").first().waitFor();
+  }
+  await page.getByRole("button", { name: "전체", exact: true }).click();
+  await page.locator(".month.plain").waitFor();
+  if (await page.locator(".month .cell.good, .month .cell.care, .month .cell em").count()) errors.push("점수만인데 색 표시가 남음");
+  await shot("4-calendar-plain");
+  await page.reload();
+  await page.getByRole("button", { name: "빛 받기" }).click();
+  await page.locator(".month.plain").waitFor();
+  await page.getByRole("button", { name: "손 없는 날" }).click();
+  await page.locator(".month:not(.plain) .cell.good").first().waitFor();
+  await page.getByRole("button", { name: "전체", exact: true }).click();
+  await page.locator(".month:not(.plain) .cell.good").first().waitFor();
+  await page.getByRole("button", { name: "전체", exact: true }).click();
+  await page.getByRole("button", { name: "점수만", exact: true }).click();
+  await page.locator(".month:not(.plain) .cell.good").first().waitFor();
   await page.getByRole("button", { name: "닫기 ✕" }).click();
   await page.locator(".today-hero").waitFor();
   await page.locator(".top a.cal-link").click();

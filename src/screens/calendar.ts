@@ -71,6 +71,8 @@ async function monthCard(): Promise<HTMLElement> {
     const extra = [lunar[i].lunar_name, lunar[i].term].filter((n): n is string => !!n && n !== off);
     return { off, family, all: [...(off ? [off] : []), ...family, ...extra] };
   });
+  // 「점수만」은 「전체」를 한 번 더 눌렀을 때. 색 바탕과 ◎을 빼고 날짜와 점수만 보인다.
+  const plain = purpose === "all" && state.calendarPlain;
   const scoreOfDay = (d: DayRow) => (d.purposes[purpose] ?? d).score;
 
   const compare = h("div", {});
@@ -147,14 +149,14 @@ async function monthCard(): Promise<HTMLElement> {
     const { off, family, all } = names[i];
     const label = off ?? family[0] ?? all[0] ?? "";
     const cell: HTMLButtonElement = button("", () => pick(i), ["cell",
-      good ? "good" : score < NEUTRAL_MIN ? "care" : "",
+      plain ? "" : good ? "good" : score < NEUTRAL_MIN ? "care" : "",
       d.date < today ? "gone" : "", d.date === today ? "today" : "",
       off || wd === 0 ? "sun" : wd === 6 ? "sat" : ""].filter(Boolean).join(" "));
     // 점수는 고른 목적의 점수를 보여, 상세 창과 같은 값이 된다. 손 없는 날은 그날의 종합 점수다.
     cell.append(h("span", { class: "d" }, String(i + 1)), h("small", {}, String(score)),
       h("span", { class: `cal-tag${!off && family.length ? " family" : ""}` }, label ? short(label) : ""));
-    if (recommend) cell.append(h("em", {}, "◎"));
-    cell.setAttribute("aria-label", [`${i + 1}일 ${score}점`, recommend ? "추천" : "", ...all].filter(Boolean).join(" "));
+    if (recommend && !plain) cell.append(h("em", {}, "◎"));
+    cell.setAttribute("aria-label", [`${i + 1}일 ${score}점`, recommend && !plain ? "추천" : "", ...all].filter(Boolean).join(" "));
     if (d.date === picked) cell.setAttribute("aria-current", "date");
     cells.push(cell);
     grid.append(cell);
@@ -218,19 +220,28 @@ async function monthCard(): Promise<HTMLElement> {
       h("li", {}, h("strong", {}, `${i + 1}일 (${weekday(d.date)}) ${name}`), dday(d.date, today) ? h("span", { class: "dday" }, dday(d.date, today)) : null)))) : null;
 
   const thisMonth = today.startsWith(first.slice(0, 7));
-  const section: HTMLElement = h("section", { class: "month" },
+  const picker = choices("목적", PURPOSES, purpose, (v) => {
+    // 「전체」를 다시 누르면 「점수만」과 번갈아 바뀐다. 다른 것을 고르면 색 표시가 돌아온다.
+    state.calendarPlain = v === "all" && purpose === "all" && !state.calendarPlain;
+    save();
+    purpose = v;
+    void redraw();
+  });
+  if (plain) {
+    picker.firstElementChild!.textContent = "점수만";
+    picker.firstElementChild!.classList.add("plain");
+  }
+
+  const section: HTMLElement = h("section", { class: plain ? "month plain" : "month" },
     h("div", { class: "month-nav" },
       arrow("◀", "이전 달", -1),
       h("div", {}, h("strong", {}, `${year}년 ${month}월`),
         thisMonth ? null : button("오늘로", () => { picked = ""; show(new Date(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, 1)); }, "btn text")),
       arrow("▶", "다음 달", 1)),
-    choices("목적", PURPOSES, purpose, (v) => {
-      purpose = v;
-      void redraw();
-    }),
+    picker,
     bestBox,
     grid,
-    h("p", { class: "cal-key" }, h("span", { class: "good" }, "좋은 날 ◎"), h("span", {}, "보통"), h("span", { class: "care" }, "조심"), h("span", { class: "off" }, "빨간 글씨 = 휴일")),
+    h("p", { class: "cal-key" }, ...(plain ? [] : [h("span", { class: "good" }, "좋은 날 ◎"), h("span", {}, "보통"), h("span", { class: "care" }, "조심")]), h("span", { class: "off" }, "빨간 글씨 = 휴일")),
     purpose === "sonless" ? h("p", { class: "note" }, "◎ 손 없는 날: 음력 끝자리가 9·0인 날 (이사·집수리에 많이 고릅니다)") : null,
     hasHolidayList(year) ? null : h("p", { class: "note" }, "이 해는 대체공휴일·선거일이 달력에 빠져 있어요."),
     panel,
