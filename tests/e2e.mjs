@@ -241,7 +241,9 @@ try {
   console.log(`간단히 오늘 화면 길이(작은 휴대폰): 화면 ${height.toFixed(1)}장`);
   // 10~2월에는 신년운세 버튼만큼 길어지는 것을 받아들인다.
   const season = await page.locator(".newyear-strip").count();
-  if (height > (season ? 3.2 : 3.1)) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
+  // 저녁 6시부터는 「내일 미리 보기」 칸이 하나 더 붙는다.
+  const eveningCard = await page.locator(".tomorrow-card").count();
+  if (height > (season ? 3.2 : 3.1) + (eveningCard ? 0.2 : 0)) errors.push(`오늘 화면이 다시 길어짐: ${height.toFixed(1)}장`);
   const tabLabels = await page.locator("#tabs a").allTextContents();
   if (tabLabels.join("|") !== "오늘|운세|관상 손금|재미|가족") errors.push(`하단 탭 순서가 다름: ${tabLabels.join(",")}`);
   // 신년운세 시기(10~2월)에는 아직 안 본 「운세」 메뉴에 점이 붙고, 보고 있는 메뉴에는 붙지 않는다.

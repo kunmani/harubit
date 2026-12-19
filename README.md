@@ -50,6 +50,7 @@ npm run e2e        # 브라우저 확인 (build 먼저, Microsoft Edge 필요)
 ## 구조
 - `py/fortune_core/` — WorkMate v0.6의 사주·타로 규칙 코드 (패키지 이름만 변경)
 - `py/bridge.py` — 화면과의 연결, 손 없는 날, 기념일 계산
+- 24절기 시각은 `py/fortune_core/solar_terms_data.py`(1900~2052년, NASA DE421로 계산)를 씁니다. `scripts/make-solar-terms.py`로 다시 만들며, `tests/test_solar_terms.py`가 천문연구원 자료(2000~2027년)·월주와 연주가 바뀌는 경계를 점검합니다
 - `src/` — 화면 (TypeScript, UI 프레임워크 없음), `engine.worker.ts`가 Pyodide로 파이썬 실행
 - `src/screens/me.ts`, `src/camera.ts`, `src/vision.ts`(`vision.worker.ts`·`vision-core.ts`: 얼굴·손 찾기를 화면 뒤에서 실행, 안 되면 화면 쪽에서), `src/drawing.ts`, `src/discovery-text.ts` — 화면, 실시간 촬영, 비율 재기, 윤곽 그림, 풀이 문장
 - `public/privacy.html`, `public/terms.html` — 개인정보 처리방침·이용약관 초안(설정에서도 같은 내용을 보여 줌)

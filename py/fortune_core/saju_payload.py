@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any
 
+from fortune_core.solar_terms_data import FIRST_YEAR, MINUTES
 from fortune_core.saju_fortune import SHIPSIN_MEANING, STAGE_NOTE, build_area_fortune
 from fortune_core.saju_rating import (
     OTHER_CHUNG_EFFECT,
@@ -31,15 +31,22 @@ except ImportError as e:  # pragma: no cover
     ) from e
 
 
-# 엔진에 든 천문연구원 절기 자료 중 틀린 값의 바른 시각(UTC). 2011년 입동은 09:26(한국 시각)으로
-# 적혀 있지만 실제는 03:35쯤이라, 그 사이에 태어난 분의 월주가 다르게 나온다.
-_TERM_FIXES = {(2011, "입동"): datetime(2011, 11, 7, 18, 35, tzinfo=timezone.utc)}
+# 절기 시각은 엔진의 자료(천문연구원 2000~2027년 + 간이 계산) 대신 앱의 정밀 표(1900~2052년)를 쓴다.
+# 엔진 자료는 2000년 전을 간이 계산해 최대 14분쯤 어긋나고, 천문연구원 값에도 틀린 것이 있다.
+_TERM_NAMES = ("소한 대한 입춘 우수 경칩 춘분 청명 곡우 입하 소만 망종 하지 "
+               "소서 대서 입추 처서 백로 추분 한로 상강 입동 소설 대설 동지").split()
 
 
 @lru_cache(maxsize=1)
 def _bundled():
     lunar, source = load_bundled_data()
-    terms = [replace(t, datetime=_TERM_FIXES.get((t.year, t.name), t.datetime)) for t in source._kasi.terms]
+    epoch = datetime(1900, 1, 1, tzinfo=timezone.utc)
+    model = type(source._kasi.terms[0])
+    terms = [
+        model(year=FIRST_YEAR + row, name=name, datetime=epoch + timedelta(minutes=int(value)))
+        for row, line in enumerate(MINUTES.split("\n")[:-1])
+        for name, value in zip(_TERM_NAMES, line.split())
+    ]
     return lunar, type(source)(type(source._kasi)(terms))
 
 
