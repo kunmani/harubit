@@ -232,8 +232,11 @@
 .weeklist li.today > div small { color: var(--brand); font-weight: 800; white-space: nowrap; }
 
 /* 운세 윗줄 — 그림+글자 칸, 두 묶음(기간별 / 평생), 맨 위에 고정 */
-.period-nav { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: 3fr 2fr; gap: 0; margin: 0 -0.9rem 0.8rem; padding: calc(env(safe-area-inset-top) + 0.45rem) 0.6rem 0.5rem; background: var(--bg); }
-@supports (color: color-mix(in srgb, red 50%, blue)) { .period-nav { background: color-mix(in srgb, var(--brand) 10%, var(--bg)); } }
+/* 처음에는 바탕 없이 화면 색 그대로 두고, 위에 붙었을 때만 바탕을 깔아 아래 글이 비치지 않게 한다.
+   위쪽 음수 여백은 붙었을 때 쓰는 안쪽 여백만큼 당겨, 제목과 사이가 벌어지지 않게 한다. */
+.period-nav { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: 3fr 2fr; gap: 0; margin: calc(-0.9rem - env(safe-area-inset-top)) -0.9rem 0.8rem; padding: calc(env(safe-area-inset-top) + 0.45rem) 0.6rem 0.5rem; pointer-events: none; }
+.period-nav > * { pointer-events: auto; }
+.period-nav.stuck { background: var(--bg); pointer-events: auto; }
 .period-group { min-width: 0; padding: 0 0.3rem; }
 .period-group > small { display: block; margin: 0 0.2rem 0.2rem; font-size: 0.75rem; font-weight: 800; color: var(--sub); white-space: nowrap; }
 .period-group > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; padding: 0.25rem; border-radius: var(--r-m); background: var(--card); box-shadow: var(--shadow); }
@@ -241,7 +244,7 @@
 .period-choice .icon { width: 1.3rem; height: 1.3rem; }
 .period-choice:not([aria-pressed="true"]) { background: transparent; color: var(--sub); }
 .period-choice[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); box-shadow: none; }
-:root[data-size="xlarge"] .period-nav { grid-template-columns: 1fr; position: static; margin-bottom: 0.6rem; background: none; }
+:root[data-size="xlarge"] .period-nav { grid-template-columns: 1fr; position: static; margin-top: calc(-0.6rem - env(safe-area-inset-top)); margin-bottom: 0.6rem; background: none; }
 :root[data-size="xlarge"] .period-group + .period-group { margin-top: 0.5rem; }
 :root[data-size="xlarge"] .period-choice { min-height: 2.8rem; font-size: 0.85rem; padding-inline: 0.05rem; }
 :root[data-size="xlarge"] .period-choice .icon { display: none; }
@@ -298,3 +301,13 @@
 .sinsal-tag.none { color: var(--sub); background: var(--soft); font-weight: 500; }
 .sinsal-now-part { margin: 0.4rem 0 0.8rem; }
 .sinsal-tag { display: flex; flex-direction: column; align-items: center; } .sinsal-tag small { font-size: 0.85rem; font-weight: 500; }
+
+/* 달력의 목적 선택은 알약 모양 한 줄로. 「아주 크게」에서만 줄을 바꾼다. */
+.month .choices[aria-label="목적"] { display: flex; flex-wrap: nowrap; gap: 0.2rem; }
+.month .choices[aria-label="목적"] .choice { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 0.3rem; border-radius: 99px; font-size: min(0.85rem, 3.8vw); white-space: nowrap; }
+.month .choices[aria-label="목적"] .choice[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); box-shadow: none; }
+:root[data-size="xlarge"] .month .choices[aria-label="목적"] { flex-wrap: wrap; }
+:root[data-size="xlarge"] .month .choices[aria-label="목적"] .choice { flex-basis: 30%; font-size: 1rem; }
+/* 좋은 날 세 칸도 한 줄에 */
+.best-days .best-day { flex: 1 1 0; min-width: 0; }
+:root[data-size="xlarge"] .best-days .best-day { flex-basis: 5.2rem; }

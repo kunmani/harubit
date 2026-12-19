@@ -335,6 +335,9 @@ export async function renderReading(): Promise<HTMLElement[]> {
   const picker = h("nav", { class: "period-nav", ariaLabel: "운세 보는 방법" },
     group("기간별 내 운세", entry("week", "week", "이번 주"), entry("month", "month", "이번 달"), entry("year", "newyear", "연도별")),
     group("평생 풀이", entry("life", "graph", "평생"), entry("saju", "saju", "내 사주")));
+  // 화면 맨 위에 붙었는지 지켜본다.
+  new IntersectionObserver(([e]) => picker.classList.toggle("stuck", e.intersectionRatio < 1 && e.boundingClientRect.top <= 0),
+    { rootMargin: "-1px 0px 0px 0px", threshold: 1 }).observe(picker);
   return [
     picker,
     ...(best ? [best] : []),

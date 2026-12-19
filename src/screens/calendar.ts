@@ -11,8 +11,9 @@ type LunarRow = { date: string; lunar_month: number; lunar_day: number; sonless:
 type Upcoming = Anniversary & { next: string; dday: number };
 
 const PURPOSES: [string, string][] = [
-  ["all", "전체"], ["sonless", "손 없는 날"], ["contract", "계약·큰 결정"],
-  ["meeting", "만남·상의"], ["present", "부탁·말하기"], ["rest", "휴식·정리"],
+  // 한 줄에 다 들어가도록 짧게 쓴다. 자세한 이름은 날짜 상세 창에 나온다.
+  ["all", "전체"], ["sonless", "손 없는 날"], ["contract", "계약"],
+  ["meeting", "만남"], ["present", "부탁"], ["rest", "휴식"],
 ];
 const WEEK = "일월화수목금토";
 let purpose = "all";

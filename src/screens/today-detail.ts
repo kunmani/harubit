@@ -8,7 +8,7 @@ import { state, type Profile } from "../store";
 import { softLevel } from "../text";
 import { button, card, h } from "../ui";
 
-export type Lunar = { date: string; lunar_month: number; lunar_day: number; sonless: boolean };
+export type Lunar = { date: string; lunar_month: number; lunar_day: number; sonless: boolean; term: string | null; lunar_name: string | null };
 
 export const advice = (text: string): HTMLElement => h("p", { class: "advice" }, icon("tip"), h("span", {}, text));
 export const skyIcon = (score: number): SVGElement => icon(score >= GOOD_MIN ? "clear" : score >= NEUTRAL_MIN ? "cloud" : "rain");

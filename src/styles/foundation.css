@@ -98,7 +98,7 @@ button.btn.talk, .actions.talk-pair > button.btn.talk { min-height: 2.1rem; padd
 .choices[aria-label="목적"] .choice, .choices[aria-label="타로 주제"] .choice { padding: 0.3rem 0.2rem; font-size: min(1rem, 4vw); word-break: keep-all; }
 .choices[aria-label="재미 메뉴"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
 .choices[aria-label="재미 메뉴"] .choice { flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.3rem; padding: 0.6rem 0.1rem; border-radius: var(--r-m); font-size: min(1rem, 4.2vw); line-height: 1.25; text-align: center; word-break: keep-all; background: var(--card); box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
-.choices[aria-label="재미 메뉴"] .choice[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
+.choices[aria-label="재미 메뉴"] .choice[aria-pressed="true"], .fun-content > .choices .choice[aria-pressed="true"] { background: var(--card); color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
 .choices[aria-label="재미 메뉴"] .icon { width: 1.6rem; height: 1.6rem; }
 :root[data-size="xlarge"] .choices[aria-label="재미 메뉴"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :root[data-size="xlarge"] .choices[aria-label="재미 메뉴"] .choice { font-size: 1rem; }
@@ -155,7 +155,9 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 .hero-score small { display: block; color: var(--sub); font-size: 0.85rem; font-weight: 600; }
 .hero-score b { font-size: 1.1rem; }
 .today-hero h2 { font-size: min(1.25rem, 6.2vw); line-height: 1.32; letter-spacing: -0.045em; margin: 0.45rem 0 0; text-wrap: balance; word-break: keep-all; }
-.hero-score .mascot-img { width: 3rem; height: 3rem; margin-left: auto; }
+.hero-score .mascot-img { width: 3rem; height: 3rem; display: block; }
+.mascot-open { position: relative; flex: none; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.mascot-open > span { position: absolute; right: -0.15rem; bottom: -0.15rem; display: grid; place-items: center; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-size: 0.8rem; font-weight: 800; line-height: 1; }
 .today-hero .why-line { margin: 0; color: var(--sub); font-weight: 500; font-size: 0.85rem; line-height: 1.5; }
 .today-hero .ring { width: 3.4rem; }
 .today-hero .ring strong { font-size: 1.25rem; }
@@ -228,7 +230,7 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
 :root[data-size="xlarge"] { --sub: #3f3d4c; --line: #cfcbe0; --shadow: none; }
 :root[data-size="xlarge"][data-theme="dark"] { --sub: #d2d0dd; --line: #4a4b58; }
 @media (prefers-color-scheme: dark) { :root[data-size="xlarge"][data-theme="auto"] { --sub: #d2d0dd; --line: #4a4b58; } }
-:root[data-size="xlarge"] :is(.card, .tarot, .today-hero, .hero, .total-hero, .me-hero, .group) { background: var(--card); border: 2px solid var(--line); }
+:root[data-size="xlarge"] :is(.card, .tarot, .today-hero, .hero, .total-hero, .me-card, .group) { background: var(--card); border: 2px solid var(--line); }
 :root[data-size="xlarge"] .today-hero { border-color: color-mix(in srgb, var(--c) 55%, var(--line)); }
 :root[data-size="xlarge"] #tabs { border-top: 2px solid var(--line); box-shadow: none; }
 :root[data-size="xlarge"] #tabs a { color: var(--sub); }

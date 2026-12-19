@@ -343,15 +343,25 @@ function history(ctx: Ctx): HTMLElement | null {
   }));
 }
 
+const line = (kind: "life" | "head" | "heart", name: string) => h("em", { class: `line-${kind}` }, name);
+
+/** 첫 화면의 그림 카드 — 설명을 읽고 카드를 누르면 바로 시작한다. */
+function pickCard(ctx: Ctx, kind: Kind, title: string, about: string | (string | HTMLElement)[], go: string): HTMLElement {
+  const b = button("", () => chooser(ctx, kind), "me-card");
+  b.append(
+    h("img", { src: new URL(`./me/${kind === "face" ? "face" : "palm"}.svg`, document.baseURI).href, alt: "" }),
+    h("b", {}, title),
+    h("small", {}, ...[about].flat()),
+    h("span", {}, go));
+  return b;
+}
+
 function home(ctx: Ctx): void {
   viewing.delete(ctx.profile.id);
   place(ctx,
-    h("section", { class: "me-hero card" },
-      h("img", { src: ctx.mine.image, alt: `${ctx.mine.name} 캐릭터` }),
-      h("div", {}, h("h2", {}, `${ctx.profile.name}님의 캐릭터 ${ctx.mine.name}`), h("p", {}, `사주에서 나온 ${ctx.mine.tagline}.`))),
-    h("div", { class: "me-actions" },
-      withIcon(button("얼굴로 알아보기", () => chooser(ctx, "face"), "btn big secondary"), "scan"),
-      withIcon(button("손금으로 알아보기", () => chooser(ctx, "hand"), "btn big secondary"), "hand")),
+    h("div", { class: "me-pick" },
+      pickCard(ctx, "face", "관상", "이마·눈·코·입의 생김새로 보는 옛 풀이예요.", "얼굴로 알아보기"),
+      pickCard(ctx, "hand", "손금", [line("life", "생명선"), "·", line("head", "두뇌선"), "·", line("heart", "감정선"), "으로 보는 옛 풀이예요."], "손금으로 알아보기")),
     picking.has(ctx.profile.id) ? button("고르던 손금 이어서 하기", () => pickLines(ctx), "btn big") : null,
     history(ctx),
     button("사진 없이 알아보기", () => quiz(ctx), "btn big secondary"),

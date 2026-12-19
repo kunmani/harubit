@@ -1,4 +1,3 @@
-import { GOOD_MIN } from "../grade";
 import { chartFor, homeAreas, type Area, type DayRow, type Factor } from "../chart";
 import { backupDue, exportBackup } from "../backup";
 import { mascotFor } from "../character";
@@ -8,6 +7,8 @@ import { diaryCard } from "../diary";
 import { band, fact, monthDay, niceDate, purposeFacts } from "../facts";
 import { scoreRing } from "../graphics";
 import { greeting, type Season } from "../greeting";
+import { openCast } from "./mascot-cast";
+import { EVENING, openTomorrow } from "./tomorrow";
 import { headline } from "../headline";
 import { icon, withIcon, type IconName } from "../icons";
 import { sendCard, sendTypeCard } from "../card-image";
@@ -239,12 +240,16 @@ export async function renderToday(): Promise<HTMLElement[]> {
     : score === yesterday.score ? "어제와 같아요"
     : `어제보다 ${score > yesterday.score ? "+" : "-"}${Math.abs(score - yesterday.score)}점`;
 
+  const castButton = button("", () => openCast(profile.name, chart.pillars.day!, mascot.element), "mascot-open");
+  castButton.setAttribute("aria-label", `내 캐릭터 ${mascot.name}, 다섯 캐릭터 보기`);
+  castButton.append(h("img", { src: mascot.image, alt: "", class: "mascot-img" }), h("span", {}, "›"));
+
   // 첫 카드: 점수 → 한 줄 → 어제·이번 주 흐름(한 줄) → 해 보세요·조심하세요 → 버튼
   const hero = h("section", { class: `today-hero ${band(score)}` },
     h("div", { class: "hero-score" },
       scoreRing(score, true),
       h("p", {}, h("small", {}, `${profile.name}님의 오늘 · ${streakCount}일째`), h("b", {}, t.advanced.level)),
-      h("img", { src: mascot.image, alt: "", class: "mascot-img" })),
+      castButton),
     h("h2", {}, say.title),
     h("div", { class: "today-flow" },
       h("span", {}, diffText),
@@ -288,8 +293,12 @@ export async function renderToday(): Promise<HTMLElement[]> {
     .map((a) => ({ a, score: scoreOf(t.advanced.areas, a.key) }))
     .sort((x, y) => Number(y.a.key === state.focus) - Number(x.a.key === state.focus) || y.score - x.score);
   const areasCard = button("", () => openAreas(t.areas, t.advanced.areas), "card areas-card");
+  // 좋은 날에는 점수가 비슷해 막대만으로는 가려 보기 어려워, 가장 높은 분야를 말로도 알린다.
+  const top = Math.max(...areaRows.map((x) => x.score));
+  const bests = areaRows.filter((x) => x.score === top).map((x) => x.a.label);
   areasCard.append(
     h("span", { class: "areas-head" }, h("b", {}, "분야별 운세"), h("small", {}, "누르면 자세히 ›")),
+    h("span", { class: "areas-best" }, bests.length > 2 ? "여러 분야가 고르게 비슷해요" : `가장 좋은 분야 · ${bests.join(", ")}`),
     h("span", { class: "areas-grid" }, ...areaRows.map(({ a, score: s }) => {
       const meter = h("span", { class: "meter" }, h("i", {}));
       (meter.firstChild as HTMLElement).style.width = `${s}%`;
@@ -304,7 +313,12 @@ export async function renderToday(): Promise<HTMLElement[]> {
     return b;
   };
   const group = (title: string, ...rows: HTMLElement[]) => h("section", { class: "card more-group" }, h("h2", {}, title), ...rows);
-  const nextGood = days.slice(i + 1).find((d) => d.score >= GOOD_MIN);
+  const next = days[i + 1];
+  const evening = new Date().getHours() >= EVENING;
+  const showTomorrow = () => void openTomorrow(profile.name, next, moons[i + 1], chart.yong);
+  // 저녁에는 첫 카드 바로 아래에, 낮에는 목록 안에 둔다.
+  const tomorrowCard = next && evening ? button("", showTomorrow, "card tomorrow-card") : null;
+  tomorrowCard?.append(h("small", {}, "내일 미리 보기 ›"), h("b", {}, next.summary), h("span", {}, `${next.score}점 · ${softLevel(next.score)}`));
   const purposeCard = card("오늘 이런 일은 어때요?", purposeFacts(days[i],
     fact("이사·집수리", moons[i].sonless ? "좋아요" : "보통", moons[i].sonless ? "손 없는 날" : "손 있는 날", moons[i].sonless)));
   const luckNodes = [
@@ -313,7 +327,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
   ].filter((n): n is HTMLElement => !!n);
 
   const knowGroup = group("내 운세 더 알아보기",
-    row("reading", "오늘의 총운과 풀이", "왜 이런 날인지 쉽게 풀어 드려요", () => openTotal()),
+    ...(next && !evening ? [row("spark", "내일 미리 보기", "내일 한 줄과 챙길 것", showTomorrow)] : []),
     row("clear", "시간대별 흐름", "좋은 시간 · 조심할 시간", () => sheet("시간대별 흐름", hoursCard(chart.hours))),
     row("week", "이번 주 흐름", "7일 막대 · 오늘의 달력 · 좋은 날", (self) => {
       self.disabled = true;
@@ -330,7 +344,6 @@ export async function renderToday(): Promise<HTMLElement[]> {
     row("spark", "오늘의 나", selfType.title, () => openType(mascot.image, profile.name, selfType, say.why, mascot.name, streakCount)),
     row("cookie", "포춘쿠키", state.cookies[profile.id] === localDate() ? "오늘 열었어요" : "한마디 뽑기",
       () => sheet(`${profile.name}님의 포춘쿠키`, cookieCard(profile))),
-    row("check", "좋은 날 고르기", nextGood ? `다음 ${monthDay(nextGood.date)}` : "날짜 고르기", () => (location.hash = "#calendar")),
     row("chat", "오늘의 한마디 다시 보기", "내일의 내가 보낸 덕담", () => sheet("내일의 내가 보낸 한마디", ...wishBody())),
     row("love", "오늘 안부 보내기", "잘 지낸다고 가족에게", () => hello()));
   const recordGroup = group("기록",
@@ -354,5 +367,5 @@ export async function renderToday(): Promise<HTMLElement[]> {
   strip?.querySelector(".strip-x")?.setAttribute("aria-label", "신년운세 안내 숨기기");
   const backupBox = backup ? h("section", { class: "backup-box" }, h("h2", {}, "가족 정보 챙기기"), backup) : null;
 
-  return [h("div", { class: "today-main" }, head, strip, hero, areasCard, knowGroup, tryGroup, recordGroup, backupBox)];
+  return [h("div", { class: "today-main" }, head, strip, hero, ...(tomorrowCard ? [tomorrowCard] : []), areasCard, knowGroup, tryGroup, recordGroup, backupBox)];
 }

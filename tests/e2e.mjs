@@ -184,8 +184,24 @@ try {
 
   // 압축형 기본 화면: 점수·할 일·조심할 일, 눌러서 보는 여섯 칸
   await page.locator(".mascot-img").waitFor();
+  // 캐릭터를 누르면 다섯 캐릭터 창이 뜨고, 처음에는 내 캐릭터 설명이 나온다.
+  await page.locator(".mascot-open").click();
+  const cast = page.getByRole("dialog", { name: "다섯 캐릭터" });
+  await cast.getByText("왜 ").waitFor();
+  if ((await cast.locator(".cast-item").count()) !== 5) errors.push("캐릭터가 다섯이 아님");
+  await cast.locator(".cast-item.side-1").click();
+  await cast.getByText("누구의 캐릭터일까요?").waitFor();
+  await shot("2-cast");
+  await cast.getByRole("button", { name: "닫기" }).click();
   await must("1일째");
   await must("분야별 운세");
+  if (!/가장 좋은 분야|비슷해요/.test(await page.locator(".areas-best").innerText())) errors.push("가장 좋은 분야 안내가 없음");
+  // 내일 미리 보기는 저녁에는 카드, 낮에는 목록 줄로 하나만 있다.
+  await page.getByRole("button", { name: /내일 미리 보기/ }).click();
+  const tomorrow = page.getByRole("dialog", { name: "내일 미리 보기" });
+  await tomorrow.getByRole("heading", { name: "챙길 것" }).waitFor();
+  await shot("2-tomorrow");
+  await tomorrow.getByRole("button", { name: "닫기" }).click();
   await must("총운 읽기");
   await must("내 운세 더 알아보기");
   await must("해 보기");
@@ -378,7 +394,7 @@ try {
   await page.getByRole("button", { name: "닫기" }).click();
 
   // 목록에서 다른 화면으로 간다.
-  await page.getByRole("button", { name: /^좋은 날 고르기/ }).click();
+  await page.locator(".top a.cal-link").click();
   await must("가족 생신·제사");
   await tab("오늘");
 
@@ -415,7 +431,7 @@ try {
 
   // 사진 없이도 관상·손금 메뉴를 체험할 수 있고 결과는 문장만 저장된다.
   await tab("나");
-  await must("순자님의 캐릭터");
+  await page.locator(".me-card").first().waitFor();
   const meButton = page.getByRole("button", { name: "얼굴로 알아보기" });
   await meButton.evaluate((node) => {
     const start = new Touch({ identifier: 11, target: node, clientX: 300, clientY: 260 });
@@ -426,7 +442,7 @@ try {
   });
   await page.getByRole("heading", { name: "재미", exact: true }).waitFor();
   await tab("나");
-  await must("순자님의 캐릭터");
+  await page.locator(".me-card").first().waitFor();
   const faceAfterSwipe = page.getByRole("button", { name: "얼굴로 알아보기" });
   // 이 앞 단계에서 만든 가짜 TouchEvent를 실제 탭과 겹치지 않게 하고, 버튼 처리 자체는 직접 실행한다.
   await faceAfterSwipe.evaluate((node) => node.onclick?.(new MouseEvent("click")));
@@ -558,7 +574,7 @@ try {
   await must("음력 끝자리가");
   await page.getByRole("button", { name: "다음 달" }).click();
   await must("2027년 1월");
-  await must("계약·큰 결정");
+  await page.getByRole("button", { name: "계약", exact: true }).waitFor();
   await page.locator(".month .cell").filter({ has: page.locator(".d", { hasText: /^5$/ }) }).click();
   await page.locator(".day-panel", { hasText: "1월 5일" }).waitFor();
   await page.getByRole("button", { name: "자세히 · 날짜 견주기" }).click();
@@ -591,6 +607,8 @@ try {
   await page.locator(".top a.cal-link").click();
   await page.locator(".month .cell.today").waitFor();
   if (await page.locator("#tabs").isVisible()) errors.push("달력에서 아래 메뉴가 보임");
+  const chipRows = await page.locator('.month [aria-label="목적"] button').evaluateAll((bs) => new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size);
+  if (chipRows !== 1) errors.push(`달력 목적 선택이 ${chipRows}줄`);
   await page.getByRole("button", { name: "닫기 ✕" }).click();
   await page.locator(".today-hero").waitFor();
   await page.locator(".top a.cal-link").click();

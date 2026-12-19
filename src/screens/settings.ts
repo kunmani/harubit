@@ -151,10 +151,14 @@ const group = (title: string, ...rows: (Node | null)[]) =>
 export async function renderSettings(): Promise<HTMLElement[]> {
   const root = h("div", {});
   const draw = () => {
+    // 백업 안내 말은 길어서 오른쪽이 아니라 이름 아랫줄에 둔다.
+    const backupRow = row("archive", "백업·옮기기", "", ...backupBody(() => dispatchEvent(new Event("redraw"))));
+    backupRow.querySelector("em")!.remove();
+    backupRow.querySelector("summary > span")!.append(h("small", {}, state.lastBackup ? `최근 ${state.lastBackup.slice(5).replace("-", "/")}` : "한 번 저장해 주세요"));
     const familyGroup = group("가족·백업",
       ...familyRows(edit),
       button("＋ 가족 추가", () => edit(null), "row add"),
-      row("archive", "백업·옮기기", state.lastBackup ? `최근 ${state.lastBackup.slice(5).replace("-", "/")}` : "한 번 저장해 주세요", ...backupBody(() => dispatchEvent(new Event("redraw")))));
+      backupRow);
     familyGroup[1].classList.add("settings-family");
 
     root.replaceChildren(
