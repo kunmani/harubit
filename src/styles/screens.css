@@ -223,14 +223,18 @@ img[src*="/mascots/"] { border-radius: 50%; }
   .fun-content.fun-zodiac { display: block; }
 }
 .year-lore {
-  display: grid; gap: 0.12rem; margin-bottom: 0.8rem; padding: 0.8rem 1rem; border-radius: var(--r-m);
+  display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; padding: 0.8rem 1rem; border-radius: var(--r-m);
   background: linear-gradient(135deg, color-mix(in srgb, var(--tone, var(--brand)) 16%, var(--card)), var(--card)); border: 1px solid color-mix(in srgb, var(--tone, var(--brand)) 30%, var(--line));
 }
+.year-lore > div { display: grid; gap: 0.12rem; min-width: 0; }
+.year-lore .zodiac-picture { width: 3.5rem; height: 3.5rem; }
+:root[data-size="xlarge"] .year-lore .zodiac-picture { width: 48px; height: 48px; }
 .year-lore-label { color: var(--brand); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; }
 .year-lore strong { font-size: 1rem; }
 .year-lore p { margin: 0.15rem 0 0; color: var(--sub); font-size: 0.85rem; }
 .year-lore small { color: var(--sub); font-size: 0.75rem; }
-.vs .year-lore { width: 100%; padding: 0.6rem 0.45rem; text-align: left; }
+.vs .year-lore { flex-direction: column; gap: 0.35rem; width: 100%; padding: 0.6rem 0.45rem; text-align: center; }
+.vs .year-lore .zodiac-picture { width: 2.5rem; height: 2.5rem; }
 .vs .year-lore strong { font-size: 0.85rem; }
 .vs .year-lore p, .vs .year-lore small, .vs .year-lore-label { display: none; }
 .load { margin: 0.8rem 0; text-align: center; }

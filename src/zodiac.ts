@@ -77,10 +77,12 @@ export function samjaeOf(animal: string, year: number): { stage: number | null; 
 export function yearBanner(year: number): HTMLElement {
   const lore = yearLore(year);
   const banner = h("section", { class: "year-lore" },
-    h("span", { class: "year-lore-label" }, `${year}년의 해`),
-    h("strong", {}, `${lore.color} ${lore.animal}의 해 · ${lore.ganji}`),
-    h("p", {}, lore.meaning),
-    h("small", {}, "띠의 해는 입춘 무렵부터 바뀌어요."));
+    zodiacPicture(lore.animal),
+    h("div", {},
+      h("span", { class: "year-lore-label" }, `${year}년의 해`),
+      h("strong", {}, `${lore.color} ${lore.animal}의 해 · ${lore.ganji}`),
+      h("p", {}, lore.meaning),
+      h("small", {}, "띠의 해는 입춘 무렵부터 바뀌어요.")));
   banner.style.setProperty("--tone", yearTone(year));
   return banner;
 }
