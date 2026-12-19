@@ -68,6 +68,8 @@ export type State = {
   nightSeen: string[];
   /** 빛 받을 때 소리 */
   lightSound: boolean;
+  /** 처음 화면: 빛 받기 카드(light) / 이전 화면(classic) */
+  startStyle: "light" | "classic";
   /** 신년운세를 열어 본 해(아래 메뉴 점 표시용) */
   newYearSeen: number;
   /** 오늘 화면의 신년운세 띠를 닫은 해 */
@@ -108,6 +110,7 @@ const DEFAULTS: State = {
   lightDay: {},
   nightSeen: [],
   lightSound: true,
+  startStyle: "light",
   newYearSeen: 0,
   newYearHidden: 0,
   calendarPlain: false,
@@ -218,6 +221,7 @@ function recover(saved: unknown): State {
   if (stringMap(saved.lightDay)) next.lightDay = saved.lightDay;
   if (Array.isArray(saved.nightSeen)) next.nightSeen = saved.nightSeen.filter((id): id is string => typeof id === "string");
   next.lightSound = saved.lightSound !== false;
+  next.startStyle = saved.startStyle === "classic" ? "classic" : "light";
   if (integer(saved.newYearSeen, 0, 3000)) next.newYearSeen = saved.newYearSeen as number;
   if (integer(saved.newYearHidden, 0, 3000)) next.newYearHidden = saved.newYearHidden as number;
   next.calendarPlain = saved.calendarPlain === true;

@@ -7,7 +7,9 @@ import { headline } from "./headline";
 import { luckyOf } from "./lucky";
 import { localDate, type Profile } from "./store";
 import { softLevel } from "./text";
+import { around } from "./screens/today";
 import type { Lunar } from "./screens/today-detail";
+import { EVENING } from "./screens/tomorrow";
 
 export type Fall = "snow" | "moon" | "confetti" | null;
 
@@ -91,6 +93,44 @@ function special(profile: Profile, today: string, moon: Lunar | undefined, seaso
   return null;
 }
 
+/** 저녁 6시부터는 내일의 빛을 보낸다. */
+export const isEvening = (now = new Date()): boolean => now.getHours() >= EVENING;
+/** 받은 날을 적는 값. 낮의 빛과 저녁의 내일 빛은 따로 받는다. */
+export const lightKey = (): string => (isEvening() ? `${localDate()} 저녁` : localDate());
+
+/** 내일 카드: 내일의 점수·한 줄·해 볼 일. 생신·절기·보름도 내일 기준으로 본다. */
+async function tomorrowCard(profile: Profile): Promise<LightCard> {
+  const today = localDate();
+  const [near, chart, seasons] = await Promise.all([
+    around(profile, today),
+    chartFor(profile),
+    call<Season[]>("seasons", { today }),
+  ]);
+  const day = near.days[near.i + 1];
+  const moon = near.moons.find((r) => r.date === day.date);
+  const say = headline(day.shipsin, day.score, day.date);
+  const lucky = luckyOf(chart.yong);
+  const extra = special(profile, day.date, moon, seasons.filter((s) => s.date === day.date).map((s) => ({ ...s, dday: 0 })));
+  const look = TONES[dayElement(day.date)];
+  const date = new Date(`${day.date}T12:00:00`).toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
+  return {
+    kind: "day",
+    ribbon: extra ? `내일은 ${extra.ribbon.replace(/^오늘은 /, "").replace(/( 특별| 축하)? 카드$/, "")}` : "",
+    date: `${date} · 내일의 빛`,
+    lines: extra?.lines ?? twoLines(say.title),
+    pills: [
+      { label: "내일 점수", value: `${day.score}점 ${softLevel(day.score)}` },
+      ...(lucky ? [{ label: "챙길 색", value: lucky.color.split("·")[0], swatch: lucky.swatch }] : []),
+    ],
+    todo: extra?.todo ?? say.todo,
+    tone: extra?.tone ?? look.tone,
+    sky: extra?.sky ?? look.sky,
+    motif: extra?.motif ?? "🌙",
+    fall: extra?.fall ?? null,
+    element: elementOf(chart.pillars.day!.hangul[0]),
+  };
+}
+
 /** 제목 한 문장을 가운데쯤에서 두 줄로 나눈다. */
 export function twoLines(text: string): [string, string] {
   const words = text.split(" ");
@@ -103,6 +143,7 @@ export function twoLines(text: string): [string, string] {
 }
 
 export async function loadCard(profile: Profile, birth: boolean): Promise<LightCard> {
+  if (!birth && isEvening()) return tomorrowCard(profile);
   const today = localDate();
   const [y, m] = today.split("-").map(Number);
   const [chart, seasons, moons] = await Promise.all([

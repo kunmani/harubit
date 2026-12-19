@@ -178,6 +178,10 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           state.focus = v;
           save();
         }, h("p", { class: "note" }, "고른 분야를 먼저 보여 드려요.")),
+        pickRow<typeof state.startStyle>("spark", "처음 화면 모양", "처음 화면 모양", [["light", "빛 받기 카드"], ["classic", "이전 화면"]], state.startStyle, (v) => {
+          state.startStyle = v;
+          save();
+        }, h("p", { class: "note" }, "「빛 받기 카드」는 버튼을 누르면 카드가 열려요. 「이전 화면」은 누르면 바로 오늘 화면으로 가요.")),
         pickRow<string>("spark", "빛 받을 때 소리", "빛 받기 소리", [["on", "켜기"], ["off", "끄기"]], state.lightSound ? "on" : "off", (v) => {
           state.lightSound = v === "on";
           save();

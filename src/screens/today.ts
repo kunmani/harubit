@@ -87,7 +87,7 @@ export const readingText = (title: string, head: string, areas: Area[]): string 
 
 
 /** 오늘 앞뒤의 날들: 이번 달과 다음 달 (1일에는 어제를 위해 지난달도). */
-async function around(profile: Profile, today: string): Promise<{ days: DayRow[]; moons: Lunar[]; i: number }> {
+export async function around(profile: Profile, today: string): Promise<{ days: DayRow[]; moons: Lunar[]; i: number }> {
   const [year, month, day] = today.split("-").map(Number);
   const months = await Promise.all((day === 1 ? [-1, 0, 1] : [0, 1]).map(async (step) => {
     const d = new Date(year, month - 1 + step, 1);

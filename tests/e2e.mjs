@@ -1204,6 +1204,19 @@ try {
   await must("내 운세 더 알아보기");
   await page.screenshot({ path: `${shots}/2-today-simple-full.png`, fullPage: true });
 
+  // 설정에서 「이전 화면」을 고르면 누르는 즉시 오늘 화면으로 간다.
+  await tab("설정");
+  await page.getByText("처음 화면 모양").click();
+  await page.getByRole("button", { name: "이전 화면" }).click();
+  await tab("오늘");
+  await page.reload();
+  await page.getByRole("button", { name: "빛 받기" }).click();
+  await page.locator(".today-hero").waitFor({ timeout: 60000 });
+  if (await page.locator(".light-card").count()) errors.push("이전 화면인데 카드가 나옴");
+  await tab("설정");
+  await page.getByText("처음 화면 모양").click();
+  await page.getByRole("button", { name: "빛 받기 카드" }).click();
+
   await tab("설정");
   await page.getByRole("button", { name: "아주 크게" }).click();
   await page.getByText("화면 색").click();

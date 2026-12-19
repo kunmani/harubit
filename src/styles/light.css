@@ -8,10 +8,10 @@
 .light-home > * { width: 100%; }
 .light-home .brand { width: auto; }
 .light-home h1, .light-home .sub { text-align: center; }
-.landing.light .light-stars { flex: 0 1 6rem; min-height: 3.5rem; }
+.landing.light .light-stars { flex: 1 1 4rem; min-height: 3.5rem; max-height: 9rem; }
 .light-stage { position: relative; flex: 1 0 auto; display: flex; align-items: flex-end; justify-content: center; min-height: min(11rem, 26svh); padding-bottom: 0.4rem; }
 .light-hill { position: absolute; left: 50%; bottom: -2.2rem; width: 46rem; max-width: none; height: 6rem; translate: -50% 0; border-radius: 50% 50% 0 0; background: color-mix(in srgb, var(--card) 82%, transparent); box-shadow: 0 -4px 30px rgb(255 180 77 / 0.55); clip-path: inset(-40px calc(50% - 50vw) 0); }
-.landing.light .light-mascot { position: relative; width: min(11.5rem, 48vw, 25svh); height: auto; transform-origin: 50% 90%; animation: light-breathe 2.6s ease-in-out infinite; pointer-events: none; }
+.landing.light .light-mascot { position: relative; width: min(18rem, 76vw, 35svh); height: auto; margin-bottom: -0.6rem; transform-origin: 50% 90%; animation: light-breathe 2.6s ease-in-out infinite; pointer-events: none; }
 .landing.light .light-mascot.hop, .light-friend.hop { animation: light-hop 0.9s cubic-bezier(.3,.7,.4,1) both; }
 @keyframes light-breathe { 50% { scale: 1.035 0.965; } }
 @keyframes light-hop { 0% { scale: 1.18 0.8; } 35% { translate: 0 -3.5rem; scale: 0.93 1.08; } 68% { translate: 0 0; scale: 1.14 0.86; } 100% { translate: 0 0; scale: 1; } }

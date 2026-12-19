@@ -1,6 +1,6 @@
 /** 다시 온 사람의 시작 화면 — 「빛 받기」를 누르면 해가 떠오르고 오늘의 빛 카드가 열린다. */
 import { mascotOf, type ElementKey } from "../character";
-import { loadCard, moonPath, type LightCard } from "../light-card";
+import { isEvening, lightKey, loadCard, moonPath, type LightCard } from "../light-card";
 import { bell, buzz, startFx, wakeSound } from "../light-fx";
 import { localDate, save, state, type Profile } from "../store";
 import { button, h } from "../ui";
@@ -15,9 +15,11 @@ const cut = (element: ElementKey) => mascotOf(element).image.replace("/mascots/"
 
 export function lightScreen(profile: Profile, finish: () => void, auto: boolean, extras: (Node | null)[]): HTMLElement {
   const today = localDate();
+  const key = lightKey();
+  const when = isEvening() ? "내일" : "오늘";
   const birth = !state.nightSeen.includes(profile.id);
   // 「처음 화면 보기」로 다시 연 때는 처음 장면부터 보여 준다.
-  const again = auto && !birth && state.lightDay[profile.id] === today;
+  const again = auto && !birth && state.lightDay[profile.id] === key;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cached = state.mascotCache[profile.id] as ElementKey | undefined;
   const element = cached ?? "화";
@@ -49,7 +51,7 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
   hold.setAttribute("aria-label", "빛 받기");
   const stage = h("div", { class: "light-stage" }, h("div", { class: "light-hill" }), mascot);
   const home = h("div", { class: "light-home" },
-    h("p", { class: "brand" }, "내일빛"), sky, title, h("p", { class: "sub" }, "별 셋에 오늘의 빛을 담아 보냈어요"),
+    h("p", { class: "brand" }, "내일빛"), sky, title, h("p", { class: "sub" }, `별 셋에 ${when}의 빛을 담아 보냈어요`),
     stage, hint, hold, ...extras);
   const screen = h("section", { class: "landing light" }, gold, home, canvas);
 
@@ -132,7 +134,7 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
     if (card.kind === "birth") {
       if (!state.nightSeen.includes(profile.id)) state.nightSeen.push(profile.id);
     } else {
-      state.lightDay[profile.id] = today;
+      state.lightDay[profile.id] = key;
       // 오늘의 빛을 받았으면 같은 말인 덕담은 저절로 띄우지 않는다.
       state.greetingShown = today;
     }
@@ -241,7 +243,7 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
     fx.done = true;
     home.hidden = true;
     const waiting = h("div", { class: "light-result" },
-      h("p", { class: "light-wait", role: "status" }, "오늘의 빛을 다시 여는 중이에요…"),
+      h("p", { class: "light-wait", role: "status" }, `${when}의 빛을 다시 여는 중이에요…`),
       button("시작하기", leave, "btn big start"));
     screen.insertBefore(waiting, canvas);
     data.then((card) => {
