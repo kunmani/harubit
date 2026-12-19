@@ -6,6 +6,7 @@ import "./styles/navigation.css";
 import "./styles/onboarding.css";
 import "./styles/responsive.css";
 import "./styles/screens.css";
+import "./styles/light.css";
 import { call } from "./engine";
 import { autoLeave, receive } from "./handoff";
 import { loadingBar } from "./loading-bar";

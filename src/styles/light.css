@@ -1,0 +1,61 @@
+/* 「빛 받기」와 빛 카드 */
+.landing.light { --light-sky: var(--day-sky, linear-gradient(#cdc0f8, #ffe2d8 55%, #fff3e6)); --tone: #5b3fe0; user-select: none; -webkit-user-select: none; }
+.landing.light > .light-gold { position: fixed; inset: 0; max-width: none; background: linear-gradient(#ffc9a8, #ffe08f 45%, #fff6d8); opacity: 0; pointer-events: none; }
+.landing.light.received > .light-gold { background: var(--light-sky); }
+.landing.light > .light-fx { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; z-index: 3; pointer-events: none; }
+.landing.light > .light-home { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; }
+.light-home[hidden] { display: none !important; }
+.light-home > * { width: 100%; }
+.light-home .brand { width: auto; }
+.light-home h1, .light-home .sub { text-align: center; }
+.landing.light .light-stars { flex: 0 1 6rem; min-height: 3.5rem; }
+.light-stage { position: relative; flex: 1 0 auto; display: flex; align-items: flex-end; justify-content: center; min-height: min(11rem, 26svh); padding-bottom: 0.4rem; }
+.light-hill { position: absolute; left: 50%; bottom: -2.2rem; width: 46rem; max-width: none; height: 6rem; translate: -50% 0; border-radius: 50% 50% 0 0; background: color-mix(in srgb, var(--card) 82%, transparent); box-shadow: 0 -4px 30px rgb(255 180 77 / 0.55); clip-path: inset(-40px calc(50% - 50vw) 0); }
+.landing.light .light-mascot { position: relative; width: min(11.5rem, 48vw, 25svh); height: auto; transform-origin: 50% 90%; animation: light-breathe 2.6s ease-in-out infinite; pointer-events: none; }
+.landing.light .light-mascot.hop, .light-friend.hop { animation: light-hop 0.9s cubic-bezier(.3,.7,.4,1) both; }
+@keyframes light-breathe { 50% { scale: 1.035 0.965; } }
+@keyframes light-hop { 0% { scale: 1.18 0.8; } 35% { translate: 0 -3.5rem; scale: 0.93 1.08; } 68% { translate: 0 0; scale: 1.14 0.86; } 100% { translate: 0 0; scale: 1; } }
+
+.landing.light .btn.start.light-hold { position: relative; z-index: 1; flex: none; overflow: hidden; flex-direction: column; gap: 0; min-height: 4.6rem; border-radius: 3rem; touch-action: none; animation: light-pulse 1.8s ease-out infinite; -webkit-touch-callout: none; }
+.landing.light .btn.start.light-hold.busy { animation: none; }
+.light-hold i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #c4501f, #b86e00); }
+.light-hold b, .light-hold small { position: relative; }
+.light-hold b { font-size: 1.35rem; }
+.light-hold small { font-size: 0.85rem; font-weight: 600; }
+@keyframes light-pulse { 0% { box-shadow: 0 0 0 0 rgb(91 63 224 / 0.45); } 100% { box-shadow: 0 0 0 1.1rem rgb(91 63 224 / 0); } }
+
+.landing.light > .light-result { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; z-index: 1; }
+.light-result.leaving { opacity: 0; translate: 0 -3rem; scale: 0.96; transition: all 0.26s ease-in; }
+.light-wait { text-align: center; font-weight: 700; }
+.light-crown { position: relative; z-index: 2; display: flex; justify-content: center; margin-bottom: -3.4rem; }
+.light-poke { border: 0; background: none; padding: 0; cursor: pointer; }
+.light-friend { display: block; width: 6.4rem; height: auto; transform-origin: 50% 90%; animation: light-breathe 2.2s ease-in-out infinite; pointer-events: none; }
+.light-say { position: absolute; left: calc(50% + 2.8rem); top: 0.6rem; max-width: 45%; background: #211d3a; color: #fff; font-size: 0.85rem; border-radius: 1rem 1rem 1rem 0.15rem; padding: 0.3rem 0.7rem; }
+.light-card { position: relative; text-align: center; background: var(--card); border: 4px solid var(--tone); border-radius: 1.9rem; padding: 3.2rem 1.1rem 1.1rem; box-shadow: 0 18px 40px rgb(42 29 107 / 0.16); animation: light-open 0.85s cubic-bezier(.3,.7,.3,1) both; }
+@keyframes light-open { from { clip-path: circle(0 at 50% 0); scale: 0.7; } to { clip-path: circle(150% at 50% 0); scale: 1; } }
+.light-card p { margin: 0; }
+.light-motif { position: absolute; right: 0.8rem; top: 0.5rem; font-size: 1.7rem; opacity: 0.6; }
+.light-card .light-ribbon { display: inline-block; background: var(--tone); color: #16102e; font-weight: 800; font-size: 0.85rem; border-radius: 99px; padding: 0.2rem 0.9rem; margin-bottom: 0.4rem; }
+.light-date { color: var(--sub); font-size: 0.85rem; }
+.light-card h2 { font-size: 1.6rem; line-height: 1.45; margin: 0.7rem 0 0.8rem; animation: landing-up 0.6s 0.35s both; }
+.light-moon svg { width: 7rem; height: 7rem; margin-top: 0.6rem; }
+.light-pills { display: flex; gap: 0.45rem; margin-bottom: 0.8rem; animation: landing-up 0.6s 0.8s both; }
+.light-pills > div { flex: 1; min-width: 0; background: var(--soft); border-radius: var(--r-m); padding: 0.5rem 0.2rem; display: flex; flex-direction: column; }
+.light-pills small { color: var(--sub); font-size: 0.75rem; }
+.light-pills b { font-size: 0.95rem; }
+.light-pills i { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.25rem; border-radius: 50%; border: 1px solid var(--sub); }
+.light-card .light-todo { background: color-mix(in srgb, var(--tone) 16%, var(--card)); border-radius: var(--r-m); padding: 0.7rem; animation: landing-up 0.6s 1.1s both; }
+:root[data-size="xlarge"] .light-pills { flex-direction: column; }
+
+:root[data-theme="dark"] .landing.light { --light-sky: linear-gradient(#17133a, #2c2458 55%, #43305a); }
+:root[data-theme="dark"] .landing.light > .light-gold { background: linear-gradient(#1c1748, #4a3273 45%, #a8623f); }
+:root[data-theme="dark"] .landing.light.received > .light-gold { background: var(--light-sky); }
+:root[data-theme="dark"] .light-card h2 { color: var(--text); }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .landing.light { --light-sky: linear-gradient(#17133a, #2c2458 55%, #43305a); }
+  :root[data-theme="auto"] .landing.light > .light-gold { background: linear-gradient(#1c1748, #4a3273 45%, #a8623f); }
+  :root[data-theme="auto"] .landing.light.received > .light-gold { background: var(--light-sky); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing.light .light-mascot, .landing.light .btn.start.light-hold, .light-friend, .light-card, .light-card h2, .light-pills, .light-card .light-todo { animation: none; }
+}

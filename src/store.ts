@@ -62,6 +62,12 @@ export type State = {
   backupDismissed: string;
   /** 덕담을 마지막으로 보여 준 날 */
   greetingShown: string;
+  /** 오늘의 빛 카드를 받은 날: 사람 id → 날짜 */
+  lightDay: Record<string, string>;
+  /** 「태어난 밤」 카드를 본 사람 id */
+  nightSeen: string[];
+  /** 빛 받을 때 소리 */
+  lightSound: boolean;
   /** 신년운세를 열어 본 해(아래 메뉴 점 표시용) */
   newYearSeen: number;
   /** 오늘 화면의 신년운세 띠를 닫은 해 */
@@ -99,6 +105,9 @@ const DEFAULTS: State = {
   lastBackup: "",
   backupDismissed: "",
   greetingShown: "",
+  lightDay: {},
+  nightSeen: [],
+  lightSound: true,
   newYearSeen: 0,
   newYearHidden: 0,
   calendarPlain: false,
@@ -145,6 +154,8 @@ const freshState = (): State => ({
   streak: { count: 0, last: "" },
   mascotCache: {},
   discoveries: {},
+  lightDay: {},
+  nightSeen: [],
   tabVisits: {},
 });
 
@@ -204,6 +215,9 @@ function recover(saved: unknown): State {
   else if (typeof saved.backupDismissed === "string") next.backupDismissed = saved.backupDismissed;
   else storageRecovered = true;
   if (typeof saved.greetingShown === "string") next.greetingShown = saved.greetingShown;
+  if (stringMap(saved.lightDay)) next.lightDay = saved.lightDay;
+  if (Array.isArray(saved.nightSeen)) next.nightSeen = saved.nightSeen.filter((id): id is string => typeof id === "string");
+  next.lightSound = saved.lightSound !== false;
   if (integer(saved.newYearSeen, 0, 3000)) next.newYearSeen = saved.newYearSeen as number;
   if (integer(saved.newYearHidden, 0, 3000)) next.newYearHidden = saved.newYearHidden as number;
   next.calendarPlain = saved.calendarPlain === true;

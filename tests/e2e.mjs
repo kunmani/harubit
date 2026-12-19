@@ -66,6 +66,17 @@ const tab = async (name) => {
   if (!page.url().endsWith("#settings")) await page.locator("a.gear[href='#settings']").click();
 };
 
+// 다시 온 사람: 「빛 받기」 → 빛 카드 → 「오늘 자세히 보기」. 오늘 이미 받았으면 카드가 바로 나온다.
+let reopened = 0;
+const receive = async () => {
+  const hold = page.getByRole("button", { name: "빛 받기" });
+  const more = page.getByRole("button", { name: "오늘 자세히 보기" });
+  await page.locator(".light-hold:visible, .light-card").first().waitFor({ timeout: 60000 });
+  if (await hold.isVisible()) await hold.click();
+  else reopened++;
+  await more.click({ timeout: 60000 });
+};
+
 try {
   let t = Date.now();
   await page.goto(url);
@@ -173,7 +184,12 @@ try {
     page.getByRole("button", { name: "저장하기" }).click(),
   ]);
   await must("빛 받기");
+  // 처음 받는 빛은 태어난 밤의 달이다.
   await page.getByRole("button", { name: "빛 받기" }).click();
+  await page.locator(".light-moon").waitFor({ timeout: 60000 });
+  await must("일째 빛나는 중");
+  await shot("1-birth-night");
+  await page.getByRole("button", { name: "오늘 자세히 보기" }).click();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`첫 계산까지 ${Date.now() - t}ms`);
   // 앱을 연 첫날에는 덕담이 한 번 올라온다.
@@ -628,7 +644,7 @@ try {
   if (wrong) errors.push(`점수만 바탕색이 점수와 다른 날 ${wrong}개`);
   await shot("4-calendar-plain");
   await page.reload();
-  await page.getByRole("button", { name: "빛 받기" }).click();
+  await receive();
   await page.locator(".month.plain").waitFor();
   await page.getByRole("button", { name: "손 없는 날" }).click();
   await page.locator(".month:not(.plain) .cell.good").first().waitFor();
@@ -1177,7 +1193,7 @@ try {
   // 한 번 써 본 사람이면 저장해 둔 캐릭터와 이름으로 바로 인사한다.
   await page.locator(".landing img.landing-hero-img").waitFor();
   await must("어서 오세요");
-  await page.getByRole("button", { name: "빛 받기" }).click();
+  await receive();
   await page.locator(".today-hero").waitFor();
 
   await tab("오늘");
@@ -1217,7 +1233,7 @@ try {
   // 저장돼 있던 「어둡게」는 업데이트 뒤 한 번 「밝게」로 돌아온다.
   if (await page.evaluate(() => document.documentElement.dataset.theme) !== "light")
     errors.push("예전 화면 색이 「밝게」로 돌아오지 않음");
-  await page.getByRole("button", { name: "빛 받기" }).click();
+  await receive();
   await page.locator(".areas-card").waitFor({ timeout: 60000 });
 
   // 360px보다 좁은 휴대폰
@@ -1236,9 +1252,9 @@ try {
   await page.goto(url + "#today");
   await page.reload();
   // 다시 열면 늘 시작 화면부터 나온다 (써 본 적 있으면 캐릭터와 이름으로 인사).
-  await page.locator(".landing .btn.start").waitFor();
+  await page.locator(".landing .light-card").waitFor({ timeout: 60000 });
   await page.locator(".recommended-tab").waitFor();
-  await page.getByRole("button", { name: "빛 받기" }).click();
+  await receive();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`오프라인 다시 열기 ${Date.now() - t}ms`);
   await tab("재미");
@@ -1283,5 +1299,6 @@ try {
 }
 await browser.close();
 await new Promise((r) => server.httpServer.close(r));
+if (!errors.length && !reopened) errors.push("같은 날 다시 열었을 때 카드가 바로 나오지 않음");
 console.log(errors.length ? `실패:\n${errors.join("\n")}` : "통과");
 process.exit(errors.length ? 1 : 0);

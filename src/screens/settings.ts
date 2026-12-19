@@ -178,6 +178,10 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           state.focus = v;
           save();
         }, h("p", { class: "note" }, "고른 분야를 먼저 보여 드려요.")),
+        pickRow<string>("spark", "빛 받을 때 소리", "빛 받기 소리", [["on", "켜기"], ["off", "끄기"]], state.lightSound ? "on" : "off", (v) => {
+          state.lightSound = v === "on";
+          save();
+        }, h("p", { class: "note" }, "시작 화면에서 「빛 받기」를 누를 때 나는 종소리예요.")),
         pickRow<number>("speak", "읽어 주는 빠르기", "읽기 속도", [[0.7, "천천히"], [0.85, "보통"], [1.05, "빠르게"]], state.speechRate, (v) => {
           state.speechRate = v;
           save();
