@@ -16,13 +16,12 @@
 @keyframes light-breathe { 50% { scale: 1.035 0.965; } }
 @keyframes light-hop { 0% { scale: 1.18 0.8; } 35% { translate: 0 -3.5rem; scale: 0.93 1.08; } 68% { translate: 0 0; scale: 1.14 0.86; } 100% { translate: 0 0; scale: 1; } }
 
-.landing.light .btn.start.light-hold { position: relative; z-index: 1; flex: none; overflow: hidden; flex-direction: column; gap: 0; min-height: 4.6rem; border-radius: 3rem; touch-action: none; animation: light-pulse 1.8s ease-out infinite; -webkit-touch-callout: none; }
+.landing.light .btn.start.light-hold { position: relative; z-index: 1; flex: none; overflow: hidden; margin-top: 0.3rem; min-height: max(44px, 2.7rem); padding-block: 0.3rem; touch-action: none; animation: light-pulse 1.8s ease-out infinite; -webkit-touch-callout: none; }
 .landing.light .btn.start.light-hold.busy { animation: none; }
 .light-hold i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #c4501f, #b86e00); }
-.light-hold b, .light-hold small { position: relative; }
-.light-hold b { font-size: 1.35rem; }
-.light-hold small { font-size: 0.85rem; font-weight: 600; }
-@keyframes light-pulse { 0% { box-shadow: 0 0 0 0 rgb(91 63 224 / 0.45); } 100% { box-shadow: 0 0 0 1.1rem rgb(91 63 224 / 0); } }
+.light-hold b { position: relative; font-size: 1.15rem; }
+.landing.light .light-hint { position: relative; z-index: 1; margin: 0 0 0.35rem; text-align: center; color: var(--sub); font-size: 0.85rem; font-weight: 700; }
+@keyframes light-pulse { 0% { box-shadow: 0 0 0 0 rgb(91 63 224 / 0.45); } 100% { box-shadow: 0 0 0 0.55rem rgb(91 63 224 / 0); } }
 
 .landing.light > .light-result { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; z-index: 1; }
 .light-result.leaving { opacity: 0; translate: 0 -3rem; scale: 0.96; transition: all 0.26s ease-in; }

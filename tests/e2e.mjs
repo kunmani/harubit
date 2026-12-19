@@ -70,7 +70,7 @@ const tab = async (name) => {
 let reopened = 0;
 const receive = async () => {
   const hold = page.getByRole("button", { name: "빛 받기" });
-  const more = page.getByRole("button", { name: "오늘 자세히 보기" });
+  const more = page.getByRole("button", { name: "시작하기" });
   await page.locator(".light-hold:visible, .light-card").first().waitFor({ timeout: 60000 });
   if (await hold.isVisible()) await hold.click();
   else reopened++;
@@ -189,7 +189,8 @@ try {
   await page.locator(".light-moon").waitFor({ timeout: 60000 });
   await must("일째 빛나는 중");
   await shot("1-birth-night");
-  await page.getByRole("button", { name: "오늘 자세히 보기" }).click();
+  if ((await page.locator(".light-result button.btn").count()) !== 1) errors.push("카드 화면의 버튼이 하나가 아님");
+  await page.getByRole("button", { name: "시작하기" }).click();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`첫 계산까지 ${Date.now() - t}ms`);
   // 앱을 연 첫날에는 덕담이 한 번 올라온다.
@@ -1193,6 +1194,9 @@ try {
   // 한 번 써 본 사람이면 저장해 둔 캐릭터와 이름으로 바로 인사한다.
   await page.locator(".landing img.landing-hero-img").waitFor();
   await must("어서 오세요");
+  await page.locator(".recommended-tab").waitFor();
+  const holdBox = await page.locator(".light-hold").boundingBox();
+  if (holdBox.height < 44 || holdBox.height > 60) errors.push(`빛 받기 버튼 높이 ${holdBox.height}`);
   await receive();
   await page.locator(".today-hero").waitFor();
 
@@ -1253,7 +1257,6 @@ try {
   await page.reload();
   // 다시 열면 늘 시작 화면부터 나온다 (써 본 적 있으면 캐릭터와 이름으로 인사).
   await page.locator(".landing .light-card").waitFor({ timeout: 60000 });
-  await page.locator(".recommended-tab").waitFor();
   await receive();
   await page.locator(".today-hero", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`오프라인 다시 열기 ${Date.now() - t}ms`);

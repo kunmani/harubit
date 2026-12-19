@@ -2,7 +2,6 @@
 import { periodWord } from "./text";
 import { band } from "./facts";
 import { drawLife, type Decade } from "./life-draw";
-import { moonPath, type LightCard } from "./light-card";
 import { TINT } from "./graphics";
 import { BAND_COLOR, gemStar } from "./paint";
 import { toast } from "./ui";
@@ -471,75 +470,3 @@ export const sendElementCard = (d: ElementCardData) => deliver(async () => {
   address(ctx);
   return toBlob(canvas);
 }, "내일빛-기운카드.png");
-
-/** 빛 카드를 화면과 같은 모양의 그림으로 */
-async function drawLight(card: LightCard, name: string, mascot: string): Promise<Blob> {
-  await document.fonts.ready;
-  const canvas = Object.assign(document.createElement("canvas"), { width: 1080, height: 1350 });
-  const ctx = canvas.getContext("2d")!;
-  const sky = ctx.createLinearGradient(0, 0, 0, 1350);
-  card.sky.forEach((color, i) => sky.addColorStop(i / 2, color));
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 1080, 1350);
-  const box = (x: number, y: number, w: number, height: number, r: number, color: string) => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, height, r);
-    ctx.fill();
-  };
-  const text = (value: string, y: number, size: number, color = INK, weight = 800, x = 540, width = 860) => {
-    ctx.font = `${weight} ${size}px "Pretendard Variable", sans-serif`;
-    ctx.fillStyle = color;
-    ctx.textAlign = "center";
-    ctx.fillText(value, x, y, width);
-  };
-  box(60, 210, 960, 1040, 80, card.tone);
-  box(70, 220, 940, 1020, 72, "#fffdf8");
-  const img = new Image();
-  img.src = mascot;
-  // 캐릭터 그림을 못 불러와도 카드는 만든다.
-  await img.decode().then(() => ctx.drawImage(img, 380, 50, 320, 320), () => {});
-  text(card.kind === "birth" ? card.date : card.ribbon || `${name}님의 오늘의 빛`, 440, 44, SUB, 700);
-  let y = 540;
-  if (card.moonAge !== undefined) {
-    ctx.save();
-    ctx.translate(540 - 140, 480);
-    ctx.scale(2, 2);
-    ctx.fillStyle = "#4a427d";
-    ctx.beginPath();
-    ctx.arc(70, 70, 66, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffd36b";
-    ctx.fill(new Path2D(moonPath(card.moonAge)));
-    ctx.restore();
-    y = 860;
-  }
-  text(card.lines[0], y, 76);
-  text(card.lines[1], y + 110, 76);
-  if (card.pills.length) {
-    const width = (840 - (card.pills.length - 1) * 24) / card.pills.length;
-    card.pills.forEach((p, i) => {
-      const x = 120 + i * (width + 24);
-      box(x, 730, width, 160, 32, "#f2f0f8");
-      text(p.label, 785, 32, SUB, 600, x + width / 2, width - 20);
-      text(p.value, 850, 46, INK, 800, x + width / 2, width - 20);
-    });
-  }
-  const top = card.moonAge === undefined ? 940 : 1020;
-  box(120, top, 840, 190, 40, "#fff0e0");
-  ctx.font = `600 42px "Pretendard Variable", sans-serif`;
-  ctx.fillStyle = INK;
-  ctx.textAlign = "center";
-  wrap(ctx, card.todo, top + 82, 62);
-  text("내일빛 · 참고용 운세", 1290, 30, SUB, 500);
-  address(ctx);
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("그림을 만들지 못했어요."))), "image/png"));
-}
-
-export async function sendLightCard(card: LightCard, name: string, mascot: string): Promise<void> {
-  try {
-    await sendImage(await drawLight(card, name, mascot), "내일빛-오늘의빛.png");
-  } catch {
-    toast("그림을 보내지 못했어요.");
-  }
-}

@@ -1,5 +1,4 @@
 /** 다시 온 사람의 시작 화면 — 「빛 받기」를 누르면 해가 떠오르고 오늘의 빛 카드가 열린다. */
-import { sendLightCard } from "../card-image";
 import { mascotOf, type ElementKey } from "../character";
 import { loadCard, moonPath, type LightCard } from "../light-card";
 import { bell, buzz, startFx, wakeSound } from "../light-fx";
@@ -44,14 +43,14 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
   }, () => {});
   const title = h("h1", {}, `${profile.name}님,`, h("br"), "어서 오세요");
   const fill = h("i", {});
-  const hint = h("small", {}, "꾹 눌러 주세요");
+  const hint = h("p", { class: "light-hint" }, "꾹 눌러 주세요");
   hint.setAttribute("aria-hidden", "true");
-  const hold = h("button", { type: "button", class: "btn big start light-hold" }, fill, h("b", {}, "빛 받기"), hint);
+  const hold = h("button", { type: "button", class: "btn big start light-hold" }, fill, h("b", {}, "빛 받기"));
   hold.setAttribute("aria-label", "빛 받기");
   const stage = h("div", { class: "light-stage" }, h("div", { class: "light-hill" }), mascot);
   const home = h("div", { class: "light-home" },
     h("p", { class: "brand" }, "내일빛"), sky, title, h("p", { class: "sub" }, "별 셋에 오늘의 빛을 담아 보냈어요"),
-    stage, hold, ...extras);
+    stage, hint, hold, ...extras);
   const screen = h("section", { class: "landing light" }, gold, home, canvas);
 
   const leave = () => {
@@ -76,7 +75,6 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
     const lit = Math.floor(fx.charge * 3 + 0.02);
     if (lit > before && lit <= 3) {
       bell([659, 784, 988][lit - 1]);
-      buzz(25 * lit);
     }
     gold.style.opacity = String(fx.charge);
     fill.style.width = `${fx.charge * 100}%`;
@@ -97,7 +95,7 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
       const m = mascot.getBoundingClientRect();
       fx.burst({ x: m.left + m.width / 2, y: m.top + m.height / 2 });
       [523, 659, 784, 1047].forEach((f, i) => bell(f, i * 0.1));
-      buzz([30, 40, 90]);
+      buzz(60);
     }
     mascot.style.translate = mascot.style.filter = "";
     mascot.classList.add("hop");
@@ -109,7 +107,7 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
     if (!screen.isConnected) return;
     const waiting = h("div", { class: "light-result" },
       h("p", { class: "light-wait", role: "status" }, "빛을 담고 있어요…"),
-      button("바로 오늘 보기", leave, "btn big secondary"));
+      button("시작하기", leave, "btn big start"));
     const slow = window.setTimeout(() => {
       home.hidden = true;
       screen.insertBefore(waiting, canvas);
@@ -179,17 +177,11 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
     const result = h("div", { class: "light-result" },
       h("div", { class: "light-crown" }, poke, say),
       paper,
-      button("이 빛을 가족에게 보내기", () => {
-        stay();
-        void sendLightCard(card, profile.name, friend.src);
-      }, "btn big"),
-      button("오늘 자세히 보기", () => {
+      button("시작하기", () => {
         if (calm) return leave();
         result.classList.add("leaving");
         window.setTimeout(leave, 260);
-      }, "btn big secondary"),
-      // 바로가기·설치·업데이트 안내는 카드 아래에서도 쓸 수 있게 둔다.
-      ...extras);
+      }, "btn big start"));
     screen.style.setProperty("--tone", card.tone);
     screen.style.setProperty("--day-sky", `linear-gradient(${card.sky[0]}, ${card.sky[1]} 48%, ${card.sky[2]})`);
     screen.classList.add("received");
@@ -205,11 +197,13 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
     wakeSound();
     if (calm) return burst();
     held = true;
+    buzz(FULL_MS);
   };
   // 일찍 떼거나 짧게 눌러도 나머지는 저절로 차오른다.
   const release = () => {
     if (done || !held) return;
     held = false;
+    buzz(0);
     wakeSound();
     if (fx.charge >= 1) burst();
     else filling = true;
@@ -226,7 +220,10 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
     press();
   });
   hold.addEventListener("pointerup", release);
-  hold.addEventListener("pointercancel", () => (held = false));
+  hold.addEventListener("pointercancel", () => {
+    held = false;
+    buzz(0);
+  });
   hold.addEventListener("contextmenu", (e) => e.preventDefault());
   // 키보드·화면 낭독기로 누른 경우
   hold.addEventListener("click", (e) => {
@@ -245,7 +242,7 @@ export function lightScreen(profile: Profile, finish: () => void, auto: boolean,
     home.hidden = true;
     const waiting = h("div", { class: "light-result" },
       h("p", { class: "light-wait", role: "status" }, "오늘의 빛을 다시 여는 중이에요…"),
-      button("바로 오늘 보기", leave, "btn big secondary"));
+      button("시작하기", leave, "btn big start"));
     screen.insertBefore(waiting, canvas);
     data.then((card) => {
       waiting.remove();

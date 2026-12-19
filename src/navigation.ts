@@ -141,6 +141,8 @@ export function enableTapFeel(): void {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "touch" || reduce.matches) return;
-    if ((event.target as Element | null)?.closest?.(".btn, .choice, .nav-chip, #tabs a, .day")) navigator.vibrate(8);
+    const target = (event.target as Element | null)?.closest?.(".btn, .choice, .nav-chip, #tabs a, .day");
+    // 「빛 받기」는 누르는 동안의 긴 떨림을 따로 낸다.
+    if (target && !target.matches(".light-hold")) navigator.vibrate(8);
   }, { passive: true });
 }
