@@ -619,7 +619,13 @@ try {
   }
   await page.getByRole("button", { name: "전체", exact: true }).click();
   await page.locator(".month.plain").waitFor();
-  if (await page.locator(".month .cell.good, .month .cell.care, .month .cell em").count()) errors.push("점수만인데 색 표시가 남음");
+  if (await page.locator(".month .cell em").count()) errors.push("점수만인데 ◎ 표시가 남음");
+  // 점수만에서는 모든 날이 점수에 맞는 색으로 칠해진다.
+  const wrong = await page.locator(".month.plain .grid .cell").evaluateAll((cells) => cells.filter((c) => {
+    const score = Number(c.querySelector("small").textContent);
+    return !c.classList.contains(score >= 75 ? "good" : score >= 58 ? "mid" : "care");
+  }).length);
+  if (wrong) errors.push(`점수만 바탕색이 점수와 다른 날 ${wrong}개`);
   await shot("4-calendar-plain");
   await page.reload();
   await page.getByRole("button", { name: "빛 받기" }).click();

@@ -1,3 +1,5 @@
+import { COLOR_KEY } from "../paint";
+import { bandOf } from "../text";
 import { saveCalendar, type Occurrence } from "../calendar-file";
 import { chartFor, type DayRow } from "../chart";
 import { call } from "../engine";
@@ -149,7 +151,8 @@ async function monthCard(): Promise<HTMLElement> {
     const { off, family, all } = names[i];
     const label = off ?? family[0] ?? all[0] ?? "";
     const cell: HTMLButtonElement = button("", () => pick(i), ["cell",
-      plain ? "" : good ? "good" : score < NEUTRAL_MIN ? "care" : "",
+      // 「점수만」은 모든 날을 점수에 맞는 색(좋음·보통·조심)으로 칠한다.
+      plain ? { good: "good", mid: "mid", care: "care" }[bandOf(score)] : good ? "good" : score < NEUTRAL_MIN ? "care" : "",
       d.date < today ? "gone" : "", d.date === today ? "today" : "",
       off || wd === 0 ? "sun" : wd === 6 ? "sat" : ""].filter(Boolean).join(" "));
     // 점수는 고른 목적의 점수를 보여, 상세 창과 같은 값이 된다. 손 없는 날은 그날의 종합 점수다.
@@ -241,7 +244,8 @@ async function monthCard(): Promise<HTMLElement> {
     picker,
     bestBox,
     grid,
-    h("p", { class: "cal-key" }, ...(plain ? [] : [h("span", { class: "good" }, "좋은 날 ◎"), h("span", {}, "보통"), h("span", { class: "care" }, "조심")]), h("span", { class: "off" }, "빨간 글씨 = 휴일")),
+    h("p", { class: "cal-key" }, ...(plain ? COLOR_KEY.map(([from, text]) => h("span", { class: bandOf(from) }, text))
+      : [h("span", { class: "good" }, "좋은 날 ◎"), h("span", {}, "보통"), h("span", { class: "care" }, "조심")]), h("span", { class: "off" }, "빨간 글씨 = 휴일")),
     purpose === "sonless" ? h("p", { class: "note" }, "◎ 손 없는 날: 음력 끝자리가 9·0인 날 (이사·집수리에 많이 골라요)") : null,
     hasHolidayList(year) ? null : h("p", { class: "note" }, "이 해는 대체공휴일·선거일이 달력에 빠져 있어요."),
     panel,
