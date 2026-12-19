@@ -235,6 +235,8 @@ async function monthCard(): Promise<HTMLElement> {
     picker.firstElementChild!.classList.add("plain");
   }
 
+  // 「아주 크게」에서는 날짜가 첫 화면에 보이도록 「앞으로 좋은 날」을 날짜 설명 아래로 내린다.
+  const large = document.documentElement.dataset.size === "xlarge";
   const section: HTMLElement = h("section", { class: plain ? "month plain" : "month" },
     h("div", { class: "month-nav" },
       arrow("◀", "이전 달", -1),
@@ -242,7 +244,7 @@ async function monthCard(): Promise<HTMLElement> {
         thisMonth ? null : button("오늘로", () => { picked = ""; show(new Date(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, 1)); }, "btn text")),
       arrow("▶", "다음 달", 1)),
     picker,
-    bestBox,
+    large ? null : bestBox,
     grid,
     h("p", { class: "cal-key" }, ...(plain ? COLOR_KEY.map(([from, text]) => h("span", { class: bandOf(from) }, text))
       : [h("span", { class: "good" }, "좋은 날 ◎"), h("span", {}, "보통"), h("span", { class: "care" }, "조심")]), h("span", { class: "off" }, "빨간 글씨 = 휴일")),
@@ -250,6 +252,7 @@ async function monthCard(): Promise<HTMLElement> {
     hasHolidayList(year) ? null : h("p", { class: "note" }, "이 해는 대체공휴일·선거일이 달력에 빠져 있어요."),
     panel,
     compare,
+    large ? bestBox : null,
     eventList);
   return section;
 }

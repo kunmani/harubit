@@ -639,17 +639,33 @@ try {
   await page.locator(".month:not(.plain) .cell.good").first().waitFor();
   await page.getByRole("button", { name: "닫기 ✕" }).click();
   await page.locator(".today-hero").waitFor();
+  await page.setViewportSize({ width: 320, height: 640 });
+  // 글씨 크기는 저장된 값을 바꿔야 화면을 옮겨도 유지된다.
+  const setSize = async (size) => {
+    const before = await page.evaluate((value) => {
+      const saved = JSON.parse(localStorage.getItem("fortune.state.v1"));
+      const old = saved.textSize;
+      localStorage.setItem("fortune.state.v1", JSON.stringify({ ...saved, textSize: value }));
+      return old;
+    }, size);
+    await page.reload();
+    await page.locator(".today-hero").waitFor();
+    return before;
+  };
+  const sizeBefore = await setSize("xlarge");
   await page.locator(".top a.cal-link").click();
   await page.locator(".month .cell.today").waitFor();
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.evaluate(() => document.documentElement.setAttribute("data-size", "xlarge"));
+  if (await page.evaluate(() => document.documentElement.dataset.size) !== "xlarge") errors.push("달력에서 큰 글씨가 풀림");
   await shot("4-calendar-xlarge");
+  // 큰 글씨에서도 첫 화면에 두 주 넘게 보여야 한다.
+  const shown = await page.locator(".month .grid .cell").evaluateAll((cs) => cs.filter((c) => c.getBoundingClientRect().bottom + scrollY <= innerHeight).length);
+  if (shown < 12) errors.push(`큰 글씨 달력 첫 화면에 보이는 날짜가 ${shown}개뿐`);
   const cut = await page.locator(".month .cell").evaluateAll((cs) => cs.filter((c) => c.scrollWidth > c.clientWidth + 1).length);
   if (cut) errors.push(`큰 글씨 달력 칸 ${cut}개가 잘림`);
-  await page.evaluate(() => document.documentElement.removeAttribute("data-size"));
   await page.setViewportSize(originalViewport);
   await page.goBack();
   await page.locator(".today-hero").waitFor();
+  await setSize(sizeBefore);
   await shot("2-today-calendar-button");
   // 작은 휴대폰의 「아주 크게」에서도 이름이 보이고, 캐릭터는 점수 동그라미와 같은 줄에 있어야 한다.
   await page.setViewportSize({ width: 320, height: 640 });
