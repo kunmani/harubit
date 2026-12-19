@@ -64,7 +64,7 @@ export function kakaoShare(message: () => KakaoMessage, note = true): HTMLElemen
   load();
   return h("div", { class: "kakao" },
     withIcon(button("카카오톡으로 보내기", () => send(message()), "btn big kakao-btn"), "chat"),
-    note ? h("p", { class: "note" }, "보내는 내용은 카카오를 거칩니다. 생년월일은 보내지 않아요.") : null);
+    note ? h("p", { class: "note" }, "보내는 내용은 카카오를 거쳐요. 생년월일은 보내지 않아요.") : null);
 }
 
 const appMessage = (): KakaoMessage => ({ title: "내일빛 · 미래의 내가 보낸 빛", description: "사주 · 운세 · 좋은 날 · 타로" });

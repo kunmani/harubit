@@ -81,16 +81,16 @@ def to_standard_time(local: datetime) -> tuple[datetime, dict[str, Any] | None]:
 def solar_from_lunar(lunar: Any, year: int, month: int, day: int, is_leap: bool) -> date:
     """음력 날짜 → 양력 날짜. 없는 날짜면 이유를 담아 ValueError."""
     if not LUNAR_MIN_YEAR <= year <= LUNAR_MAX_YEAR:
-        raise ValueError(f"음력 생일은 {LUNAR_MIN_YEAR}~{LUNAR_MAX_YEAR}년만 계산할 수 있습니다.")
+        raise ValueError(f"음력 생일은 {LUNAR_MIN_YEAR}~{LUNAR_MAX_YEAR}년만 계산할 수 있어요.")
     if is_leap and not lunar.has_leap_month(year, month):
-        raise ValueError(f"음력 {year}년에는 윤{month}월이 없습니다. 「윤달」 선택을 확인해 주세요.")
+        raise ValueError(f"음력 {year}년에는 윤{month}월이 없어요. 「윤달」 선택을 확인해 주세요.")
     converted = lunar.lunar_to_solar(year=year, month=month, day=day, is_leap=is_leap)
     if converted is None:
         leap = "윤" if is_leap else ""
         if lunar.lunar_to_solar(year=year, month=month, day=1, is_leap=is_leap) is None:
             # 변환 자료는 음력 마지막 해의 11월에서 끝난다.
             raise ValueError(
-                f"음력 {year}년 {leap}{month}월은 계산할 수 있는 범위를 벗어납니다. 음력 생일은 {LUNAR_MAX_YEAR}년 11월까지 입력해 주세요."
+                f"음력 {year}년 {leap}{month}월은 계산할 수 있는 범위를 벗어나요. 음력 생일은 {LUNAR_MAX_YEAR}년 11월까지 입력해 주세요."
             )
-        raise ValueError(f"음력 {year}년 {leap}{month}월에는 {day}일이 없습니다. 날짜를 확인해 주세요.")
+        raise ValueError(f"음력 {year}년 {leap}{month}월에는 {day}일이 없어요. 날짜를 확인해 주세요.")
     return date(converted.year, converted.month, converted.day)

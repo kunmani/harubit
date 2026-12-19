@@ -104,7 +104,7 @@ try {
     page.waitForURL(/\?updated=\d+/),
     page.getByRole("button", { name: "업데이트하기" }).click(),
   ]);
-  await must("지금 보이는 화면이 최신입니다");
+  await must("지금 보이는 화면이 최신이에요");
   await page.getByRole("img", { name: "내일빛 별" }).waitFor();
   await shot("0-landing");
   await page.getByRole("button", { name: "빛 받기" }).click();
@@ -124,14 +124,15 @@ try {
         const box = toast.getBoundingClientRect();
         const text = toast.querySelector("span").getBoundingClientRect();
         const close = toast.querySelector("button").getBoundingClientRect();
-        const content = document.querySelector("#app").firstElementChild.getBoundingClientRect();
-        return { left: box.left, right: box.right, bottom: box.bottom, contentTop: content.top,
+        const tabs = document.querySelector("#tabs");
+        const floor = tabs.hidden ? innerHeight : tabs.getBoundingClientRect().top;
+        return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, floor,
           textLeft: text.left, textRight: text.right, closeLeft: close.left, closeRight: close.right };
       });
       if (bounds.left < -0.5 || bounds.right > width + 0.5 || bounds.textLeft < bounds.left - 0.5 ||
           bounds.textRight > bounds.right + 0.5 || bounds.closeLeft < bounds.left - 0.5 || bounds.closeRight > bounds.right + 0.5 ||
-          bounds.bottom > bounds.contentTop + 1)
-        errors.push(`${width}px ${size} 알림 또는 닫기 버튼이 화면 밖에 있음: ${JSON.stringify(bounds)}`);
+          bounds.top < 0 || bounds.bottom > bounds.floor + 1)
+        errors.push(`${width}px ${size} 알림이나 닫기 버튼이 화면 밖에 있거나 아래 메뉴를 가림: ${JSON.stringify(bounds)}`);
       await page.getByRole("button", { name: "알림 숨기기" }).click();
     }
   }
@@ -1135,14 +1136,14 @@ try {
   await backup.saveAs(`${shots}/backup.json`);
   const input = page.locator('input[type="file"]');
   await input.setInputFiles(`${shots}/backup.json`);
-  await must("가족 2명, 날짜 1개를 가져왔습니다.");
+  await must("가족 2명, 날짜 1개를 가져왔어요.");
   await page.locator('input[type="file"]').setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from('{"app":"x"}') });
-  await must("백업 파일이 아닙니다");
+  await must("백업 파일이 아니에요");
   await page.locator('input[type="file"]').setInputFiles({ name: "large.json", mimeType: "application/json", buffer: Buffer.alloc(2_000_001, "x") });
   await must("2MB보다 작은 파일");
   const unsafe = { app: "harubit", profiles: [{ id: "__proto__", name: "위험", calendar: "solar", leap: false, year: 1980, month: 1, day: 1, hour: null, minute: 0, gender: "여", city: "서울" }], anniversaries: [] };
   await page.locator('input[type="file"]').setInputFiles({ name: "unsafe.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(unsafe)) });
-  await must("백업 파일이 아닙니다");
+  await must("백업 파일이 아니에요");
 
   // 계산이 안 되는 정보(없는 음력 날짜)가 섞여 들어와도 다른 가족의 오늘 화면은 열린다.
   const broken = { id: "bad", name: "없는날", calendar: "lunar", leap: false, year: 1981, month: 1, day: 30, hour: null, minute: 0, gender: "여", city: "서울" };

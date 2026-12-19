@@ -56,7 +56,7 @@ function matchView(): HTMLElement[] {
             h("p", {}, h("strong", {}, "서로 배려할 점"), r.summary.care),
             fills.length ? h("p", {}, h("strong", {}, "서로 채워 주는 기운"), fills[0]) : null)),
         actions(text),
-        withIcon(button("궁합 결과 그림으로 보내기", () => void sendMatchCard({ names: [one.name, two.name], score: r.score, level, reasons: [...r.reasons, ...fills.slice(0, 1), ...r.sections.map((x) => x.text)] }), "btn big"), "spark"),
+        withIcon(button("궁합 결과 그림으로 보내기", () => void sendMatchCard({ names: [one.name, two.name], score: r.score, level, strength: r.summary.strength, care: r.summary.care }), "btn big"), "spark"),
         h("details", { class: "card match-details" }, h("summary", {}, "궁합 자세히 보기"),
           h("section", { class: "match-detail-section" }, h("h3", {}, "두 분의 사이"), ...r.reasons.map((x) => h("p", {}, x))),
           fills.length ? h("section", { class: "match-detail-section" }, h("h3", {}, "서로 채워 주는 기운"), ...fills.map((x) => h("p", {}, x))) : null,
@@ -146,7 +146,7 @@ async function zodiacView(): Promise<HTMLElement[]> {
             const year = cycle.start + index;
             return h("li", {}, h("strong", {}, `${year}년 · ${SAMJAE_LABELS[index]}`), h("span", { class: "dday" }, year === now ? "올해" : year < now ? "지남" : "앞으로"), h("p", {}, SAMJAE[SAMJAE_LABELS[index]]));
           })),
-        h("p", { class: "note" }, "삼재는 지역과 전승에 따라 보는 법이 달라요. 불운 예고가 아니라 한 해의 생활을 차분히 점검하는 참고 안내입니다.")));
+        h("p", { class: "note" }, "삼재는 지역과 전승에 따라 보는 법이 달라요. 불운 예고가 아니라 한 해의 생활을 차분히 점검하는 참고 안내예요.")));
   };
   const options: [string, string][] = [
     ...state.profiles.map((p): [string, string] => [`${p.id}`, `${p.name} · 가족`]),
@@ -160,7 +160,7 @@ async function zodiacView(): Promise<HTMLElement[]> {
       h("div", { class: "zodiac-year-head" }, zodiacPicture(l.animal), h("h2", {}, l.title), h("span", { class: `tag ${l.tag[0]}` }, l.tag[1])),
       h("p", {}, l.flow), l.samjae ? h("p", {}, l.samjae) : null)),
     ...(calm ? [card("삼재", h("p", {}, calmText))] : []),
-    h("p", { class: "note" }, "띠는 사주 방식(입춘 기준)으로 정합니다. 삼재는 민속 풍습이며 참고로만 보세요."),
+    h("p", { class: "note" }, "띠는 사주 방식(입춘 기준)으로 정해요. 삼재는 민속 풍습이며 참고로만 보세요."),
   ];
   const allView = () => [
     card("열두 띠 이야기",

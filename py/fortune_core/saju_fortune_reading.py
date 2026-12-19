@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from typing import Any
 
 from fortune_core.saju_fortune_text import (
@@ -20,21 +22,27 @@ def _climate_reason(reason: str) -> str | None:
     """태어난 때의 덥고 추움 때문에 용신을 고른 경우의 설명. 해당하지 않으면 None."""
     if "난조" in reason:
         cause = "여름에 태어나" if "하월생" in reason else "뜨겁고 마른 글자가 많아"
-        return f"{cause} 원국이 덥고 메마른 편이라, 식혀 주는 기운을 먼저 봅니다."
+        return f"{cause} 원국이 덥고 메마른 편이라, 식혀 주는 기운을 먼저 봐요."
     if "한습" in reason:
         cause = "겨울에 태어나" if "동월생" in reason else "차갑고 습한 글자가 많아"
-        return f"{cause} 원국이 차고 습한 편이라, 데워 주는 기운을 먼저 봅니다."
+        return f"{cause} 원국이 차고 습한 편이라, 데워 주는 기운을 먼저 봐요."
     return None
 
 
 def _yong_reason(method: str, reason: str, yong: str, me: str) -> str:
     if method == "전왕":
-        return "원국의 기운이 한쪽으로 크게 몰린 특별한 모양이라, 거스르기보다 그 흐름을 따르는 기운을 봅니다."
+        return "원국의 기운이 한쪽으로 크게 몰린 특별한 모양이라, 거스르기보다 그 흐름을 따르는 기운을 봐요."
     if method == "조후":
         climate = _climate_reason(reason)
         if climate:
             return climate
-    return _YONG_ROLE.get(element_relation(yong, me) or "", "원국의 균형을 맞추는 기운으로 봅니다.")
+    return _YONG_ROLE.get(element_relation(yong, me) or "", "원국의 균형을 맞추는 기운으로 봐요.")
+
+
+def _ieyo(word: str) -> str:
+    """이름 뒤에 붙는 「이에요/예요」. 끝의 괄호 설명은 빼고 받침을 본다."""
+    last = re.sub(r"\([^()]*\)$", "", word).strip()[-1:]
+    return "예요" if "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 == 0 else "이에요"
 
 
 def build_day_master_reading(
@@ -52,23 +60,23 @@ def build_day_master_reading(
 ) -> str:
     """일간·격국·강약·용신을 쉬운 말로. 줄바꿈 하나가 문단 하나다."""
     element_text = _ELEMENT_PLAIN.get(element, element)
-    paragraphs = [f"나를 뜻하는 글자(일간)는 {name}입니다. {element_text} 기운이고 {yin_yang}의 성질입니다."]
-    paragraphs.append(f"성향: {description}" if description else "일간은 타고난 성향의 뼈대로 봅니다.")
+    paragraphs = [f"나를 뜻하는 글자(일간)는 {name}{_ieyo(name)}. {element_text} 기운이고 {yin_yang}의 성질이에요."]
+    paragraphs.append(f"성향: {description}" if description else "일간은 타고난 성향의 뼈대로 봐요.")
     if gyeokguk:
         meaning = _GYEOKGUK_PLAIN.get(gyeokguk, "")
-        paragraphs.append(f"타고난 짜임새(격국)는 {gyeokguk}입니다. {meaning}".strip())
+        paragraphs.append(f"타고난 짜임새(격국)는 {gyeokguk}{_ieyo(gyeokguk)}. {meaning}".strip())
     plain_strength = _STRENGTH_PLAIN.get(strength)
     if plain_strength:
         paragraphs.append(
-            f"내 기운의 세기는 {plain_strength}({strength})입니다. "
-            "강하고 약한 것은 좋고 나쁨이 아니라 성향의 차이입니다."
+            f"내 기운의 세기는 {plain_strength}({strength}){_ieyo(plain_strength)}. "
+            "강하고 약한 것은 좋고 나쁨이 아니라 성향의 차이예요."
         )
     need = (
-        f"균형에 가장 필요한 기운(용신)은 {_ELEMENT_PLAIN.get(yong, yong)}입니다. "
+        f"균형에 가장 필요한 기운(용신)은 {_ELEMENT_PLAIN.get(yong, yong)}{_ieyo(_ELEMENT_PLAIN.get(yong, yong))}. "
         f"{_yong_reason(method, reason, yong, element)}"
     )
     if hee:
-        need += f" 이를 돕는 기운(희신)은 {_ELEMENT_PLAIN.get(hee, hee)}입니다."
+        need += f" 이를 돕는 기운(희신)은 {_ELEMENT_PLAIN.get(hee, hee)}{_ieyo(_ELEMENT_PLAIN.get(hee, hee))}."
     paragraphs.append(need)
     return "\n".join(paragraphs)
 
@@ -86,11 +94,11 @@ def build_pillar_notes(
         items: list[dict[str, str]] = []
         if key == "hour" and hour_unknown:
             notes.append(
-                {"title": title, "meaning": meaning, "items": items, "note": "태어난 시각을 몰라 풀이하지 않습니다."}
+                {"title": title, "meaning": meaning, "items": items, "note": "태어난 시각을 몰라 풀이하지 않아요."}
             )
             continue
         if key == "day":
-            items.append({"label": "겉(천간)", "term": "일간", "text": "나 자신입니다. 위 「타고난 나」에서 설명했습니다."})
+            items.append({"label": "겉(천간)", "term": "일간", "text": "나 자신이에요. 위 「타고난 나」에서 설명했어요."})
         for label, table, texts in (
             ("겉(천간)", stem_shipsin, _SHIPSIN_NOTE),
             ("바탕(지지)", branch_shipsin, _SHIPSIN_NOTE),
@@ -147,7 +155,7 @@ def build_llm_prompt(
     areas: list[dict[str, str]],
 ) -> str:
     lines = [
-        "당신은 한국 명리(사주) 참고 해설가입니다. 점술을 단정하지 말고, 아래 사실만 바탕으로 "
+        "당신은 한국 명리(사주) 참고 해설가예요. 점술을 단정하지 말고, 아래 사실만 바탕으로 "
         f"{period_label} 운세를 영역별로 친절히 풀어 주세요.",
         "금지: 공포 조성, 절대적 예언, 의료·법률·투자 확정 조언.",
         "형식: 종합/건강/애정/가족/직장/동료/친구/금전 각각 2~3문장. 마지막에 한줄 주의.",

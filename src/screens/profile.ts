@@ -184,7 +184,7 @@ export function profileForm(existing: Profile | null, done: () => void, keepActi
     existing ? null : h("div", { class: "profile-step-head" }, stepNote, dots),
     all,
     existing ? null : stepActions,
-    h("p", { class: "note privacy-line" }, icon("lock"), " 입력한 정보는 이 휴대폰에만 저장되고 밖으로 보내지 않습니다."));
+    h("p", { class: "note privacy-line" }, icon("lock"), " 입력한 정보는 이 휴대폰에만 저장되고 밖으로 보내지 않아요."));
   form.classList.add("profile-form");
   return form;
 }

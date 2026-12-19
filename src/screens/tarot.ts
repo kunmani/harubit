@@ -209,7 +209,7 @@ function view(root: HTMLElement, fresh = false): void {
   root.replaceChildren(...pickers,
     ...(count === 3 ? spreadView(cards, fresh) : singleView(cards[0], fresh)),
     talkButtons(text),
-    h("p", { class: "note" }, "같은 주제는 하루에 한 번 뽑습니다. 재미로 보는 안내이며 건강·투자 결정은 전문가와 상의하세요."));
+    h("p", { class: "note" }, "같은 주제는 하루에 한 번 뽑아요. 재미로 보는 안내이며 건강·투자 결정은 전문가와 상의하세요."));
 }
 
 export async function renderTarot(): Promise<HTMLElement[]> {

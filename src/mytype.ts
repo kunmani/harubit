@@ -18,7 +18,7 @@ export type TypeEntry = { title: string; text: string };
 
 const TYPES: Record<ElementKey, Record<Group, TypeEntry>> = {
   목: {
-    자립파: { title: "꼿꼿한 대나무 상", text: "휘지 않는 중심이 있어, 스스로 정한 길을 끝까지 갑니다." },
+    자립파: { title: "꼿꼿한 대나무 상", text: "휘지 않는 중심이 있어, 스스로 정한 길을 끝까지 가요." },
     표현파: { title: "싱그러운 새싹 상", text: "새로운 것을 보면 마음이 먼저 움직이는 생기 있는 기운이에요." },
     실속파: { title: "알뜰한 정원사 상", text: "하나씩 가꾸고 거두는 재미를 아는 손끝이 야무진 타입이에요." },
     책임파: { title: "든든한 큰 나무 상", text: "주변이 기댈 수 있는 그늘이 되어 주는 묵직한 존재감이에요." },

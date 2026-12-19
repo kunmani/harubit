@@ -73,10 +73,10 @@ def _josa(word: str, with_final: str, without_final: str) -> str:
 def _with_particle_summary(stem_plain: str, branch_plain: str) -> str:
     """두 가지 힘이 크게 작용한다는 문장 — 같은 말은 한 번만 쓴다."""
     if stem_plain == branch_plain:
-        return f"{stem_plain}{_josa(stem_plain, '이', '가')} 크게 작용합니다."
+        return f"{stem_plain}{_josa(stem_plain, '이', '가')} 크게 작용해요."
     return (
         f"{stem_plain}{_josa(stem_plain, '과', '와')} "
-        f"{branch_plain}{_josa(branch_plain, '이', '가')} 크게 작용합니다."
+        f"{branch_plain}{_josa(branch_plain, '이', '가')} 크게 작용해요."
     )
 
 
@@ -89,28 +89,28 @@ def _context_factors(
 ) -> list[dict[str, Any]]:
     """점수에는 더하지 않고 배경으로만 보여 주는 항목(영향 0)."""
     factors = [
-        factor("원국 강약", 0, f"일간의 현재 강약은 {strength_label} 상태입니다. 같은 운도 감당 여력에 따라 다르게 느껴집니다.")
+        factor("원국 강약", 0, f"일간의 현재 강약은 {strength_label} 상태예요. 같은 운도 감당 여력에 따라 다르게 느껴져요.")
     ]
     stage_label = str((daewoon_stage or {}).get("hangul") or "")
     if stage_label and age >= 0:
-        factors.append(factor("현재 대운", 0, f"{age}세 기준 현재 대운 {stage_label} 구간이 짧은 운의 배경이 됩니다."))
+        factors.append(factor("현재 대운", 0, f"{age}세 기준 현재 대운 {stage_label} 구간이 짧은 운의 배경이 돼요."))
     if hour_unknown:
         factors.append(
-            factor("계산 신뢰도", 0, "시주를 몰라 연·월·일 세 기둥으로 계산했습니다. 이 이유로 점수를 깎지는 않습니다.")
+            factor("계산 신뢰도", 0, "시주를 몰라 연·월·일 세 기둥으로 계산했어요. 이 이유로 점수를 깎지는 않아요.")
         )
     return factors
 
 
 def _area_reason(key: str, stem_shipsin: str, branch_shipsin: str, gender: str = "") -> str:
     if key == "overall":
-        return "종합은 위 점수 그대로입니다."
+        return "종합은 위 점수 그대로예요."
     stem, branch = area_effects(key, stem_shipsin, branch_shipsin, gender)
     parts = [
         f"‘{SHIPSIN_PLAIN.get(name, name)}’ {value:+d}"
         for name, value in ((stem_shipsin, stem), (branch_shipsin, branch))
         if value
     ]
-    return " · ".join(parts) if parts else "이 영역을 크게 움직이는 기운은 없습니다."
+    return " · ".join(parts) if parts else "이 영역을 크게 움직이는 기운은 없어요."
 
 
 def _area_status(score: int, delta: int) -> str:
@@ -175,12 +175,12 @@ def build_period_analysis(
         "level": level,
         "confidence": "보통" if hour_unknown else "높음",
         "confidence_reason": (
-            "생년월일과 성별·출생지는 반영했지만 시주는 제외했습니다."
+            "생년월일과 성별·출생지는 반영했지만 시주는 제외했어요."
             if hour_unknown
-            else "연·월·일·시주와 성별·출생지 경도를 모두 반영했습니다."
+            else "연·월·일·시주와 성별·출생지 경도를 모두 반영했어요."
         ),
         "summary": (
-            f"{name} 종합 흐름은 {score}점으로 '{level}' 구간입니다. "
+            f"{name} 종합 흐름은 {score}점으로 '{level}' 구간이에요. "
             f"{_with_particle_summary(stem_plain, branch_plain)}"
         ),
         "factors": factors,

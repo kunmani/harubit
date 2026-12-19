@@ -31,7 +31,7 @@ function start(): Worker {
     else job?.reject(new Error(error));
   };
   w.onerror = () => {
-    for (const job of waiting.values()) job.reject(new Error("계산을 시작하지 못했습니다. 앱을 다시 열어 주세요."));
+    for (const job of waiting.values()) job.reject(new Error("계산을 시작하지 못했어요. 앱을 다시 열어 주세요."));
     waiting.clear();
     worker = null;
     progress = 0;

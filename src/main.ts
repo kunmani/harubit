@@ -126,7 +126,7 @@ async function show(): Promise<void> {
     tabs.hidden = true;
     app.replaceChildren(h("header", { class: "welcome" },
       h("div", { class: "welcome-stars" }, starsPaint()),
-      h("h1", {}, "반갑습니다"),
+      h("h1", {}, "반가워요"),
       h("p", {}, "내일의 빛을 여는 첫걸음이에요")), textSizeCard(), ...restore(), profileForm(null, () => {
       location.hash = "#today";
       void show();
@@ -223,7 +223,7 @@ function saveForOffline(): void {
     if (had) {
       if (usingScreen()) {
         pendingUpdate = true;
-        toast("새 화면을 준비했어요. 지금 쓰는 일을 마친 뒤 다른 메뉴로 가면 바꿉니다.");
+        toast("새 화면을 준비했어요. 지금 쓰는 일을 마친 뒤 다른 메뉴로 가면 바꿔요.");
       } else location.reload();
     }
     had = true;

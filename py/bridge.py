@@ -170,7 +170,7 @@ def _validate_backup(p: dict) -> list[str]:
             try:
                 date(2024, item["month"], item["day"])
             except (KeyError, TypeError, ValueError):
-                errors.append(f"'{title}'의 양력 날짜가 없습니다.")
+                errors.append(f"'{title}'의 양력 날짜가 없어요.")
             continue
         # 19년 주기의 어느 해든 그 음력 날짜가 있으면 유효한 날짜로 본다.
         valid = False
@@ -182,7 +182,7 @@ def _validate_backup(p: dict) -> list[str]:
             except (KeyError, TypeError, ValueError):
                 pass
         if not valid:
-            errors.append(f"'{title}'의 음력 날짜가 없습니다.")
+            errors.append(f"'{title}'의 음력 날짜가 없어요.")
     return errors
 
 

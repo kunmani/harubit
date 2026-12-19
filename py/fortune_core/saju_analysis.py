@@ -37,7 +37,7 @@ try:
     )
 except ImportError as e:  # pragma: no cover
     raise ImportError(
-        "korean_saju 패키지가 필요합니다. pip install korean-saju 후 API를 재빌드하세요."
+        "korean_saju 패키지가 필요해요. pip install korean-saju 후 API를 재빌드하세요."
     ) from e
 
 

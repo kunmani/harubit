@@ -65,7 +65,7 @@ def build_ohaeng_balance(counts: dict[str, int]) -> dict[str, Any]:
     if counts[strongest] >= 4 and counts[strongest] != counts[weakest]:
         tips.append(f"{_OHAENG_EMOJI[strongest]} {strongest} 기운이 강한 편이에요 — {_OHAENG_EXCESS_TIP[strongest]}")
     if not tips:
-        tips.append("다섯 기운이 고르게 있어 특별히 보완할 기운은 없어요. 지금 페이스를 유지하면 됩니다.")
+        tips.append("다섯 기운이 고르게 있어 특별히 보완할 기운은 없어요. 지금 페이스를 유지하면 돼요.")
     return {"items": items, "tips": tips}
 
 
@@ -119,9 +119,9 @@ def build_week_fortune(days: list[dict[str, Any]]) -> dict[str, Any]:
             "caution": f"{plain_branch} 관련 결정은 속도를 낮추고 기록·검토 후 진행하세요.",
         }[tone]
         if relation == "hap":
-            focus = f"만남과 협업에 유리한 흐름입니다. {focus}"
+            focus = f"만남과 협업에 유리한 흐름이에요. {focus}"
         elif relation == "chung":
-            focus = f"생각보다 움직이는 일이 생길 수 있습니다. {focus}"
+            focus = f"생각보다 움직이는 일이 생길 수 있어요. {focus}"
         both = plain_stem if plain_stem == plain_branch else f"{plain_stem}·{plain_branch}"
         out.append(
             {
@@ -143,17 +143,17 @@ def build_week_fortune(days: list[dict[str, Any]]) -> dict[str, Any]:
             f"{caution[0]['weekday']}요일에는 중요한 결정이나 큰 지출을 한 번 더 확인하세요."
         )
     elif best:
-        summary = f"이번 주는 {best[0]['weekday']}요일을 시작점으로 잡으면 전체 흐름을 타기 좋습니다."
+        summary = f"이번 주는 {best[0]['weekday']}요일을 시작점으로 잡으면 전체 흐름을 타기 좋아요."
     elif caution:
         summary = f"이번 주는 {caution[0]['weekday']}요일의 변동을 염두에 두고 여유 시간을 확보하세요."
     else:
-        summary = "이번 주는 큰 오르내림보다 꾸준히 하는 편이 유리합니다. 중요한 일은 평소 순서대로 진행하세요."
+        summary = "이번 주는 큰 오르내림보다 꾸준히 하는 편이 유리해요. 중요한 일은 평소 순서대로 진행하세요."
     return {
         "days": out,
         "summary": summary,
         "best_days": [f"{d['weekday']}({d['date'][5:]})" for d in best[:2]],
         "caution_days": [f"{d['weekday']}({d['date'][5:]})" for d in caution[:2]],
-        "note": "월요일부터 일요일까지의 개인 일진을 행동 중심으로 풀었습니다. 실제 일정·건강 상태가 우선입니다.",
+        "note": "월요일부터 일요일까지의 개인 일진을 행동 중심으로 풀었어요. 실제 일정·건강 상태가 우선이에요.",
     }
 
 
@@ -216,7 +216,7 @@ def _area_card(
     plain = SHIPSIN_PLAIN.get(shipsin, shipsin)
     summary, advice = _AREA_TEXT.get(
         (area_key, shipsin),
-        (f"{label}에서 '{plain}' 느낌이 큽니다.", "무리하지 말고 페이스를 지키세요."),
+        (f"{label}에서 '{plain}' 느낌이 커요.", "무리하지 말고 페이스를 지키세요."),
     )
     # 전문 용어 반복을 줄이고, 시기만 짧게 붙인다.
     openers = _AREA_NARRATIVE_OPENERS.get(area_key, (tone,))
@@ -290,9 +290,9 @@ def build_life_fortune(
     if len(day_tip) > 80:
         day_tip = day_tip[:77] + "…"
     intro = (
-        f"당신의 기본 성향은 일간 {day_master}({o_haeng}·{yin_yang})입니다. "
+        f"당신의 기본 성향은 일간 {day_master}({o_haeng}·{yin_yang})이에요. "
         + (f"{day_tip} " if day_tip else "")
-        + "아래는 인생 전체에서 자주 나타나는 경향을 쉽게 풀어 쓴 안내입니다."
+        + "아래는 인생 전체에서 자주 나타나는 경향을 쉽게 풀어 쓴 안내예요."
     )
 
     daewoon_story: list[dict[str, Any]] = []
@@ -311,7 +311,7 @@ def build_life_fortune(
         sp = _pick_shipsin(dw_stem, dw_branch, "overall")
         summary, advice = _AREA_TEXT.get(
             ("overall", sp),
-            (f"'{SHIPSIN_PLAIN.get(sp, sp)}' 느낌이 이어지는 시기입니다.", "큰 변화는 천천히, 기본기를 먼저 지키세요."),
+            (f"'{SHIPSIN_PLAIN.get(sp, sp)}' 느낌이 이어지는 시기예요.", "큰 변화는 천천히, 기본기를 먼저 지키세요."),
         )
         # [기능 개선 - 근만 제안] 오늘/월/년운처럼 대운도 8개 영역(종합·건강·
         # 애정·가족·직장·동료·친구·금전)별로 펼쳐볼 수 있게 — 이미 이 구간의
@@ -326,7 +326,7 @@ def build_life_fortune(
                 "hangul": hangul,
                 "shipsin": sp,
                 "shipsin_plain": plain,
-                "summary": f"{age_label}부터는 '{plain}' 시기입니다. {summary}",
+                "summary": f"{age_label}부터는 '{plain}' 시기예요. {summary}",
                 "advice": advice,
                 "areas": build_area_fortune(period="life", stem_hangul=dw_stem, branch_hangul=dw_branch),
                 "insight": e.get("insight"),
@@ -337,5 +337,5 @@ def build_life_fortune(
         "intro": intro,
         "areas": areas,
         "daewoon_story": daewoon_story,
-        "note": "평생 운세는 원국·대운 규칙 템플릿입니다. 참고용입니다.",
+        "note": "평생 운세는 원국·대운 규칙 템플릿이에요. 참고용이에요.",
     }

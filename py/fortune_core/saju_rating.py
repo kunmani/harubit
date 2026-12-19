@@ -25,11 +25,11 @@ BASE_SCORE = 70
 # 그 시기의 오행과 필요한 기운(용신)의 관계 → (천간 가감, 지지 가감, 설명)
 # 용신·희신은 더하고, 한신은 0, 구신·기신은 뺀다(기신이 가장 크다). 희신은 오행 관계와 상관없이 더한다.
 _ELEMENT_EFFECT: dict[str, tuple[int, int, str]] = {
-    "same": (14, 7, "필요한 {yong} 기운과 같습니다."),
-    "feeds": (10, 5, "{period} 기운이 필요한 {yong} 기운을 북돋웁니다."),
-    "drains": (0, 0, "필요한 {yong} 기운이 {period} 기운으로 흘러 나가지만, 좋고 나쁨은 없습니다."),
-    "blocks": (-14, -7, "{period} 기운이 필요한 {yong} 기운을 누릅니다."),
-    "resisted": (-8, -4, "필요한 {yong} 기운이 {period} 기운과 맞섭니다."),
+    "same": (14, 7, "필요한 {yong} 기운과 같아요."),
+    "feeds": (10, 5, "{period} 기운이 필요한 {yong} 기운을 북돋워요."),
+    "drains": (0, 0, "필요한 {yong} 기운이 {period} 기운으로 흘러 나가지만, 좋고 나쁨은 없어요."),
+    "blocks": (-14, -7, "{period} 기운이 필요한 {yong} 기운을 눌러요."),
+    "resisted": (-8, -4, "필요한 {yong} 기운이 {period} 기운과 맞서요."),
 }
 # 돕는 기운(희신) → (천간 가감, 지지 가감). 필요한 기운(14, 7)보다 조금 작게 더한다.
 _HEE_EFFECT = (10, 5)
@@ -76,7 +76,7 @@ def factor(label: str, impact: int, reason: str) -> dict[str, Any]:
 
 
 def range_factor(raw: int, score: int) -> dict[str, Any]:
-    return factor("점수 범위", score - raw, f"점수는 {SCORE_MIN}~{SCORE_MAX}점 사이로 보여 줍니다.")
+    return factor("점수 범위", score - raw, f"점수는 {SCORE_MIN}~{SCORE_MAX}점 사이로 보여 줘요.")
 
 
 def grade_for(score: int) -> tuple[int, str, str, str, str]:
@@ -93,18 +93,18 @@ def rate_ganji(
     wider: tuple[dict[str, Any], ...] | list[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     """간지 하나(일진·월주·세운)의 점수·등급·근거."""
-    reasons = [factor("기본 점수", BASE_SCORE, "모든 판정의 출발점입니다.")]
+    reasons = [factor("기본 점수", BASE_SCORE, "모든 판정의 출발점이에요.")]
     for label, element, index in (("천간 기운", stem_element, 0), ("지지 기운", branch_element, 1)):
         relation = element_relation(element, yong_element)
         if element and element == hee_element and element != yong_element:
-            reasons.append(factor(label, _HEE_EFFECT[index], f"돕는 {element} 기운이 들어옵니다."))
+            reasons.append(factor(label, _HEE_EFFECT[index], f"돕는 {element} 기운이 들어와요."))
         elif relation:
             effect = _ELEMENT_EFFECT[relation]
             reasons.append(factor(label, effect[index], effect[2].format(period=element, yong=yong_element)))
     if branch_relation == "hap":
-        reasons.append(factor("일지 합", _HAP_EFFECT, "내 일지와 어울립니다."))
+        reasons.append(factor("일지 합", _HAP_EFFECT, "내 일지와 어울려요."))
     elif branch_relation == "chung":
-        reasons.append(factor("일지 충", _CHUNG_EFFECT, "내 일지와 부딪힙니다."))
+        reasons.append(factor("일지 충", _CHUNG_EFFECT, "내 일지와 부딪혀요."))
     reasons.extend(wider)
 
     raw = sum(item["impact"] for item in reasons)
@@ -112,7 +112,7 @@ def rate_ganji(
     if score != raw:
         reasons.append(range_factor(raw, score))
     if branch_relation == "chung" and score > _CHUNG_CEILING:
-        reasons.append(factor("충 상한", _CHUNG_CEILING - score, "충이 있으면 「무난」까지만 매깁니다."))
+        reasons.append(factor("충 상한", _CHUNG_CEILING - score, "충이 있으면 「무난」까지만 매겨요."))
         score = _CHUNG_CEILING
     _, grade, label, emoji, tone = grade_for(score)
     return {
@@ -220,19 +220,19 @@ def rate_purpose(
     branch_relation: str | None,
 ) -> dict[str, Any]:
     """날짜 흐름(절반)에 목적에 맞는 가감을 더한 판정. 근거의 합이 점수다."""
-    reasons = [factor("기본 점수", BASE_SCORE, "모든 판정의 출발점입니다.")]
+    reasons = [factor("기본 점수", BASE_SCORE, "모든 판정의 출발점이에요.")]
     flow = int((day_score - BASE_SCORE) / 2)
     if flow:
-        reasons.append(factor("날짜 흐름", flow, f"날짜 점수 {day_score}점이 기본에서 벗어난 폭의 절반입니다."))
+        reasons.append(factor("날짜 흐름", flow, f"날짜 점수 {day_score}점이 기본에서 벗어난 폭의 절반이에요."))
     for label, name, share in (("천간 십신", stem_shipsin, 1.0), ("지지 십신", branch_shipsin, 0.5)):
         effect = int(purpose.shipsin.get(name, 0) * share)
         if effect:
-            way = "도움이 됩니다" if effect > 0 else "부담이 됩니다"
+            way = "도움이 돼요" if effect > 0 else "부담이 돼요"
             reasons.append(factor(label, effect, f"십신 {name} — {purpose.label}에 {way}."))
     if branch_relation == "hap" and purpose.hap:
-        reasons.append(factor("일지 합", purpose.hap, f"어울리는 날이라 {purpose.label}에 더 좋습니다."))
+        reasons.append(factor("일지 합", purpose.hap, f"어울리는 날이라 {purpose.label}에 더 좋아요."))
     if branch_relation == "chung" and purpose.chung:
-        reasons.append(factor("일지 충", purpose.chung, f"부딪히는 날이라 {purpose.label}에는 조심스럽습니다."))
+        reasons.append(factor("일지 충", purpose.chung, f"부딪히는 날이라 {purpose.label}에는 조심스러워요."))
     raw = sum(item["impact"] for item in reasons)
     score = max(SCORE_MIN, min(SCORE_MAX, raw))
     if score != raw:
@@ -241,7 +241,7 @@ def rate_purpose(
     held = branch_relation == "chung" or day_score < CAUTION_BELOW_SCORE
     if held and score > _CHUNG_CEILING:
         why = "충이 있으면" if branch_relation == "chung" else "달력에서 조심하는 날은"
-        reasons.append(factor("추천 상한", _CHUNG_CEILING - score, f"{why} 「무난」까지만 매깁니다."))
+        reasons.append(factor("추천 상한", _CHUNG_CEILING - score, f"{why} 「무난」까지만 매겨요."))
         score = _CHUNG_CEILING
     _, grade, label, emoji, tone = grade_for(score)
     return {

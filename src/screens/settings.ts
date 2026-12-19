@@ -56,7 +56,7 @@ export function backupPicker(done: () => void): HTMLInputElement {
     try {
       if (picked.size > BACKUP_MAX_BYTES) throw new Error("백업 파일이 너무 커요. 2MB보다 작은 파일을 골라 주세요.");
       const n = await importBackup(await picked.text());
-      toast(`가족 ${n.profiles}명, 날짜 ${n.anniversaries}개를 가져왔습니다.`);
+      toast(`가족 ${n.profiles}명, 날짜 ${n.anniversaries}개를 가져왔어요.`);
       done();
     } catch (error) {
       toast((error as Error).message);
@@ -110,11 +110,11 @@ function usageBody(): HTMLElement[] {
 const about = (): HTMLElement[] => [
   h("p", {}, `버전 ${VERSION} · ${__BUILT__}에 업데이트한 화면이에요.`),
   h("h3", {}, "개인정보"),
-  h("p", {}, "입력한 생년월일과 일기는 이 휴대폰에만 저장하며, 내일빛 서버로 보내지 않습니다. 관상·손금 사진은 저장하지 않고 풀이 글만 남깁니다. 몇 명이 쓰는지 알기 위해 앱을 연 횟수만 셉니다."),
-  h("p", {}, "「보내기」를 누르면 보내는 내용이 고른 앱으로 전달됩니다. 카카오톡 버튼이 있는 화면에서는 카카오의 프로그램을 불러옵니다."),
-  h("p", {}, "가족을 지우거나 브라우저의 사이트 데이터를 삭제하면 기록이 지워집니다."),
+  h("p", {}, "입력한 생년월일과 일기는 이 휴대폰에만 저장하며, 내일빛 서버로 보내지 않아요. 관상·손금 사진은 저장하지 않고 풀이 글만 남겨요. 몇 명이 쓰는지 알기 위해 앱을 연 횟수만 세요."),
+  h("p", {}, "「보내기」를 누르면 보내는 내용이 고른 앱으로 전달돼요. 카카오톡 버튼이 있는 화면에서는 카카오의 프로그램을 불러와요."),
+  h("p", {}, "가족을 지우거나 브라우저의 사이트 데이터를 삭제하면 기록이 지워져요."),
   h("h3", {}, "이용 안내"),
-  h("p", {}, "만세력·명리 규칙을 단순하게 옮긴 참고용입니다. 전문가의 상담, 의료·법률·투자 판단을 대신하지 않습니다."),
+  h("p", {}, "만세력·명리 규칙을 단순하게 옮긴 참고용이에요. 전문가의 상담, 의료·법률·투자 판단을 대신하지 않아요."),
   h("h3", {}, "약관과 개인정보"),
   h("div", { class: "actions" },
     button("개인정보 처리방침", () => void openDocument("privacy.html", "개인정보 처리방침"), "btn secondary"),
@@ -173,7 +173,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
         pickRow<typeof state.swipeSensitivity>("hand", "손짓 움직임", "손짓 민감도", [["roomy", "넉넉하게"], ["normal", "보통"], ["quick", "빠르게"]], state.swipeSensitivity, (v) => {
           state.swipeSensitivity = v;
           save();
-        }, h("p", { class: "note" }, "좌우로 밀어 탭을 바꿀 때 필요한 움직임 거리를 고릅니다. 위아래 스크롤은 그대로예요.")),
+        }, h("p", { class: "note" }, "좌우로 밀어 탭을 바꿀 때 필요한 움직임 거리를 골라요. 위아래 스크롤은 그대로예요.")),
         pickRow<typeof state.focus>("star", "관심 분야", "관심 분야", FOCUS, state.focus, (v) => {
           state.focus = v;
           save();
@@ -181,7 +181,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
         pickRow<number>("speak", "읽어 주는 빠르기", "읽기 속도", [[0.7, "천천히"], [0.85, "보통"], [1.05, "빠르게"]], state.speechRate, (v) => {
           state.speechRate = v;
           save();
-        }, speakButton(() => "이 빠르기로 읽어 드립니다."))),
+        }, speakButton(() => "이 빠르기로 읽어 드려요."))),
       ...familyGroup,
       ...group("관리",
         withMark(button("매일 아침 알림 받기", openReminder, "row"), "bell"),

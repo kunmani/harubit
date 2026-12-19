@@ -119,7 +119,7 @@ details.card > summary::after { content: "＋" / ""; margin-left: auto; color: v
 details.card[open] > summary::after { content: "－" / ""; }
 
 /* 점수대 색 */
-.s5 { --c: #12b878; } .s4 { --c: #4c7dff; } .s3 { --c: #f0a500; } .s2 { --c: #f97a2b; } .s1 { --c: #ee4f6b; }
+.s5, .s4 { --c: #12b878; } .s3 { --c: #7d84a8; } .s2, .s1 { --c: #f97a2b; }
 .points, .fact em { font-style: normal; font-weight: 800; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
 
 /* 오늘 화면 */
@@ -148,7 +148,7 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
       linear-gradient(180deg, var(--brand-soft), var(--card));
   }
 }
-.today-hero.s5 { --c: #12b878; } .today-hero.s4 { --c: #4c7dff; } .today-hero.s3 { --c: #f0a500; } .today-hero.s2 { --c: #f97a2b; } .today-hero.s1 { --c: #ee4f6b; }
+.today-hero.s5, .today-hero.s4 { --c: #12b878; } .today-hero.s3 { --c: #7d84a8; } .today-hero.s2, .today-hero.s1 { --c: #f97a2b; }
 .hero-score { display: flex; align-items: center; gap: 0.8rem; }
 .hero-score p { margin: 0; line-height: 1.35; flex: 1; word-break: keep-all; overflow-wrap: break-word; }
 .hero-score { flex-wrap: wrap; }

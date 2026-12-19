@@ -1,11 +1,11 @@
-import { CAUTION_MIN, GOOD_MIN, GREAT_MIN, NEUTRAL_MIN } from "../grade";
+import { NEUTRAL_MIN } from "../grade";
 import { chartFor, type Chart, type Period } from "../chart";
 import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { band, fact, monthDay } from "../facts";
 import { icon, type IconName } from "../icons";
 import { button, card, h, segmented, stopSpeaking, talkButtons } from "../ui";
 import { chartNote } from "../graphics";
-import { BAND_COLOR, swatch } from "../paint";
+import { BAND_COLOR, COLOR_KEY, swatch } from "../paint";
 import { periodWord, softLevel } from "../text";
 import { lifeGraphCard } from "./life-graph";
 import { reportYear, yearView } from "./newyear";
@@ -251,10 +251,10 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   grid.setAttribute("role", "group");
   grid.setAttribute("aria-label", `${month}월 날마다의 점수`);
 
-  const legend = h("ul", { class: "map-legend" }, ...[GREAT_MIN, GOOD_MIN, NEUTRAL_MIN, CAUTION_MIN, 0].map((from) => {
+  const legend = h("ul", { class: "map-legend" }, ...COLOR_KEY.map(([from, text]) => {
     const dot = h("i", {}, swatch(BAND_COLOR[band(from)]));
     dot.setAttribute("aria-hidden", "true");
-    return h("li", {}, dot, `${softLevel(from)} ${from ? `${from}점~` : `~${CAUTION_MIN - 1}점`}`);
+    return h("li", {}, dot, text);
   }));
   const steps = h("div", { class: "month-nav" }, button("◀ 전날", () => pick(at - 1), "btn secondary"), button("다음 날 ▶", () => pick(at + 1), "btn secondary"));
   const key = h("p", { class: "spark-key" }, "★은 앞으로 가장 좋은 날, 굵은 테두리는 오늘이에요. 지난 날은 흐리게 보여요.");

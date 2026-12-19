@@ -1,9 +1,15 @@
+import { GOOD_MIN, NEUTRAL_MIN } from "./grade";
 /**
  * 색이 뜻을 가진 곳은 캔버스에 그린다.
  * 삼성 인터넷은 다크 모드를 켜지 않아도 바탕색·그라데이션·SVG를 어둡게 바꾸는 일이 있는데,
  * 캔버스에 그린 색은 그대로 보인다 (갤럭시 S26에서 확인).
  */
-export const BAND_COLOR: Record<string, string> = { s5: "#12b878", s4: "#4c7dff", s3: "#f0a500", s2: "#f97a2b", s1: "#ee4f6b" };
+/** 색의 뜻: [이 색이 시작되는 점수, 설명] */
+export const COLOR_KEY: [number, string][] = [
+  [GOOD_MIN, `좋음 ${GOOD_MIN}점~`], [NEUTRAL_MIN, `보통 ${NEUTRAL_MIN}~${GOOD_MIN - 1}점`], [0, `조심 ~${NEUTRAL_MIN - 1}점`],
+];
+
+export const BAND_COLOR: Record<string, string> = { s5: "#12b878", s4: "#12b878", s3: "#7d84a8", s2: "#f97a2b", s1: "#f97a2b" };
 
 export function canvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D | null] {
   const el = document.createElement("canvas");

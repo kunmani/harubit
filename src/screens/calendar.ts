@@ -175,7 +175,7 @@ async function monthCard(): Promise<HTMLElement> {
     }
   };
   const show = (next: Date) => {
-    if (next.getFullYear() < 1901 || next.getFullYear() > 2049) return toast("1901년부터 2049년까지 볼 수 있습니다.");
+    if (next.getFullYear() < 1901 || next.getFullYear() > 2049) return toast("1901년부터 2049년까지 볼 수 있어요.");
     cursor = next;
     void redraw();
   };
@@ -242,7 +242,7 @@ async function monthCard(): Promise<HTMLElement> {
     bestBox,
     grid,
     h("p", { class: "cal-key" }, ...(plain ? [] : [h("span", { class: "good" }, "좋은 날 ◎"), h("span", {}, "보통"), h("span", { class: "care" }, "조심")]), h("span", { class: "off" }, "빨간 글씨 = 휴일")),
-    purpose === "sonless" ? h("p", { class: "note" }, "◎ 손 없는 날: 음력 끝자리가 9·0인 날 (이사·집수리에 많이 고릅니다)") : null,
+    purpose === "sonless" ? h("p", { class: "note" }, "◎ 손 없는 날: 음력 끝자리가 9·0인 날 (이사·집수리에 많이 골라요)") : null,
     hasHolidayList(year) ? null : h("p", { class: "note" }, "이 해는 대체공휴일·선거일이 달력에 빠져 있어요."),
     panel,
     compare,
@@ -274,16 +274,16 @@ async function familyCard(changed: () => void, open = false): Promise<HTMLElemen
   const toPhone = async () => {
     try {
       saveCalendar(await call<Occurrence[]>("anniversaries", { items: state.anniversaries, today: localDate(), count: 10 }));
-      toast("달력 파일을 저장했습니다. 파일을 열어 달력에 추가하세요.");
+      toast("달력 파일을 저장했어요. 파일을 열어 달력에 추가하세요.");
     } catch (error) {
       toast((error as Error).message);
     }
   };
 
   const section: HTMLElement = card("가족 생신·제사",
-    list.length ? h("ul", { class: "days" }, ...list) : h("p", {}, "음력 날짜를 한 번 넣어 두면 해마다 양력 날짜를 알려드립니다."),
+    list.length ? h("ul", { class: "days" }, ...list) : h("p", {}, "음력 날짜를 한 번 넣어 두면 해마다 양력 날짜를 알려드려요."),
     list.length ? button("📅 휴대폰 달력에 넣기", () => void toPhone(), "btn big secondary") : null,
-    list.length ? h("p", { class: "note" }, "앞으로 10번의 날짜가 전날·당일 알림과 함께 들어갑니다. 여기서 지워도 휴대폰 달력에는 남습니다.") : null,
+    list.length ? h("p", { class: "note" }, "앞으로 10번의 날짜가 전날·당일 알림과 함께 들어가요. 여기서 지워도 휴대폰 달력에는 남아요.") : null,
     h("details", { open },
       h("summary", {}, "＋ 날짜 추가"),
       field("이름", name),
@@ -293,7 +293,7 @@ async function familyCard(changed: () => void, open = false): Promise<HTMLElemen
       button("저장", () => {
         if (!name.value.trim()) return toast("이름을 적어 주세요.");
         const max = draft.calendar === "lunar" ? 30 : new Date(2028, draft.month, 0).getDate();
-        if (draft.day > max) return toast(`${draft.month}월은 ${max}일까지 있습니다.`);
+        if (draft.day > max) return toast(`${draft.month}월은 ${max}일까지 있어요.`);
         state.anniversaries.push({ ...draft, id: newId(), title: name.value.trim() });
         save();
         void redraw();

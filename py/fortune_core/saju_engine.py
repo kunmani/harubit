@@ -63,7 +63,7 @@ try:
     )
 except ImportError as e:  # pragma: no cover
     raise ImportError(
-        "korean_saju 패키지가 필요합니다. pip install korean-saju 후 API를 재빌드하세요."
+        "korean_saju 패키지가 필요해요. pip install korean-saju 후 API를 재빌드하세요."
     ) from e
 
 # 옮긴 이름도 saju_engine의 이름으로 부르는 곳(다른 모듈·시험)이 있어 그대로 내놓는다.
@@ -135,7 +135,7 @@ def compute_saju(
     try:
         birth = datetime(year, month, day, hour, minute)
     except ValueError as e:
-        raise ValueError(f"{year}년 {month}월에는 {day}일이 없습니다. 생년월일을 확인해 주세요.") from e
+        raise ValueError(f"{year}년 {month}월에는 {day}일이 없어요. 생년월일을 확인해 주세요.") from e
     # 시간을 모를 때의 정오는 자리만 채운 값이라 옛 표준시 보정을 하지 않는다.
     # 옛 시각(자시~해시)으로 고른 경우는 시주를 직접 고른 것이므로 시계 보정을 하지 않는다.
     # 보정하면 서머타임에 태어난 분의 시주가 한 칸 밀린다.
@@ -249,7 +249,7 @@ def compute_saju(
             stages=unseong,
             hour_unknown=hour_unknown,
         ),
-        "note": "위 풀이는 정해진 규칙으로 만든 참고 설명이며 AI를 쓰지 않습니다. 점술·상담을 대체하지 않습니다.",
+        "note": "위 풀이는 정해진 규칙으로 만든 참고 설명이며 AI를 쓰지 않아요. 점술·상담을 대체하지 않아요.",
     }
     daewoon_payload = _daewoon_payload(natal, daewoon)
     life_un = build_life_fortune(
@@ -268,7 +268,7 @@ def compute_saju(
 
     return {
         "engine": "korean-saju",
-        "disclaimer": "참고용입니다. 만세력·명리 규칙 기반 계산이며 점술·상담을 대체하지 않습니다.",
+        "disclaimer": "참고용이에요. 만세력·명리 규칙 기반 계산이며 점술·상담을 대체하지 않아요.",
         "input": {
             "solar": f"{year:04d}-{month:02d}-{day:02d} {hour:02d}:{minute:02d}",
             "lunar": _lunar_text(lunar, year, month, day),

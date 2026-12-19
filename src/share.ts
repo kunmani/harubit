@@ -7,10 +7,10 @@ export async function share(text: string, url?: string): Promise<void> {
     if (navigator.share) await navigator.share({ text, url });
     else {
       await navigator.clipboard.writeText(url ? `${text}\n${url}` : text);
-      toast("복사했습니다. 문자나 카카오톡에 붙여 넣으세요.");
+      toast("복사했어요. 문자나 카카오톡에 붙여 넣으세요.");
     }
   } catch (error) {
-    if ((error as Error).name !== "AbortError") toast("보내지 못했습니다.");
+    if ((error as Error).name !== "AbortError") toast("보내지 못했어요.");
   }
 }
 
@@ -23,7 +23,7 @@ ${new URL("./", document.baseURI).href}`;
   const { os } = device();
   // 문자를 보낼 수 없는 기기에서는 복사한다.
   if (os === "other") {
-    void (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => toast("복사했습니다. 휴대폰 문자에 붙여 넣으세요."), () => toast("보내지 못했습니다."));
+    void (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => toast("복사했어요. 휴대폰 문자에 붙여 넣으세요."), () => toast("보내지 못했어요."));
     return;
   }
   // 아이폰과 안드로이드는 본문을 붙이는 기호가 다르다.

@@ -73,7 +73,7 @@ export function landing(onStart: (target?: string) => void, auto = false): HTMLE
     recommended ? button(`자주 본 「${recommended.label}」 바로 열기`, () => start(recommended.key), "btn text recommended-tab") : null,
     install ? h("div", { class: "more" }, install) : null,
     leaveButton("btn text to-chrome"),
-    h("p", { class: "privacy" }, icon("lock"), "입력한 정보는 이 휴대폰에만 저장됩니다."));
+    h("p", { class: "privacy" }, icon("lock"), "입력한 정보는 이 휴대폰에만 저장돼요."));
   // 버튼과 설치 안내를 뺀 빈 곳은 어디를 눌러도 시작한다.
   screen.addEventListener("click", (e) => {
     if (!(e.target as Element).closest("button, a, .more, .install-guide, .install-status, .landing-letter")) start();

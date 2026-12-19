@@ -40,7 +40,7 @@ self.onmessage = async (e: MessageEvent<{ id: number; base: string; pixels?: Uin
     const model = await ready;
     self.postMessage({ id, mask: model && pixels ? await segment(model, pixels) : null });
   } catch (error) {
-    console.warn("손금 모델을 쓰지 못합니다", error);
+    console.warn("손금 모델을 쓰지 못해요", error);
     ready = null;
     self.postMessage({ id, mask: null });
   }

@@ -203,7 +203,7 @@ function result(name: string, a: Year, b: Year): HTMLElement[] {
       h("summary", {}, "달마다 점수"),
       table(a, b, a.months.map((s, i) => [`${i + 1}월`, s, b.months[i]])),
       (a.year - b.year) % 5 === 0 ? h("p", { class: "note" }, "5년 차이 나는 해는 열두 달 점수가 같아요. 해 전체와 분야의 기운으로 견줘 보세요.") : null),
-    h("p", { class: "note" }, "점수는 전통 규칙을 단순하게 옮긴 참고값입니다. 해는 입춘, 달은 절기를 기준으로 봅니다."),
+    h("p", { class: "note" }, "점수는 전통 규칙을 단순하게 옮긴 참고값이에요. 해는 입춘, 달은 절기를 기준으로 봐요."),
   ];
 }
 

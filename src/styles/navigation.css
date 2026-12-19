@@ -55,19 +55,19 @@ button.row.add { justify-content: center; color: var(--brand); }
 .landing .recommended-tab { margin: -0.1rem 0 0.1rem; }
 
 #toast {
-  position: fixed; left: 0.8rem; right: 0.8rem; top: calc(env(safe-area-inset-top) + 0.65rem); z-index: 20;
+  position: fixed; left: 0.8rem; right: 0.8rem; bottom: calc(env(safe-area-inset-bottom) + var(--tabs-height) + 1.1rem); z-index: 20;
   display: flex; align-items: center; gap: 0.6rem; max-width: 32rem; min-height: 2.8rem; margin: 0 auto; font-size: 0.85rem;
   background: var(--text); color: var(--bg); border-radius: var(--r-m); padding: 0.45rem 0.45rem 0.45rem 0.9rem;
   text-align: left; font-weight: 600; line-height: 1.4; opacity: 0; pointer-events: none;
-  transform: translateY(-0.6rem); transition: opacity 0.2s, transform 0.2s; box-shadow: 0 10px 30px rgb(10 8 24 / 0.22);
+  transform: translateY(0.6rem); transition: opacity 0.2s, transform 0.2s; box-shadow: 0 10px 30px rgb(10 8 24 / 0.22);
 }
-#toast[data-kind="short"] { max-width: min(23rem, calc(100% - 1.6rem)); left: 50%; right: auto; width: max-content; min-width: min(16rem, calc(100% - 1.6rem)); transform: translate(-50%, -0.6rem); }
+#toast[data-kind="short"] { max-width: min(23rem, calc(100% - 1.6rem)); left: 50%; right: auto; width: max-content; min-width: min(16rem, calc(100% - 1.6rem)); transform: translate(-50%, 0.6rem); }
 #toast[data-kind="short"].show { transform: translateX(-50%); }
 #toast[data-kind="long"] { max-width: 34rem; }
 #toast.show { opacity: 1; pointer-events: auto; transform: none; }
-#toast > span { flex: 1; min-width: 0; max-height: calc(100vh - env(safe-area-inset-top) - 3rem); overflow-y: auto; overflow-wrap: anywhere; }
+#toast > span { flex: 1; min-width: 0; max-height: 40vh; overflow-y: auto; overflow-wrap: anywhere; }
 .toast-close { flex: none; width: 2.4rem; min-height: 2.4rem; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.16); color: inherit; font-size: 1.25rem; cursor: pointer; }
-body:has(#toast.show) #app { padding-top: calc(env(safe-area-inset-top) + var(--toast-height, 4rem) + 1.3rem); }
+body:has(#tabs[hidden]) #toast { bottom: calc(env(safe-area-inset-bottom) + 0.65rem); }
 
 /* 불러오는 중 */
 .loading { text-align: center; color: var(--sub); font-weight: 600; }

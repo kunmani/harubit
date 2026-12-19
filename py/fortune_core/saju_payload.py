@@ -27,7 +27,7 @@ try:
     )
 except ImportError as e:  # pragma: no cover
     raise ImportError(
-        "korean_saju 패키지가 필요합니다. pip install korean-saju 후 API를 재빌드하세요."
+        "korean_saju 패키지가 필요해요. pip install korean-saju 후 API를 재빌드하세요."
     ) from e
 
 
@@ -191,14 +191,14 @@ def wider_factors(period_branch: str, day_branch: str, others: tuple[tuple[str, 
     for name, branch in others:
         relation = _branch_relation(period_branch, branch)
         if relation == "hap":
-            out.append(factor(f"{name}지 합", OTHER_HAP_EFFECT, f"내 {name}지와 어울립니다."))
+            out.append(factor(f"{name}지 합", OTHER_HAP_EFFECT, f"내 {name}지와 어울려요."))
         elif relation == "chung":
-            out.append(factor(f"{name}지 충", OTHER_CHUNG_EFFECT, f"내 {name}지와 부딪힙니다."))
+            out.append(factor(f"{name}지 충", OTHER_CHUNG_EFFECT, f"내 {name}지와 부딪혀요."))
     mine = {day_branch, *(branch for _, branch in others)}
     # 이미 타고난 글자가 다시 오는 때는 새로 완성되는 것이 아니라서 빼고, 비어 있던 한 글자를 채울 때만 센다.
     if period_branch and period_branch not in mine:
         if any(period_branch in trio and set(trio) - {period_branch} <= mine for trio in _SAMHAP):
-            out.append(factor("삼합", SAMHAP_EFFECT, "내 사주의 두 글자와 모여 힘이 커집니다."))
+            out.append(factor("삼합", SAMHAP_EFFECT, "내 사주의 두 글자와 모여 힘이 커져요."))
     return out
 
 
@@ -334,16 +334,16 @@ def _shipsin_entry(sp: Any) -> dict[str, str]:
 
 def _validate_birth(month: int, day: int, hour: int, minute: int) -> None:
     if not (1 <= month <= 12 and 1 <= day <= 31):
-        raise ValueError("생년월일이 올바르지 않습니다.")
+        raise ValueError("생년월일이 올바르지 않아요.")
     if not (0 <= hour <= 23 and 0 <= minute <= 59):
-        raise ValueError("출생 시각이 올바르지 않습니다.")
+        raise ValueError("출생 시각이 올바르지 않아요.")
 
 
 def _validate_target(target_year: int | None, target_month: int | None) -> None:
     if target_year is not None and not (1900 <= target_year <= 2100):
-        raise ValueError("조회 연도는 1900~2100년 사이여야 합니다.")
+        raise ValueError("조회 연도는 1900~2100년 사이여야 해요.")
     if target_month is not None and not (1 <= target_month <= 12):
-        raise ValueError("조회 월은 1~12 사이여야 합니다.")
+        raise ValueError("조회 월은 1~12 사이여야 해요.")
 
 
 def _lunar_text(lunar: Any, year: int, month: int, day: int) -> str:

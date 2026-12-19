@@ -365,7 +365,7 @@ function home(ctx: Ctx): void {
     picking.has(ctx.profile.id) ? button("고르던 손금 이어서 하기", () => pickLines(ctx), "btn big") : null,
     history(ctx),
     button("사진 없이 알아보기", () => quiz(ctx), "btn big secondary"),
-    h("p", { class: "note" }, "관상과 손금은 민속적인 재미 풀이입니다. 건강·성격·수명이나 중요한 결정을 대신하지 않아요."));
+    h("p", { class: "note" }, "관상과 손금은 민속적인 재미 풀이예요. 건강·성격·수명이나 중요한 결정을 대신하지 않아요."));
 }
 
 export async function renderMe(): Promise<HTMLElement[]> {

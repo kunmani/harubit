@@ -62,7 +62,7 @@ export function whyScore(factors: Factor[], score: number, word = ""): HTMLEleme
         h("strong", {}, FACTOR_NAMES[f.label] ?? f.label),
         word ? null : h("span", { class: "dday" }, f.label === "기본 점수" ? `${f.impact}` : `${f.impact > 0 ? "+" : ""}${f.impact}`),
         h("p", {}, factorText(f.label, f.impact))))),
-    h("p", { class: "note" }, word ? "전통 규칙을 단순하게 옮긴 참고 풀이입니다." : "점수는 전통 규칙을 단순하게 옮긴 참고값입니다."));
+    h("p", { class: "note" }, word ? "전통 규칙을 단순하게 옮긴 참고 풀이예요." : "점수는 전통 규칙을 단순하게 옮긴 참고값이에요."));
 }
 
 type Scores = { key: string; score: number }[];
@@ -222,7 +222,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
       card("쉽게 풀면",
         h("p", { class: "lead" }, t.insight.tone_text),
         t.insight.branch_text ? h("p", {}, t.insight.branch_text) : null,
-        h("p", { class: "note" }, "점수와 오늘 들어온 기운을 함께 풀어 설명한 내용입니다.")),
+        h("p", { class: "note" }, "점수와 오늘 들어온 기운을 함께 풀어 설명한 내용이에요.")),
       whyScore(t.advanced.factors, score),
       talkButtons(words));
   };

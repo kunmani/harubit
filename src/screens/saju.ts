@@ -103,7 +103,7 @@ function ohaengCard(c: Chart): HTMLElement {
     const strong = items.find((i) => i.count === max)!.element;
     notes.push(h("p", {}, h("b", {}, `${strong} 기운이 든든한 편이에요. `), EXCESS_TIP[strong]));
   }
-  if (!notes.length) notes.push(h("p", {}, "다섯 기운이 고르게 있어 특별히 채울 기운은 없어요. 지금 페이스를 유지하면 됩니다."));
+  if (!notes.length) notes.push(h("p", {}, "다섯 기운이 고르게 있어 특별히 채울 기운은 없어요. 지금 페이스를 유지하면 돼요."));
   const link = todayLink(c);
   return card("다섯 기운의 균형", ohaengSummary(items), elementRadar(items, link?.element),
     link ? h("p", { class: link.match ? "today-link" : "note" }, link.text) : null,
@@ -120,7 +120,7 @@ function mergeSame(items: PillarItem[]): PillarItem[] {
     const same = out.find((o) => o.term === item.term && o.text === item.text);
     if (!same) { out.push({ ...item }); continue; }
     same.label = `${same.label.replace(/\(.*\)/, "")}과 바탕`.replace("겉과 바탕", "겉과 바탕이 모두");
-    same.text = `${same.text} 겉과 바탕에 같은 기운이 겹쳐 있어 더 짙게 나타납니다.`;
+    same.text = `${same.text} 겉과 바탕에 같은 기운이 겹쳐 있어 더 짙게 나타나요.`;
   }
   return out;
 }

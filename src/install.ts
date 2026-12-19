@@ -104,7 +104,7 @@ export function installBox(compact = false): HTMLElement {
     }
     if (os === "ios")
       return show(...steps("공유 버튼(네모에서 화살표가 위로 나가는 모양)을 누르세요. 안 보이면 「…」을 먼저 누르세요.",
-        "목록을 올려 「홈 화면에 추가」를 누르세요.", "오른쪽 위 「추가」를 누르면 끝납니다."),
+        "목록을 올려 「홈 화면에 추가」를 누르세요.", "오른쪽 위 「추가」를 누르면 끝나요."),
         h("p", {}, "이미 추가했다면 홈 화면에서 내일빛을 찾아 여세요."),
         h("p", {}, "가족 정보는 설치한 앱에서 입력하세요. 여기에 이미 넣었다면 설정의 「백업·옮기기」로 옮길 수 있어요."));
     if (os === "android")
@@ -122,12 +122,12 @@ export function installBox(compact = false): HTMLElement {
     main.lastChild!.textContent = known ? label : compact ? "설치하기" : "휴대폰에 설치하기";
     main.setAttribute("aria-label", known ? label : "휴대폰에 설치하기");
     status.hidden = compact && !updated;
-    status.textContent = updated ? "업데이트를 확인했어요. 지금 보이는 화면이 최신입니다. 가족 정보도 그대로 남아 있어요."
+    status.textContent = updated ? "업데이트를 확인했어요. 지금 보이는 화면이 최신이에요. 가족 정보도 그대로 남아 있어요."
       : known ? (os === "ios"
       ? "이미 설치한 내일빛이에요. 눌러도 가족 정보는 지워지지 않아요."
-      : "이미 설치한 내일빛이에요. 홈 화면 아이콘과 가족 정보는 그대로 두고 최신 화면으로 엽니다.")
+      : "이미 설치한 내일빛이에요. 홈 화면 아이콘과 가족 정보는 그대로 두고 최신 화면으로 열어요.")
       : !isSecureContext ? "지금 주소(http)에서는 설치할 수 없어요."
-      : inApp ? `${name} · 앱 안의 화면이라 바로 설치할 수 없어요. 누르면 브라우저로 엽니다.`
+      : inApp ? `${name} · 앱 안의 화면이라 바로 설치할 수 없어요. 누르면 브라우저로 열어요.`
       : installEvent ? `${name} · 바로 설치할 수 있어요.`
       : os === "ios" ? `${name} · 설치할 수 있어요. 누르면 방법을 알려 드려요.`
       : os === "android" ? `${name} · 누르면 설치 방법을 알려 드려요.`

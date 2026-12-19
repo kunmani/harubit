@@ -9,7 +9,7 @@ export function familyRows(edit: (id: string) => void): HTMLElement[] {
     const mark = h("b", { class: "avatar" }, [...p.name][0] ?? "");
     mark.setAttribute("aria-hidden", "true");
     const remove = () => {
-      if (!confirm(`${p.name}님의 정보를 지울까요?\n이분의 운세 일기와 관상·손금 결과도 함께 지워집니다.`)) return;
+      if (!confirm(`${p.name}님의 정보를 지울까요?\n이분의 운세 일기와 관상·손금 결과도 함께 지워져요.`)) return;
       const profiles = state.profiles.filter((item) => item.id !== p.id);
       const diary = { ...state.diary };
       const cookies = { ...state.cookies };

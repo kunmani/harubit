@@ -1,10 +1,10 @@
 /** 우리 가족 운세 지도 — 이번 달 챙길 사람, 모두에게 좋은 날, 한 해 지도. */
-import { CAUTION_MIN, GOOD_MIN, GREAT_MIN, NEUTRAL_MIN } from "../grade";
+import { GOOD_MIN, NEUTRAL_MIN } from "../grade";
 import { sendFamilyCard } from "../card-image";
 import { chartFor, homeAreas, type DayRow } from "../chart";
 import { band, monthDay } from "../facts";
 import { icon, withIcon } from "../icons";
-import { BAND_COLOR, swatch } from "../paint";
+import { BAND_COLOR, COLOR_KEY, swatch } from "../paint";
 import { share } from "../share";
 import { activeProfile, localDate, state, type Profile } from "../store";
 import { softLevel } from "../text";
@@ -86,7 +86,7 @@ function careCard(members: Member[]): HTMLElement {
       m.p.id === viewer ? null : withIcon(button("안부 보내기", () => void share(MESSAGE[kind === "good" ? m.strong : m.weak]), "btn secondary"), "share"));
   });
   return card(`${new Date().getMonth() + 1}월, 우리 가족`, h("ul", { class: "members" }, ...rows),
-    h("p", { class: "note" }, "좋은 날은 앞으로 30일 중 점수가 높은 날을 참고로 보여 줍니다."));
+    h("p", { class: "note" }, "좋은 날은 앞으로 30일 중 점수가 높은 날을 참고로 보여 줘요."));
 }
 
 /** 가장 낮은 사람의 점수가 높은 날일수록 모두에게 좋은 날이다. */
@@ -109,10 +109,10 @@ function togetherCard(members: Member[]): HTMLElement {
 }
 
 /** 지도 칸 색의 뜻 */
-const legend = () => h("ul", { class: "map-legend" }, ...[GREAT_MIN, GOOD_MIN, NEUTRAL_MIN, CAUTION_MIN, 0].map((from) => {
+const legend = () => h("ul", { class: "map-legend" }, ...COLOR_KEY.map(([from, text]) => {
   const dot = h("i", {}, swatch(BAND_COLOR[band(from)]));
   dot.setAttribute("aria-hidden", "true");
-  return h("li", {}, dot, `${softLevel(from)} ${from ? `${from}점~` : `~${CAUTION_MIN - 1}점`}`);
+  return h("li", {}, dot, text);
 }));
 
 function mapCard(members: Member[], year: number): HTMLElement {

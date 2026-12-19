@@ -63,7 +63,7 @@ export async function importBackup(json: string): Promise<{ profiles: number; an
       !data.profiles.every(isProfile) || !data.anniversaries.every(isAnniversary) ||
       (data.diary !== undefined && !isDiary(data.diary)) ||
       (data.discoveries !== undefined && !isDiscoveries(data.discoveries)))
-    throw new Error("내일빛에서 만든 백업 파일이 아닙니다.");
+    throw new Error("내일빛에서 만든 백업 파일이 아니에요.");
   const errors = await call<string[]>("validate_backup", { profiles: data.profiles, anniversaries: data.anniversaries });
   if (errors.length) throw new Error(errors[0]);
   const merge = <T extends { id: string }>(old: T[], next: T[]) => [...new Map([...old, ...next].map((x) => [x.id, x])).values()];

@@ -15,7 +15,7 @@ function create(base: string) {
     if (!factory) {
       (0, eval)(await (await fetch(set.wasmLoaderPath)).text());
       factory = (self as Scope).ModuleFactory;
-      if (!factory) throw new Error("도구를 읽지 못했습니다");
+      if (!factory) throw new Error("도구를 읽지 못했어요");
     }
     (self as Scope).ModuleFactory = factory;
     return { ...set, wasmLoaderPath: "" };
@@ -31,7 +31,7 @@ self.onmessage = (e: MessageEvent<Ask>) => {
       engine ??= create(base);
       self.postMessage({ id, result: await engine(kind, mode, bitmap, time) });
     } catch (error) {
-      console.warn("화면 뒤에서 얼굴·손 찾기를 쓰지 못합니다", error);
+      console.warn("화면 뒤에서 얼굴·손 찾기를 쓰지 못해요", error);
       self.postMessage({ id, result: null });
     } finally {
       bitmap?.close();
