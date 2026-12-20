@@ -7,7 +7,7 @@ import { withIcon } from "../icons";
 import { matchFill } from "../ohaeng";
 import { dreamView } from "./dream";
 import { activeProfile, localDate, state } from "../store";
-import { button, card, choices, field, h, select, stopSpeaking, toast, talkButtons } from "../ui";
+import { button, card, choices, field, h, segmented, select, stopSpeaking, toast, talkButtons } from "../ui";
 import { renderTarot } from "./tarot";
 import { SAMJAE_LABELS, samjaeOf, zodiacPicture, ZODIAC_ANIMALS, ZODIAC_INFO } from "../zodiac";
 
@@ -152,13 +152,18 @@ async function zodiacView(): Promise<HTMLElement[]> {
     ...state.profiles.map((p): [string, string] => [`${p.id}`, `${p.name} · 가족`]),
     ...ZODIAC_ANIMALS.map((animal): [string, string] => [`animal:${animal}`, `${animal}띠 직접 고르기`]),
   ];
+  // 세 해의 풀이가 같으면 문장은 한 번만 적는다.
+  const same = new Set(lines.map((l) => `${l.flow}|${l.samjae}`)).size === 1;
+  const yearsCard = () => h("section", { class: "card zodiac-years" },
+    ...lines.map((l) => h("div", { class: "zodiac-year" },
+      h("div", { class: "zodiac-year-head" }, zodiacPicture(l.animal), h("h2", {}, l.title), h("span", { class: `tag ${l.tag[0]}` }, l.tag[1])),
+      same ? null : h("p", {}, l.flow), !same && l.samjae ? h("p", {}, l.samjae) : null)),
+    same ? h("div", { class: "zodiac-year" }, h("p", {}, `세 해 모두 ${lines[0].flow}`), lines[0].samjae ? h("p", {}, lines[0].samjae) : null) : null);
   const mineView = () => [
     h("section", { class: "hero zodiac-hero" }, zodiacPicture(rows[0].animal),
       h("div", {}, h("p", { class: "hero-title" }, `${profile.name}님의 띠`), h("p", { class: "hero-level" }, `${rows[0].animal}띠`))),
     actions(text),
-    ...lines.map((l) => h("section", { class: "card zodiac-year" },
-      h("div", { class: "zodiac-year-head" }, zodiacPicture(l.animal), h("h2", {}, l.title), h("span", { class: `tag ${l.tag[0]}` }, l.tag[1])),
-      h("p", {}, l.flow), l.samjae ? h("p", {}, l.samjae) : null)),
+    yearsCard(),
     ...(calm ? [card("삼재", h("p", {}, calmText))] : []),
     h("p", { class: "note" }, "띠는 사주 방식(입춘 기준)으로 정해요. 삼재는 민속 풍습이며 참고로만 보세요."),
   ];
@@ -198,7 +203,7 @@ async function zodiacView(): Promise<HTMLElement[]> {
   };
   draw();
   return [
-    choices<View>("띠 삼재 보기", [["mine", "내 띠"], ["all", "열두 띠"], ["samjae", "삼재 확인"]], view, (next) => {
+    segmented<View>("띠 삼재 보기", [["mine", "내 띠"], ["all", "열두 띠"], ["samjae", "삼재 확인"]], view, (next) => {
       view = next;
       draw();
     }),

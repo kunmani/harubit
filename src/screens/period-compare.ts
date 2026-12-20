@@ -88,22 +88,29 @@ function verdict(unit: Unit, at: Span, all: Summary[]): HTMLElement[] {
   }))];
 }
 
+/** 고른 칸의 내용. `inCard`는 비교 카드 안에, `below`는 그 아래에 놓는다. */
+export type SpanView = { inCard?: HTMLElement[]; below: HTMLElement[] };
+
 /** 비교 카드와 그 아래 내용. 칸을 누르면 아래가 그 주·달로 바뀐다. 따로 정하지 않으면 「이번」부터. */
-export function spanBoard(profile: Profile, c: Chart, unit: Unit, view: (at: Span) => Promise<HTMLElement[]>, start: Span = 0): HTMLElement[] {
+export function spanBoard(profile: Profile, c: Chart, unit: Unit, view: (at: Span) => Promise<SpanView>, start: Span = 0): HTMLElement[] {
   let picked: Span = start;
   let all: Summary[] | null = null;
   const note = h("div", {});
   note.setAttribute("aria-live", "polite");
+  const inCard = h("div", {});
   const below = h("div", {});
   let turn = 0;
   const failed = (error: unknown) => h("p", { class: "error" }, (error as Error).message);
 
   const show = async () => {
     const mine = ++turn;
+    inCard.replaceChildren();
     below.replaceChildren(h("p", { class: "loading" }, "잠시만 기다려 주세요…"));
     try {
-      const nodes = await view(picked);
-      if (mine === turn) below.replaceChildren(...nodes);
+      const next = await view(picked);
+      if (mine !== turn) return;
+      inCard.replaceChildren(...(next.inCard ?? []));
+      below.replaceChildren(...next.below);
     } catch (error) {
       if (mine === turn) below.replaceChildren(failed(error));
     }
@@ -136,7 +143,7 @@ export function spanBoard(profile: Profile, c: Chart, unit: Unit, view: (at: Spa
   }).catch((error) => note.replaceChildren(failed(error)));
 
   void show();
-  const box = h("section", { class: "card span-card" }, row, note,
-      h("p", { class: "spark-key" }, unit === "week" ? "점수는 7일 평균이에요. 칸을 누르면 그 주를 볼 수 있어요." : "칸을 누르면 그 달을 볼 수 있어요."));
+  const box = h("section", { class: "card span-card" }, row, note, inCard,
+    unit === "week" ? null : h("p", { class: "spark-key" }, "칸을 누르면 그 달을 볼 수 있어요."));
   return [box, below];
 }

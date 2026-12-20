@@ -98,6 +98,7 @@
 .family-manage .family-add { display: flex; }
 .members .family-flow { margin-top: 0.25rem; font-size: 0.85rem; font-weight: 800; }
 :root[data-size="xlarge"] .choices.seg { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+:root[data-size="xlarge"] .seg .choice:last-child:nth-child(odd) { grid-column: 1 / -1; }
 :root[data-size="xlarge"] .seg .choice { min-height: 3rem; font-size: 0.85rem; }
 :root[data-size="xlarge"] .guide li { align-items: flex-start; }
 :root[data-size="xlarge"] #tabs a { font-size: 0.75rem; }
@@ -168,7 +169,7 @@ dialog.camera[open] { display: flex; flex-direction: column; }
 /* 캐릭터 그림은 바탕이 흰 회색이라 동그랗게 잘라 네모 자국을 없앤다. */
 img[src*="/mascots/"] { border-radius: 50%; }
 .day-link { display: flex; flex-direction: column; align-items: center; margin: 0 0 0.8rem; padding-block: 0.6rem; }
-.day-link small { font-size: 0.85rem; font-weight: 600; color: var(--sub); }
+.day-link small { font-size: 0.85rem; font-weight: 600; }
 
 .year-note { margin: -0.5rem 0 0.2rem; font-weight: 700; }
 .zodiac-content { display: grid; gap: 0.8rem; }
@@ -351,6 +352,9 @@ section.tarot { overflow: hidden; }
 .vs-pick select { width: 100%; min-width: 0; padding-inline: 0.5rem 0; }
 span.map-cell { display: flex; align-items: center; justify-content: center; cursor: default; }
 
+.zodiac-year + .zodiac-year { border-top: 1px solid var(--line); margin-top: 0.6rem; padding-top: 0.6rem; }
+.zodiac-years .zodiac-year-head { margin-bottom: 0; }
+.zodiac-years .zodiac-year-head ~ p { margin: 0.5rem 0 0; }
 .zodiac-year-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin-bottom: 0.6rem; }
 .zodiac-year-head .zodiac-picture { flex: none; width: 3rem; height: 3rem; }
 .zodiac-year-head h2 { flex: 1 1 0; min-width: 4.5em; margin: 0; }

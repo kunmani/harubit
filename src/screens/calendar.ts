@@ -247,7 +247,8 @@ async function monthCard(): Promise<HTMLElement> {
     large ? null : bestBox,
     grid,
     h("p", { class: "cal-key" }, ...(plain ? COLOR_KEY.map(([from, text]) => h("span", { class: bandOf(from) }, text))
-      : [h("span", { class: "good" }, "좋은 날 ◎"), h("span", {}, "보통"), h("span", { class: "care" }, "조심")]), h("span", { class: "off" }, "빨간 글씨 = 휴일")),
+      : [h("span", { class: "good" }, "좋은 날 ◎"), h("span", {}, "보통"), h("span", { class: "care" }, "조심")]), h("span", { class: "off" }, "빨간 글씨 = 휴일"),
+      !plain && days[0].date < today ? h("span", { class: "gone-key" }, "바탕 없음 = 지난 날") : null),
     purpose === "sonless" ? h("p", { class: "note" }, "◎ 손 없는 날: 음력 끝자리가 9·0인 날 (이사·집수리에 많이 골라요)") : null,
     hasHolidayList(year) ? null : h("p", { class: "note" }, "이 해는 대체공휴일·선거일이 달력에 빠져 있어요."),
     panel,

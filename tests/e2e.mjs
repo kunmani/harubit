@@ -319,7 +319,7 @@ try {
   await page.locator('#tabs a[href="#reading"].swipe-left').waitFor();
   const afterSwipeWidth = await page.locator("#tabs").evaluate((node) => node.getBoundingClientRect().width);
   if (Math.abs(afterSwipeWidth - tabsWidth) > 1) errors.push(`쓸기 중 하단 메뉴 폭이 변함: ${tabsWidth} → ${afterSwipeWidth}`);
-  await must("이번 주 흐름");
+  await page.locator(".span-card .cols").waitFor();
   await swipe(-150);
   if (!page.url().endsWith("#reading")) errors.push("빠른 연속 쓸기로 탭이 두 번 바뀜");
   await page.waitForTimeout(450);
@@ -550,7 +550,11 @@ try {
 
   await tab("운세");
   await page.getByRole("button", { name: "이번 주", exact: true }).click();
-  await must("이번 주 흐름");
+  await page.locator(".span-card .cols").waitFor();
+  const weekList = page.locator(".week-detail .weeklist");
+  if (await weekList.isVisible()) errors.push("주간 날짜 목록이 처음부터 펼쳐져 있음");
+  await page.locator(".week-detail > summary").click();
+  if (!(await weekList.isVisible())) errors.push("「7일 모두 보기」를 눌러도 목록이 안 보임");
   if ((await page.getByRole("button", { name: /좋은 날 고르기/ }).count()) !== 1) errors.push("주간에 좋은 날 고르기가 없음");
   if (!(await page.getByRole("button", { name: "읽어 주기" }).count())) errors.push("주간에 읽어 주기가 없음");
   await page.getByRole("button", { name: "이번 달", exact: true }).click();
@@ -583,7 +587,7 @@ try {
   // 토·일에는 첫 칩이 「다음 주」이고, 누르면 다음 주가 골라진 채 열린다.
   if ([0, 6].includes(new Date().getDay())) {
     await page.locator(".best-chip", { hasText: "다음 주" }).click();
-    await must("다음 주 흐름");
+    await page.locator(".week-detail").waitFor();
     if ((await page.locator(".span-cell").nth(2).getAttribute("aria-pressed")) !== "true") errors.push("「다음 주」 칩이 다음 주를 열지 않음");
   }
   // 지난·다음 주와 달: 비교 칸 세 개, 누르면 아래가 바뀐다.
@@ -595,7 +599,8 @@ try {
     await shot(`3-${unit}-compare`);
     for (const at of [0, 2, 1]) {
       await cells.nth(at).click();
-      await must(unit === "week" ? `${names[at]} 흐름` : `${names[at]} 전체`);
+      if (unit === "week") await page.locator(".week-detail").waitFor();
+      else await must(`${names[at]} 전체`);
       const good = await page.getByRole("button", { name: /좋은 날 고르기/ }).count();
       if (good !== (at === 0 ? 0 : 1)) errors.push(`${names[at]}: 좋은 날 고르기 버튼 수가 다름 ${good}`);
       if (at !== 1) {

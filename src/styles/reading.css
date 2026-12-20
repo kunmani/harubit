@@ -70,10 +70,15 @@
 .days li:first-child { border-top: 0; }
 .dday { float: right; font-weight: 800; font-size: 0.85rem; color: var(--brand); background: var(--brand-soft); border-radius: 99px; padding: 0.05rem 0.7rem; }
 
+.span-card .cols { margin-top: 1.4rem; }
 .cols { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 0.8rem; }
 .cols span { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; flex: 1; }
 .cols u { width: 1rem; border-radius: 99px; text-decoration: none; }
 .cols em, .cols i { font-style: normal; font-size: 0.75rem; font-weight: 600; color: var(--sub); }
+.week-detail > summary { list-style: none; margin: 0 0 0.6rem; }
+.week-detail > summary::-webkit-details-marker { display: none; }
+.week-detail > summary::after { content: "▾"; }
+.week-detail[open] > summary::after { content: "▴"; }
 .weeklist { list-style: none; margin: 0; padding: 0; }
 .weeklist li { display: grid; grid-template-columns: 2.4rem 1.4rem 1fr 1.8rem; gap: 0.5rem; align-items: center; padding: 0.7rem 0; border-top: 1px solid var(--line); line-height: 1.45; }
 .weeklist li:first-child { border-top: 0; }
@@ -164,7 +169,8 @@
 .cell.mid, .cal-key .mid::before { background: color-mix(in srgb, #7d84a8 24%, var(--card)); }
 .cell.sat .d { color: var(--weekend); }
 .cell.sun .d, .cell.sun .cal-tag:not(.family) { color: var(--holiday); }
-.cell.gone > * { opacity: 0.55; }
+/* 지난 날도 글씨는 또렷하게 두고 바탕만 뺀다. 「점수만」은 색이 곧 내용이라 남긴다. */
+.month:not(.plain) .cell.gone { background: transparent; }
 .cell.today { box-shadow: inset 0 0 0 2px var(--sub); }
 .cell[aria-current] { box-shadow: inset 0 0 0 3px var(--brand); }
 .cal-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 0.7rem; font-size: 0.75rem; font-weight: 700; color: var(--sub); }
@@ -172,7 +178,7 @@
 .cal-key .good::before { background: var(--go-bg); }
 .cal-key .care::before { background: var(--stop-bg); }
 .cal-key .off { color: var(--holiday); }
-.cal-key .off::before { display: none; }
+.cal-key .off::before, .cal-key .gone-key::before { display: none; }
 .best-days { background: var(--card); border-radius: var(--r-m); padding: 0.5rem; margin-bottom: 0.7rem; box-shadow: var(--shadow); }
 .best-days p { margin: 0 0.2rem 0.35rem; font-size: 0.85rem; }
 .best-days > div { display: flex; flex-wrap: wrap; gap: 0.35rem; }
@@ -242,11 +248,11 @@
 .period-nav.stuck { background: var(--bg); pointer-events: auto; }
 .period-group { min-width: 0; padding: 0 0.3rem; }
 .period-group > small { display: block; margin: 0 0.2rem 0.2rem; font-size: 0.75rem; font-weight: 800; color: var(--sub); white-space: nowrap; }
-.period-group > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; padding: 0.25rem; border-radius: var(--r-m); background: var(--card); box-shadow: var(--shadow); }
+.period-group > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; padding: 0.25rem; border-radius: var(--r-m); background: var(--line); }
 .period-choice { flex-direction: column; gap: 0.1rem; min-height: 3.3rem; padding: 0.3rem 0.1rem; border-radius: var(--r-m); font-size: min(0.85rem, 3.7vw); font-weight: 800; white-space: nowrap; word-break: keep-all; }
 .period-choice .icon { width: 1.3rem; height: 1.3rem; }
 .period-choice:not([aria-pressed="true"]) { background: transparent; color: var(--sub); }
-.period-choice[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); box-shadow: none; }
+.period-choice[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
 :root[data-size="xlarge"] .period-nav { grid-template-columns: 1fr; position: static; margin-top: calc(-0.6rem - env(safe-area-inset-top)); margin-bottom: 0.25rem; background: none; }
 :root[data-size="xlarge"] .period-group + .period-group { margin-top: 0.5rem; }
 :root[data-size="xlarge"] .period-choice { min-height: 2.8rem; font-size: 0.85rem; padding-inline: 0.05rem; }

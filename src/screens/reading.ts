@@ -11,7 +11,7 @@ import { lifeGraphCard } from "./life-graph";
 import { reportYear, yearView } from "./newyear";
 import { sajuView } from "./saju";
 import { compareView } from "./year-compare";
-import { monthPeriod, monthStart, spanBoard, spanName, weekDays, type Span } from "./period-compare";
+import { monthPeriod, monthStart, spanBoard, spanName, weekDays, type Span, type SpanView } from "./period-compare";
 import { areaCards, readingText, whyScore, periodHero } from "./today";
 import { advice, skyIcon } from "./today-detail";
 
@@ -54,13 +54,13 @@ function periodView(title: string, period: Period, extra: HTMLElement[] = []): H
 
 /** 날짜 흐름을 보다가 바로 고르러 간다. 「주간」과 「이번 달」의 그래프 아래에 둔다. */
 function goodDayButton(): HTMLElement {
-  const b = button("", () => (location.hash = "#calendar"), "btn big secondary day-link");
+  const b = button("", () => (location.hash = "#calendar"), "btn big day-link");
   b.append(h("b", {}, "좋은 날 고르기"), h("small", {}, "이사·약속·큰 결정 날짜 찾기"));
   return b;
 }
 
 /** 지난주·이번 주·다음 주: 한 줄 요약과 막대, 날마다 다른 설명 */
-function weekView(days: DayRow[], who: string, at: Span): HTMLElement[] {
+function weekView(days: DayRow[], who: string, at: Span): SpanView {
   const name = spanName("week", at);
   if (!days.length) throw new Error(`${name} 흐름을 계산하지 못했어요. 앱을 다시 열어 주세요.`);
   // 지난 날은 추천하지 않는다.
@@ -92,12 +92,18 @@ function weekView(days: DayRow[], who: string, at: Span): HTMLElement[] {
     h("span", { class: "points" }, String(d.score))));
   const text = () => [`${who}의 ${name} 운세`, summary,
     ...days.map((d) => `${Number(d.date.slice(8))}일(${d.weekday}) ${d.score}점, ${softLevel(d.score)}. ${d.summary}.`)].join("\n");
-  return [
-    card(`${name} 흐름`, h("p", { class: "lead" }, summary), columns),
-    ...(at === -1 ? [] : [goodDayButton()]),
-    talkButtons(text),
-    h("section", { class: "card week-detail" }, h("ul", { class: "weeklist" }, ...rows)),
-  ];
+  // 다음 주의 좋은 요일은 비교 문장이 이미 말하고, 하루만 남은 날의 말은 오늘 화면과 같다.
+  const guide = at === -1 || (at === 0 && sorted.length > 1);
+  return {
+    inCard: [columns, ...(guide ? [h("p", { class: "week-line" }, summary)] : [])],
+    below: [
+      ...(at === -1 ? [] : [goodDayButton()]),
+      talkButtons(text),
+      h("details", { class: "week-detail" },
+        h("summary", { class: "btn big secondary" }, "7일 모두 보기"),
+        h("section", { class: "card" }, h("ul", { class: "weeklist" }, ...rows))),
+    ],
+  };
 }
 
 /** 연도별: 한 해씩 보거나 두 해를 나란히 견준다. */
@@ -157,11 +163,14 @@ function body(profile: Profile, c: Chart): HTMLElement[] {
     return spanBoard(profile, c, "week", async (at) => weekView(await weekDays(profile, c, at), who, at), start);
   }
   if (tab === "month") {
-    return spanBoard(profile, c, "month", async (at) => periodView(`${who}의 ${spanName("month", at)}`,
-      await monthPeriod(profile, c, at),
-      [await monthFlow(profile, at), ...(at === -1 ? [] : [goodDayButton()])])
+    return spanBoard(profile, c, "month", async (at) => {
+      const nodes = periodView(`${who}의 ${spanName("month", at)}`,
+        await monthPeriod(profile, c, at),
+        [await monthFlow(profile, at), ...(at === -1 ? [] : [goodDayButton()])]);
       // 풀이 문장은 지금 말투라서, 지난달은 돌아보는 내용임을 먼저 알린다.
-      .flatMap((node, i) => (at === -1 && i === 0 ? [h("p", { class: "note" }, "지난달을 돌아보는 풀이예요. 그때의 흐름으로 읽어 주세요."), node] : [node])));
+      if (at === -1) nodes.unshift(h("p", { class: "note" }, "지난달을 돌아보는 풀이예요. 그때의 흐름으로 읽어 주세요."));
+      return { below: nodes };
+    }, start);
   }
   if (tab === "year") return yearsView();
   if (tab === "life") {
