@@ -1,5 +1,5 @@
 import { NEUTRAL_MIN } from "../grade";
-import { chartFor, type Chart, type Period } from "../chart";
+import { chartFor, type Chart, type DayRow, type Period } from "../chart";
 import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { band, fact, monthDay } from "../facts";
 import { icon, type IconName } from "../icons";
@@ -11,12 +11,15 @@ import { lifeGraphCard } from "./life-graph";
 import { reportYear, yearView } from "./newyear";
 import { sajuView } from "./saju";
 import { compareView } from "./year-compare";
+import { monthPeriod, monthStart, spanBoard, spanName, weekDays, type Span } from "./period-compare";
 import { areaCards, readingText, whyScore, periodHero } from "./today";
 import { advice, skyIcon } from "./today-detail";
 
 export type ReadingTab = "week" | "month" | "year" | "life" | "saju";
 type Tab = ReadingTab;
 let tab: Tab = "week";
+/** 「이번 주」·「이번 달」을 열 때 먼저 보일 칸. 한 번 쓰면 「이번」으로 돌아간다. */
+let openAt: Span = 0;
 
 /** 「연도별」에서 보고 있는 해. 고르기 전에는 가을부터 다음 해를 보여준다. */
 let year: number | null = null;
@@ -56,16 +59,21 @@ function goodDayButton(): HTMLElement {
   return b;
 }
 
-/** 이번 주: 한 줄 요약과 막대, 날마다 다른 설명 */
-function weekView(c: Chart, who: string): HTMLElement[] {
-  const days = c.week_un.days;
-  if (!days.length) throw new Error("이번 주 흐름을 계산하지 못했어요. 앱을 다시 열어 주세요.");
+/** 지난주·이번 주·다음 주: 한 줄 요약과 막대, 날마다 다른 설명 */
+function weekView(days: DayRow[], who: string, at: Span): HTMLElement[] {
+  const name = spanName("week", at);
+  if (!days.length) throw new Error(`${name} 흐름을 계산하지 못했어요. 앱을 다시 열어 주세요.`);
   // 지난 날은 추천하지 않는다.
   const ahead = days.filter((d) => d.date >= localDate());
   const sorted = [...(ahead.length ? ahead : days)].sort((a, b) => b.score - a.score);
   const [best, low] = [sorted[0], sorted[sorted.length - 1]];
   const day = (d: (typeof days)[number]) => (d.date === localDate() ? "오늘" : `${Number(d.date.slice(8))}일(${d.weekday})`);
-  const summary = sorted.length > 1
+  const other = (d: DayRow) => `${Number(d.date.slice(8))}일(${d.weekday})`;
+  const summary = at === -1
+    ? `지난주에는 ${other(best)}이 가장 밝았고, ${other(low)}은 천천히 가는 날이었어요.`
+    : at === 1
+    ? `다음 주에는 ${other(best)}이 ${best.score >= NEUTRAL_MIN ? "가장 밝고" : "그나마 낫고"}, ${other(low)}은 천천히 가면 좋아요.`
+    : sorted.length > 1
     ? `남은 날 중에는 ${day(best)}이 ${best.score >= NEUTRAL_MIN ? "가장 밝고" : "그나마 낫고"}, ${day(low)}은 천천히 가면 좋아요.`
     : `이번 주의 마지막 날이에요. ${best.summary}.`;
   const columns = h("div", { class: "cols" }, ...days.map((d) => {
@@ -82,11 +90,11 @@ function weekView(c: Chart, who: string): HTMLElement[] {
     skyIcon(d.score),
     h("p", {}, d.summary, h("small", {}, softLevel(d.score))),
     h("span", { class: "points" }, String(d.score))));
-  const text = () => [`${who}의 이번 주 운세`, summary,
+  const text = () => [`${who}의 ${name} 운세`, summary,
     ...days.map((d) => `${Number(d.date.slice(8))}일(${d.weekday}) ${d.score}점, ${softLevel(d.score)}. ${d.summary}.`)].join("\n");
   return [
-    card("이번 주 흐름", h("p", { class: "lead" }, summary), columns),
-    goodDayButton(),
+    card(`${name} 흐름`, h("p", { class: "lead" }, summary), columns),
+    ...(at === -1 ? [] : [goodDayButton()]),
     talkButtons(text),
     h("section", { class: "card week-detail" }, h("ul", { class: "weeklist" }, ...rows)),
   ];
@@ -143,15 +151,17 @@ function oneYear(now: number): HTMLElement[] {
 
 function body(profile: Profile, c: Chart): HTMLElement[] {
   const who = `${profile.name}님`;
+  const start = openAt;
+  openAt = 0;
   if (tab === "week") {
-    return weekView(c, who);
+    return spanBoard(profile, c, "week", async (at) => weekView(await weekDays(profile, c, at), who, at), start);
   }
   if (tab === "month") {
-    const flow = h("div", {});
-    void monthFlow(profile).then(
-      (card) => flow.replaceChildren(card),
-      (error: Error) => flow.replaceChildren(h("p", { class: "error" }, error.message)));
-    return periodView(`${who}의 이번 달`, c.month_un, [flow, goodDayButton()]);
+    return spanBoard(profile, c, "month", async (at) => periodView(`${who}의 ${spanName("month", at)}`,
+      await monthPeriod(profile, c, at),
+      [await monthFlow(profile, at), ...(at === -1 ? [] : [goodDayButton()])])
+      // 풀이 문장은 지금 말투라서, 지난달은 돌아보는 내용임을 먼저 알린다.
+      .flatMap((node, i) => (at === -1 && i === 0 ? [h("p", { class: "note" }, "지난달을 돌아보는 풀이예요. 그때의 흐름으로 읽어 주세요."), node] : [node])));
   }
   if (tab === "year") return yearsView();
   if (tab === "life") {
@@ -196,21 +206,24 @@ function neighborLink(lead: string, small: string, label: string, to: Tab): HTML
 }
 let goTo: ((next: Tab) => void) | null = null;
 
-/** 이번 달: 한 달을 달력 모양으로 한눈에. 칸마다 날짜·점수·색이 함께 보인다. */
-async function monthFlow(profile: Profile): Promise<HTMLElement> {
-  const now = new Date();
+/** 한 달을 달력 모양으로 한눈에. 칸마다 날짜·점수·색이 함께 보인다. */
+async function monthFlow(profile: Profile, span: Span): Promise<HTMLElement> {
+  const now = monthStart(span);
   const month = now.getMonth() + 1;
+  const ended = span === -1;
   const days = (await chartFor(profile, now.getFullYear(), month)).month_calendar.days;
   const today = localDate();
-  const sorted = days.filter((d) => d.date >= today).sort((a, b) => b.score - a.score);
-  if (!sorted.length) throw new Error("이번 달 남은 날을 계산하지 못했어요. 앱을 다시 열어 주세요.");
+  // 지난달은 돌아보기라 모든 날을, 그 밖에는 남은 날만 견준다.
+  const counted = (d: DayRow) => ended || d.date >= today;
+  const sorted = days.filter(counted).sort((a, b) => b.score - a.score);
+  if (!sorted.length) throw new Error(`${spanName("month", span)} 날짜를 계산하지 못했어요. 앱을 다시 열어 주세요.`);
   const [best, rest] = [sorted[0], sorted[sorted.length - 1]];
   const lead = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
 
   // 남은 날이 있는 주끼리 평균을 견줘 가장 밝은 주를 고른다.
   const weeks = new Map<number, typeof days>();
   days.forEach((d, i) => {
-    if (d.date < today) return;
+    if (!counted(d)) return;
     const key = Math.floor((lead + i) / 7);
     weeks.set(key, [...(weeks.get(key) ?? []), d]);
   });
@@ -220,8 +233,12 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   };
   const meanOf = (list: typeof days) => list.reduce((sum, d) => sum + d.score, 0) / list.length;
   const bestWeek = weeks.size > 1 ? [...weeks.values()].sort((a, b) => meanOf(b) - meanOf(a))[0] : null;
-  const summary = `남은 날 중에는 ${monthDay(best.date)}(${best.score}점)이 가장 좋고`
-    + (bestWeek ? `, 가장 밝은 한 주는 ${rangeOf(bestWeek)}이에요.` : "요.");
+  const top = `${monthDay(best.date)}(${best.score}점)`;
+  const summary = ended
+    ? `지난달에는 ${top}이 가장 좋았` + (bestWeek ? `고, 가장 밝은 한 주는 ${rangeOf(bestWeek)}이었어요.` : "어요.")
+    : `${span === 0 ? "남은 날 중에는" : "다음 달에는"} ${top}이 가장 좋`
+      + (bestWeek ? `고, 가장 밝은 한 주는 ${rangeOf(bestWeek)}이에요.` : "아요.");
+  const bestLabel = span === 0 ? "앞으로 가장 좋은 날" : ended ? "가장 좋았던 날" : "가장 좋은 날";
 
   const note = chartNote("날짜를 누르면 그날 설명이 나와요.");
   let at = Math.max(0, days.findIndex((d) => d.date === today));
@@ -236,14 +253,14 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   for (let i = 0; i < lead; i++) grid.append(h("span", {}));
   days.forEach((d, i) => {
     const level = band(d.score);
-    const past = d.date < today;
+    const past = span === 0 && d.date < today;
     const mark = h("i", { class: level }, swatch(BAND_COLOR[level]));
     const cell: HTMLButtonElement = h("button", {
       type: "button",
       class: `mcell ${level}${d.date === today ? " today" : ""}${d.date === best.date ? " best" : ""}${past ? " past" : ""}`,
       onclick: () => pick(i),
     }, h("small", {}, String(i + 1)), h("b", {}, String(d.score)), mark);
-    cell.setAttribute("aria-label", `${monthDay(d.date)} ${d.score}점 ${softLevel(d.score)}${d.date === today ? ", 오늘" : ""}${d.date === best.date ? ", 앞으로 가장 좋은 날" : ""}`);
+    cell.setAttribute("aria-label", `${monthDay(d.date)} ${d.score}점 ${softLevel(d.score)}${d.date === today ? ", 오늘" : ""}${d.date === best.date ? `, ${bestLabel}` : ""}`);
     cell.setAttribute("aria-pressed", String(i === at));
     cells.push(cell);
     grid.append(cell);
@@ -257,15 +274,15 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
     return h("li", {}, dot, text);
   }));
   const steps = h("div", { class: "month-nav" }, button("◀ 전날", () => pick(at - 1), "btn secondary"), button("다음 날 ▶", () => pick(at + 1), "btn secondary"));
-  const key = h("p", { class: "spark-key" }, "★은 앞으로 가장 좋은 날, 굵은 테두리는 오늘이에요. 지난 날은 흐리게 보여요.");
+  const key = h("p", { class: "spark-key" }, `★은 ${bestLabel}${span === 0 ? ", 굵은 테두리는 오늘이에요. 지난 날은 흐리게 보여요." : "이에요."}`);
   pick(at);
   return card(`${month}월 점수 흐름`, h("p", { class: "week-line" }, summary), grid, legend, key, note.box, steps, h("div", { class: "facts" },
-    fact("앞으로 좋은 날", monthDay(best.date), `${best.score}점`),
-    fact("쉬어 갈 날", monthDay(rest.date), `${rest.score}점`)));
+    fact(span === 0 ? "앞으로 좋은 날" : ended ? "좋았던 날" : "좋은 날", monthDay(best.date), `${best.score}점`),
+    fact(ended ? "힘이 덜했던 날" : "쉬어 갈 날", monthDay(rest.date), `${rest.score}점`)));
 }
 
-/** 「지금 가장 좋은 때」 칩 세 개 — 이번 주 요일, 이번 달 날짜, 올해 달. 남은 날이 없으면 그 칩은 숨긴다. 누르면 그 칸으로 간다. */
-function bestNow(c: Chart, profile: Profile, go: (next: Tab) => void): HTMLElement | null {
+/** 「지금 가장 좋은 때」 칩 세 개 — 이번 주(토·일에는 다음 주) 요일, 이번 달 날짜, 올해 달. 남은 날이 없으면 그 칩은 숨긴다. 누르면 그 칸으로 간다. */
+function bestNow(c: Chart, profile: Profile, go: (next: Tab, at?: Span) => void): HTMLElement | null {
   const wrap = h("div", { class: "best-now" }, h("small", {}, "지금 가장 좋은 때"));
   const row = h("div", { class: "best-row" });
   wrap.append(row);
@@ -275,9 +292,10 @@ function bestNow(c: Chart, profile: Profile, go: (next: Tab) => void): HTMLEleme
     b.setAttribute("aria-label", `${label} 가장 좋은 때 ${value}`);
     return b;
   };
-  const ahead = c.week_un.days.filter((d) => d.date >= localDate());
-  const day = [...ahead].sort((a, b) => b.score - a.score)[0];
-  const weekChip = day ? chip("이번 주", day.date === localDate() ? "오늘" : `${day.weekday}요일`, () => go("week")) : null;
+  // 토·일에는 이번 주가 거의 끝나 다음 주의 좋은 요일을 알려 준다.
+  const weekend = [0, 6].includes(new Date().getDay());
+  const day = weekend ? undefined : c.week_un.days.filter((d) => d.date >= localDate()).sort((a, b) => b.score - a.score)[0];
+  let weekChip = day ? chip("이번 주", day.date === localDate() ? "오늘" : `${day.weekday}요일`, () => go("week")) : null;
   const thisYear = new Date().getFullYear();
   const month = new Date().getMonth() + 1;
   const nextMonth = c.year_un.highlights.best_months.filter((m) => m >= month).sort((a, b) => a - b)[0];
@@ -285,18 +303,24 @@ function bestNow(c: Chart, profile: Profile, go: (next: Tab) => void): HTMLEleme
     [year, comparing] = [thisYear, false];
     go("year");
   }) : null;
-  const monthSlot = h("span", { class: "best-slot" });
+  let monthChip: HTMLElement | null = null;
   const draw = () => {
-    const chips = [weekChip, monthSlot.firstElementChild as HTMLElement | null, yearChip].filter((x): x is HTMLElement => !!x);
+    const chips = [weekChip, monthChip, yearChip].filter((x): x is HTMLElement => !!x);
     row.replaceChildren(...chips);
     row.style.setProperty("--n", String(Math.max(1, chips.length)));
     wrap.toggleAttribute("data-empty", !chips.length);
   };
   draw();
+  if (weekend) void weekDays(profile, c, 1).then((days) => {
+    const top = [...days].sort((a, b) => b.score - a.score)[0];
+    if (!top) return;
+    weekChip = chip("다음 주", `${top.weekday}요일`, () => go("week", 1));
+    draw();
+  }).catch(() => {});
   void chartFor(profile, thisYear, month).then((mc) => {
     const left = mc.month_calendar.days.filter((d) => d.date >= localDate()).sort((a, b) => b.score - a.score)[0];
     if (!left) return;
-    monthSlot.replaceChildren(chip("이번 달", left.date === localDate() ? "오늘" : `${Number(left.date.slice(8))}일`, () => go("month")));
+    monthChip = chip("이번 달", left.date === localDate() ? "오늘" : `${Number(left.date.slice(8))}일`, () => go("month"));
     draw();
   }).catch(() => {});
   return wrap;
@@ -313,8 +337,9 @@ export async function renderReading(): Promise<HTMLElement[]> {
     content.replaceChildren(...body(profile, chart), ...(tab === "year" ? [] : [h("p", { class: "note" }, chart.disclaimer)]));
   };
   const buttons = new Map<Tab, HTMLButtonElement>();
-  const go = (next: Tab) => {
+  const go = (next: Tab, at: Span = 0) => {
     const changed = next !== tab;
+    openAt = at;
     tab = next;
     for (const [id, b] of buttons) b.setAttribute("aria-pressed", String(id === tab));
     stopSpeaking();

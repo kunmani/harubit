@@ -576,6 +576,37 @@ try {
   if ((await page.locator('.mcell[aria-pressed="true"]').count()) !== 1) errors.push("이번 달에서 고른 날이 한 칸이 아님");
   await page.locator(".mgrid").locator("xpath=..").screenshot({ path: `${shots}/3-month-grid.png` });
   await shot("3-reading");
+  // 나중에 도착한 칩이 먼저 있던 칩을 밀어내지 않는다.
+  await page.locator(".period-nav").getByRole("button", { name: "이번 주", exact: true }).click();
+  await page.locator(".best-chip", { hasText: "이번 달" }).waitFor({ timeout: 60000 });
+  if (!(await page.locator(".best-chip", { hasText: /이번 주|다음 주/ }).count())) errors.push("「지금 가장 좋은 때」에서 주 칩이 사라짐");
+  // 토·일에는 첫 칩이 「다음 주」이고, 누르면 다음 주가 골라진 채 열린다.
+  if ([0, 6].includes(new Date().getDay())) {
+    await page.locator(".best-chip", { hasText: "다음 주" }).click();
+    await must("다음 주 흐름");
+    if ((await page.locator(".span-cell").nth(2).getAttribute("aria-pressed")) !== "true") errors.push("「다음 주」 칩이 다음 주를 열지 않음");
+  }
+  // 지난·다음 주와 달: 비교 칸 세 개, 누르면 아래가 바뀐다.
+  for (const [unit, tabName, names] of [["week", "이번 주", ["지난주", "이번 주", "다음 주"]], ["month", "이번 달", ["지난달", "이번 달", "다음 달"]]]) {
+    await page.locator(".period-nav").getByRole("button", { name: tabName, exact: true }).click();
+    await page.locator(".span-cell strong").nth(2).waitFor({ timeout: 60000 });
+    const cells = page.locator(".span-cell");
+    if ((await cells.nth(1).getAttribute("aria-pressed")) !== "true") errors.push(`${tabName}: 처음에 「이번」이 골라져 있지 않음`);
+    await shot(`3-${unit}-compare`);
+    for (const at of [0, 2, 1]) {
+      await cells.nth(at).click();
+      await must(unit === "week" ? `${names[at]} 흐름` : `${names[at]} 전체`);
+      const good = await page.getByRole("button", { name: /좋은 날 고르기/ }).count();
+      if (good !== (at === 0 ? 0 : 1)) errors.push(`${names[at]}: 좋은 날 고르기 버튼 수가 다름 ${good}`);
+      if (at !== 1) {
+        if (await page.getByText("남은 날 중에는").count()) errors.push(`${names[at]}: 「남은 날」 문장이 보임`);
+        if (await page.locator(".mcell.today, .mcell.past, .weeklist li.today").count()) errors.push(`${names[at]}: 오늘·지난 날 표시가 남음`);
+        if (unit === "week" && (await page.locator(".weeklist li").count()) !== 7) errors.push(`${names[at]}: 날짜가 7개가 아님`);
+      }
+      await noSideScroll(names[at]);
+      await page.screenshot({ path: `${shots}/3-${unit}-${at}.png`, fullPage: true });
+    }
+  }
   if ((await page.locator(".best-now").count()) !== 1) errors.push("운세 맨 위에 「지금 가장 좋은 때」 줄이 없음");
   else await page.locator(".best-now").screenshot({ path: `${shots}/3-best-now.png` });
   for (const name of ["이번 주", "이번 달", "연도별", "평생", "내 사주"]) {
