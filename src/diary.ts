@@ -1,7 +1,7 @@
 /** 운세 일기 — 오늘이 어땠는지 적어 두고 점수와 견준다. 이 휴대폰에만 저장. */
 import { niceDate } from "./facts";
 import { localDate, save, state, type Mood, type Profile } from "./store";
-import { button, card, h, toast } from "./ui";
+import { arrowButton, button, card, h, toast } from "./ui";
 
 export const MOODS: Record<Mood, string> = { good: "좋았어요", soso: "보통", hard: "힘들었어요" };
 
@@ -43,17 +43,17 @@ function monthReview(book: Record<string, { mood: Mood; memo: string; score: num
         return cell;
       }));
     const now = new Date();
-    const next = button("다음 달 ▶", () => {
+    const next = arrowButton("next", "다음 달", () => {
       cursor = new Date(year, month + 1, 1);
       draw();
-    }, "btn secondary");
+    });
     next.disabled = year === now.getFullYear() && month === now.getMonth();
     root.replaceChildren(
       h("div", { class: "diary-month-title" },
-        button("◀ 이전 달", () => {
+        arrowButton("prev", "이전 달", () => {
           cursor = new Date(year, month - 1, 1);
           draw();
-        }, "btn secondary"),
+        }),
         h("strong", {}, `${year}년 ${month + 1}월`),
         next),
       grid,

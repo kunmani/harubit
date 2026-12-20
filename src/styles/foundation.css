@@ -6,6 +6,7 @@
   --action: #5b3fe0; --action-soft: #eeeaff; --on-action: #fff;
   --control-radius: 1rem; --control-height: 2.4rem; --control-large-height: 2.7rem;
   --tabs-height: 3.1rem;
+  --control-font: min(0.9rem, 4.4vw); --card-gap: 0.65rem;
   --glass: rgb(255 255 255 / 0.84); --shadow: 0 1px 2px rgb(30 20 70 / 0.04), 0 8px 24px rgb(30 20 70 / 0.06);
   --go: #0d8a5b; --go-bg: #e2f6ed; --stop: #b25a0c; --stop-bg: #fff0e0; --talk: #2e5fd0; --talk-bg: #e7eefe;
   --radius: 1.5rem; font-size: 17px; color-scheme: only light;
@@ -48,7 +49,7 @@ p { margin: 0.35rem 0; }
 a { color: var(--brand); }
 .icon { width: 1.25em; height: 1.25em; flex: none; stroke-width: 2; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.card, .tarot { background: var(--card); border-radius: var(--radius); padding: 1.2rem; margin-bottom: 0.8rem; box-shadow: var(--shadow); }
+.card, .tarot { background: var(--card); border-radius: var(--radius); padding: 1.2rem; margin-bottom: var(--card-gap); box-shadow: var(--shadow); }
 .tarot { text-align: center; }
 .lead { font-size: 1.1rem; font-weight: 700; }
 .note { color: var(--sub); font-size: 0.85rem; padding: 0 0.3rem; }
@@ -56,11 +57,12 @@ a { color: var(--brand); }
 
 /* 누르는 것들 */
 button, select, input, summary { font: inherit; color: inherit; }
+:root[data-size="xlarge"] { --control-font: 1rem; }
 button { min-height: max(44px, var(--control-height)); }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .btn, .choice {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
-  border: 0; border-radius: var(--control-radius); padding: 0.35rem 1rem; line-height: 1.4; font-weight: 700; cursor: pointer;
+  border: 0; border-radius: var(--control-radius); padding: 0.35rem 1rem; line-height: 1.4; font-size: var(--control-font); font-weight: 700; cursor: pointer;
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 .btn:active, .choice:active, .day:active, .banner:active { transform: scale(0.97); }
@@ -69,7 +71,7 @@ button { min-height: max(44px, var(--control-height)); }
 .btn.secondary:hover, .btn.secondary:focus-visible { background: var(--action-soft); }
 .btn.secondary:active { background: var(--action); color: var(--on-action); box-shadow: none; }
 .btn.outline { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sub) 55%, transparent); }
-.btn.big { width: 100%; min-height: max(44px, var(--control-large-height)); font-size: 1rem; margin-top: 0.6rem; }
+.btn.big { width: 100%; min-height: max(44px, var(--control-large-height)); margin-top: 0.6rem; }
 /* 카드 바로 아래 큰 버튼은 카드 아래 여백만 쓴다(여백이 두 번 더해지지 않게) */
 .card + .btn.big, .hero + .btn.big, .actions + .btn.big, .field + .btn.big { margin-top: 0; }
 .btn.text { background: none; color: var(--sub); text-decoration: underline; padding: 0; }
@@ -77,19 +79,16 @@ button { min-height: max(44px, var(--control-height)); }
 .btn.kakao-btn { background: #fee500; color: #191600; }
 .choice { background: var(--soft); color: var(--text); box-shadow: inset 0 0 0 1.5px transparent; }
 .choice[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
-.choices, .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.35rem 0 0.85rem; }
+.choices, .actions { display: flex; flex-wrap: wrap; gap: 0.42rem; margin: 0.35rem 0 0.85rem; }
 .choices > *, .actions > * { flex: 1 1 auto; }
-.actions.talk-pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
-/* 「읽어 주기」·「가족에게 보내기」는 다른 버튼보다 낮게 */
-button.btn.talk, .actions.talk-pair > button.btn.talk { min-height: 2.1rem; padding-block: 0.1rem; }
-.talk-pair .btn { gap: 0.3rem; padding-inline: 0.3rem; font-size: min(1rem, 4.2vw); word-break: keep-all; }
+.actions.talk-pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.42rem; }
+.talk-pair .btn { gap: 0.3rem; padding-inline: 0.3rem; word-break: keep-all; }
 /* 좁은 휴대폰의 큰 글자에서는 아이콘을 빼서 글씨가 버튼 안에 담기게 한다. */
 @media (max-width: 360px) { :root[data-size="large"] .talk-pair .icon { display: none; } }
 /* 「아주 크게」는 두 버튼을 위아래로 놓아 글씨와 그림을 줄이지 않는다. */
 :root[data-size="xlarge"] .actions.talk-pair { grid-auto-flow: row; }
-:root[data-size="xlarge"] .talk-pair .btn { font-size: 1rem; }
 .choices.seg { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 0.15rem; background: var(--line); border-radius: var(--r-m); padding: 0.25rem; }
-.seg .choice { background: none; box-shadow: none; border-radius: var(--r-m); padding: 0.2rem 0.15rem; white-space: nowrap; font-size: min(1rem, 4.1vw); color: var(--sub); }
+.seg .choice { background: none; box-shadow: none; border-radius: var(--r-m); padding: 0.2rem 0.15rem; white-space: nowrap; color: var(--sub); }
 .seg .choice[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
 .choices[aria-label="목적"], .choices[aria-label="타로 주제"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
 .choices[aria-label="목적"] .choice, .choices[aria-label="타로 주제"] .choice { padding: 0.3rem 0.2rem; font-size: min(1rem, 4vw); word-break: keep-all; }
@@ -112,8 +111,13 @@ option { background: var(--card); color: var(--text); }
 .check input { width: 1.5rem; height: 1.5rem; accent-color: var(--brand); }
 summary { cursor: pointer; font-weight: 700; min-height: 3rem; padding-top: 0.6rem; }
 details.card > summary { padding-top: 0; min-height: 2rem; display: flex; align-items: center; gap: 0.5rem; }
-details.card > summary::after { content: "＋" / ""; margin-left: auto; color: var(--brand); }
-details.card[open] > summary::after { content: "－" / ""; }
+/* 펼치는 줄은 어디서나 오른쪽의 아래 화살표로 알린다. 「더 알아보기」 목록(.row)은 자기 화살표를 쓴다. */
+summary { display: flex; align-items: center; gap: 0.5rem; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 0.5em; height: 0.5em; margin: 0 0.3em 0 auto; border: solid var(--sub); border-width: 0 2.5px 2.5px 0; rotate: 45deg; }
+details[open] > summary::after { rotate: 225deg; }
+.row > summary::after { content: none; }
+details:not(.card, .row, .zodiac-item, .dream) + details:not(.card, .row, .zodiac-item, .dream) { border-top: 1px solid var(--line); }
 
 /* 점수대 색 */
 .s5, .s4 { --c: #12b878; } .s3 { --c: #7d84a8; } .s2, .s1 { --c: #f97a2b; }
@@ -213,7 +217,6 @@ select.who { width: auto; flex: none; max-width: 46%; min-height: 2.6rem; border
   box-shadow: 0 8px 20px color-mix(in srgb, var(--action) 22%, transparent);
 }
 .btn.family-add .icon { width: 1.2rem; height: 1.2rem; }
-.btn.family-add.compact { min-height: max(44px, var(--control-large-height)); width: fit-content; margin: 0.2rem auto 0; padding-inline: 1rem; }
 .btn.family-add:hover, .btn.family-add:focus-visible { box-shadow: 0 10px 24px color-mix(in srgb, var(--action) 32%, transparent); }
 .privacy-line { display: block; text-align: center; }
 .privacy-line .icon { display: inline-block; width: 1rem; height: 1rem; vertical-align: -0.2em; margin-right: 0.3rem; }

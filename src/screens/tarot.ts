@@ -1,7 +1,7 @@
 import { call } from "../engine";
 import { icon, withIcon } from "../icons";
 import { localDate, save, state, type TarotCard } from "../store";
-import { button, card, choices, h, toast, talkButtons } from "../ui";
+import { button, card, choices, segmented, h, toast, talkButtons } from "../ui";
 import { advice } from "./today";
 
 const TOPICS: [string, string][] = [["오늘 하루", "오늘 하루"], ["건강", "건강"], ["금전", "금전"], ["인간관계", "가족·사람"], ["선택·결정", "선택"]];
@@ -175,7 +175,7 @@ function view(root: HTMLElement, fresh = false): void {
   const pickers = [
     h("p", { class: "label" }, "무엇이 궁금하세요?"),
     choices("타로 주제", TOPICS, topic, (v) => { topic = v; redraw(); }),
-    choices<number>("카드 수", [[1, "한 장"], [3, "세 장 (지난·지금·앞날)"]], count, (v) => { count = v; redraw(); }),
+    segmented<number>("카드 수", [[1, "한 장"], [3, "세 장 (지난·지금·앞날)"]], count, (v) => { count = v; redraw(); }),
   ];
   if (!cards) {
     const need = count;

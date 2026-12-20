@@ -54,6 +54,6 @@ export function lifeGraphCard(profile: Profile, chart: Chart): HTMLElement {
     canvas,
     h("div", { class: "age-chips" }, ...chips),
     note,
-    withIcon(button("인생 그래프 그림으로 보내기", () => void sendLifeCard({ title: `${profile.name}님의 인생 그래프`, line: title, decades, now }), "btn big"), "spark"),
+    withIcon(button("인생 그래프 그림으로 보내기", () => void sendLifeCard({ title: `${profile.name}님의 인생 그래프`, line: title, decades, now }), "btn big secondary"), "spark"),
     h("p", { class: "note" }, "10년마다 바뀌는 운을 점수로 옮긴 참고값이에요. 낮은 때는 쉬며 준비하는 시기로 보세요."));
 }

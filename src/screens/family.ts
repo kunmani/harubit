@@ -8,7 +8,7 @@ import { BAND_COLOR, COLOR_KEY, swatch } from "../paint";
 import { share } from "../share";
 import { activeProfile, localDate, state, type Profile } from "../store";
 import { softLevel } from "../text";
-import { button, card, h, toast } from "../ui";
+import { arrowButton, button, card, h, toast } from "../ui";
 import { familyRows } from "./family-manage";
 import { profileForm } from "./profile";
 import { reportYear } from "./newyear";
@@ -105,7 +105,7 @@ function togetherCard(members: Member[]): HTMLElement {
     h("ul", { class: "days" }, ...best.map((d) => h("li", {},
       h("strong", {}, label(d)),
       h("p", { class: "chips" }, ...d.scores.map((s) => h("span", { class: `chip ${band(s.score)}` }, `${s.name} ${s.score}`)))))),
-    withIcon(button("약속 날짜 보내기", () => void share(`우리 ${label(weekend)}에 같이 밥 먹을까요?`), "btn big"), "share"));
+    withIcon(button("약속 날짜 보내기", () => void share(`우리 ${label(weekend)}에 같이 밥 먹을까요?`), "btn big secondary"), "share"));
 }
 
 /** 지도 칸 색의 뜻 */
@@ -147,7 +147,7 @@ function mapCard(members: Member[], year: number): HTMLElement {
       title: `${year}년 우리 가족 지도`,
       tip: `가족 행사는 ${family}월이 좋아요`,
       people: members.map((m) => ({ name: m.p.name, months: m.year })),
-    }), "btn big"), "spark"),
+    }), "btn big secondary"), "spark"),
     h("p", { class: "note" }, "그림에는 이름과 점수만 들어가고 생년월일은 들어가지 않아요."));
 }
 
@@ -155,7 +155,7 @@ export async function renderFamily(): Promise<HTMLElement[]> {
   const root = h("div", { class: "family-content" });
   const editMember = (id: string | null) => {
     root.replaceChildren(
-      button("◀ 돌아가기", () => dispatchEvent(new Event("redraw")), "btn secondary"),
+      arrowButton("prev", "돌아가기", () => dispatchEvent(new Event("redraw")), true),
       profileForm(state.profiles.find((p) => p.id === id) ?? null, () => {
         dispatchEvent(new Event("redraw"));
         toast(id === null ? "가족을 추가했어요." : "가족 정보를 고쳤어요.");
@@ -163,7 +163,7 @@ export async function renderFamily(): Promise<HTMLElement[]> {
     scrollTo(0, 0);
   };
   const addMember = () => editMember(null);
-  const add = withIcon(button("가족 추가", addMember, "btn family-add compact"), "friend");
+  const add = withIcon(button("가족 추가", addMember, "btn big family-add"), "friend");
   // 혼자일 때는 아래 안내 카드의 「가족 추가하기」 하나만 보인다.
   const management = card("가족 관리", h("p", { class: "note" }, "이름을 누르면 정보를 고치거나 지울 수 있어요."), ...familyRows(editMember),
     state.profiles.length < 2 ? null : add);

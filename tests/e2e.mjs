@@ -235,7 +235,7 @@ try {
   await page.locator(".diary-month-fold summary").click();
   await must("기록 달력으로 보기");
   await page.getByRole("button", { name: "이전 달" }).click();
-  await page.getByRole("button", { name: "다음 달 ▶", exact: true }).click();
+  await page.getByRole("button", { name: "다음 달", exact: true }).click();
   await page.getByRole("button", { name: "닫기" }).click();
   const height = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
   console.log(`간단히 오늘 화면 길이(작은 휴대폰): 화면 ${height.toFixed(1)}장`);
@@ -576,7 +576,7 @@ try {
   const noScore = await page.locator(".mcell b").evaluateAll((nodes) => nodes.filter((n) => !/^\d+$/.test(n.textContent.trim())).length);
   if (noScore) errors.push("이번 달 칸에 점수가 보이지 않는 곳이 있음");
   await page.locator(".mcell").first().click();
-  for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "다음 날 ▶" }).click();
+  for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "다음 날", exact: true }).click();
   if ((await page.locator('.mcell[aria-pressed="true"]').count()) !== 1) errors.push("이번 달에서 고른 날이 한 칸이 아님");
   await page.locator(".mgrid").locator("xpath=..").screenshot({ path: `${shots}/3-month-grid.png` });
   await shot("3-reading");
@@ -830,9 +830,9 @@ try {
   if ((await page.locator("#app details.area .area-score").allInnerTexts()).some((t) => t.includes("점"))) errors.push("연도별 분야에 점수 숫자가 남아 있음");
   // 해를 넘기면 그 해의 총평이 나온다.
   const shownYear = Number((await page.locator(".month-nav strong").innerText()).slice(0, 4));
-  await page.getByRole("button", { name: "◀ 이전 해" }).click();
+  await page.getByRole("button", { name: "이전 해", exact: true }).click();
   await must(`${shownYear - 1}년 총평`);
-  await page.getByRole("button", { name: "다음 해 ▶" }).click();
+  await page.getByRole("button", { name: "다음 해", exact: true }).click();
   await must(`${shownYear}년 총평`);
   await page.getByText(/^1월 ·/).click();
   await must("분야별 좋은 달");
@@ -1262,7 +1262,7 @@ try {
   await page.getByRole("button", { name: "＋ 가족 추가" }).click();
   const darkContrast = await buttonContrast(page.getByRole("button", { name: "다음: 생년월일" }));
   if (darkContrast < 4.5) errors.push(`어두운 설정 화면의 다음 버튼 명암비 부족: ${darkContrast.toFixed(2)}`);
-  await page.getByRole("button", { name: "◀ 돌아가기" }).click();
+  await page.getByRole("button", { name: "돌아가기", exact: true }).click();
   await shot("6-settings");
   for (const name of ["오늘", "운세", "나", "재미"]) {
     await tab(name);

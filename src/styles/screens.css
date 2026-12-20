@@ -40,7 +40,6 @@
 .today-side > .nav-strip { margin-bottom: 0.55rem; }
 .today-side > .backup-line { margin-bottom: 0.2rem; }
 .diary-month-fold { margin-top: 0.8rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
-.diary-month-fold > summary { color: var(--brand); }
 .diary-month-title { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; align-items: center; margin: 0.45rem 0 0.7rem; }
 .diary-month-title strong { grid-column: 1 / -1; order: -1; text-align: center; font-size: 0.85rem; }
 .diary-month-title .btn { padding-inline: 0.45rem; font-size: 0.75rem; }
@@ -168,8 +167,8 @@ dialog.camera[open] { display: flex; flex-direction: column; }
 .me-links .btn { min-height: max(44px, var(--control-large-height)); }
 /* 캐릭터 그림은 바탕이 흰 회색이라 동그랗게 잘라 네모 자국을 없앤다. */
 img[src*="/mascots/"] { border-radius: 50%; }
-.day-link { display: flex; flex-direction: column; align-items: center; margin: 0 0 0.8rem; padding-block: 0.6rem; }
-.day-link small { font-size: 0.85rem; font-weight: 600; }
+.day-link { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 0 0 0.8rem; padding-block: 0.3rem; line-height: 1.3; }
+.day-link small { font-size: 0.75rem; font-weight: 600; }
 
 .year-note { margin: -0.5rem 0 0.2rem; font-weight: 700; }
 .zodiac-content { display: grid; gap: 0.8rem; }
@@ -184,7 +183,7 @@ img[src*="/mascots/"] { border-radius: 50%; }
 }
 .zodiac-hero .zodiac-picture { width: 3.2rem; height: 3.2rem; }
 .zodiac-intro { margin: 0.7rem 0; padding: 0.4rem 0.8rem; border-radius: var(--r-s); background: var(--soft); }
-.zodiac-intro > summary { min-height: 2.4rem; padding: 0.4rem 0; color: var(--brand); }
+.zodiac-intro > summary { min-height: 2.4rem; padding: 0.4rem 0; }
 .match-pair { display: flex; justify-content: center; gap: 1rem; margin: 0 0 0.8rem; }
 .match-person { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; padding: 0.7rem; border-radius: var(--r-m); background: var(--card); box-shadow: var(--shadow); }
 .match-person p { min-width: 0; margin: 0; line-height: 1.35; }
@@ -205,8 +204,6 @@ img[src*="/mascots/"] { border-radius: 50%; }
 .zodiac-item { border: 1px solid var(--line); border-radius: var(--r-m); background: var(--card); padding: 0.65rem 0.8rem; }
 .zodiac-item > summary { display: grid; grid-template-columns: auto 1fr auto auto; gap: 0.5rem; align-items: center; min-height: 2.4rem; padding: 0; list-style: none; }
 .zodiac-item > summary::-webkit-details-marker { display: none; }
-.zodiac-item > summary::after { content: "+"; color: var(--brand); font-size: 1.25rem; }
-.zodiac-item[open] > summary::after { content: "−"; }
 .zodiac-list-title { min-width: 0; overflow-wrap: break-word; }
 .zodiac-list-title b, .zodiac-list-title small { display: block; }
 .zodiac-list-title small { color: var(--sub); font-size: 0.75rem; font-weight: 400; }
@@ -346,7 +343,7 @@ section.tarot { overflow: hidden; }
 .vs h2 { margin: 0 0 0.5rem; }
 .vs-area > summary .tag { display: inline-block; }
 .vs-year { margin: 0.8rem 0 0.2rem; font-weight: 800; color: var(--sub); }
-.vs-more > summary { color: var(--brand); font-weight: 700; }
+.vs-more > summary { font-weight: 700; }
 .vs-points { font-variant-numeric: tabular-nums; }
 .vs-level { margin: 0.5rem 0 0; font-weight: 800; color: var(--brand); word-break: keep-all; }
 .vs-pick select { width: 100%; min-width: 0; padding-inline: 0.5rem 0; }

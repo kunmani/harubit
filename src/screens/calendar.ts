@@ -7,7 +7,7 @@ import { niceDate, purposeFacts } from "../facts";
 import { NEUTRAL_MIN } from "../grade";
 import { hasHolidayList, holidayName } from "../holidays";
 import { activeProfile, localDate, newId, save, state, type Anniversary } from "../store";
-import { button, card, choices, field, h, select, sheet, toast } from "../ui";
+import { arrowButton, button, card, choices, field, h, select, sheet, toast } from "../ui";
 
 type LunarRow = { date: string; lunar_month: number; lunar_day: number; sonless: boolean; term: string | null; lunar_name: string | null };
 type Upcoming = Anniversary & { next: string; dday: number };
@@ -183,11 +183,6 @@ async function monthCard(): Promise<HTMLElement> {
     void redraw();
   };
   const move = (step: number) => show(new Date(year, month - 1 + step, 1));
-  const arrow = (mark: string, name: string, step: number) => {
-    const b = button(mark, () => move(step), "btn secondary");
-    b.setAttribute("aria-label", name);
-    return b;
-  };
 
   // 달력을 좌우로 쓸면 달이 넘어간다.
   let from: { x: number; y: number } | null = null;
@@ -239,10 +234,10 @@ async function monthCard(): Promise<HTMLElement> {
   const large = document.documentElement.dataset.size === "xlarge";
   const section: HTMLElement = h("section", { class: plain ? "month plain" : "month" },
     h("div", { class: "month-nav" },
-      arrow("◀", "이전 달", -1),
+      arrowButton("prev", "이전 달", () => move(-1)),
       h("div", {}, h("strong", {}, `${year}년 ${month}월`),
         thisMonth ? null : button("오늘로", () => { picked = ""; show(new Date(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, 1)); }, "btn text")),
-      arrow("▶", "다음 달", 1)),
+      arrowButton("next", "다음 달", () => move(1))),
     picker,
     large ? null : bestBox,
     grid,

@@ -3,7 +3,7 @@ import { chartFor, type Chart, type DayRow, type Period } from "../chart";
 import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { band, fact, monthDay } from "../facts";
 import { icon, type IconName } from "../icons";
-import { button, card, h, segmented, stopSpeaking, talkButtons } from "../ui";
+import { arrowButton, button, card, h, segmented, stopSpeaking, talkButtons } from "../ui";
 import { chartNote } from "../graphics";
 import { BAND_COLOR, COLOR_KEY, swatch } from "../paint";
 import { periodWord, softLevel } from "../text";
@@ -149,10 +149,10 @@ function oneYear(now: number): HTMLElement[] {
     stopSpeaking();
     void show();
   };
-  const prev = button("◀ 이전 해", step(-1), "btn secondary");
-  const next = button("다음 해 ▶", step(1), "btn secondary");
+  const prev = arrowButton("prev", "이전 해", step(-1));
+  const next = arrowButton("next", "다음 해", step(1));
   void show();
-  return [h("div", { class: "month-nav" }, prev, label, next), box];
+  return [h("div", { class: "month-nav arrows" }, prev, label, next), box];
 }
 
 function body(profile: Profile, c: Chart): HTMLElement[] {
@@ -282,8 +282,8 @@ async function monthFlow(profile: Profile, span: Span): Promise<HTMLElement> {
     dot.setAttribute("aria-hidden", "true");
     return h("li", {}, dot, text);
   }));
-  const steps = h("div", { class: "month-nav" }, button("◀ 전날", () => pick(at - 1), "btn secondary"), button("다음 날 ▶", () => pick(at + 1), "btn secondary"));
-  const key = h("p", { class: "spark-key" }, `★은 ${bestLabel}${span === 0 ? ", 굵은 테두리는 오늘이에요. 지난 날은 흐리게 보여요." : "이에요."}`);
+  const steps = h("div", { class: "month-nav" }, arrowButton("prev", "전날", () => pick(at - 1), true), arrowButton("next", "다음 날", () => pick(at + 1), true));
+  const key = h("p", { class: "spark-key" }, `★은 ${bestLabel}${span === 0 ? ", 굵은 테두리는 오늘이에요. 지난 날은 바탕이 없어요." : "이에요."}`);
   pick(at);
   return card(`${month}월 점수 흐름`, h("p", { class: "week-line" }, summary), grid, legend, key, note.box, steps, h("div", { class: "facts" },
     fact(span === 0 ? "앞으로 좋은 날" : ended ? "좋았던 날" : "좋은 날", monthDay(best.date), `${best.score}점`),

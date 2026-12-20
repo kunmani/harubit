@@ -7,7 +7,7 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .btn { font-size: min(1rem, 5vw); }
 .btn.big { font-size: min(1rem, 5.2vw); }
 .btn.small { font-size: min(0.85rem, 4vw); }
-.choice { font-size: min(1rem, 4.6vw); padding-inline: 0.5rem; }
+.choice { padding-inline: 0.5rem; }
 .top-date { white-space: nowrap; font-size: min(1rem, 4.8vw); }
 .top > div:first-child { flex: none; }
 .top select.who { max-width: 100%; min-width: 0; flex: 0 1 auto; }

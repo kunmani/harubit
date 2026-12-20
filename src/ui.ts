@@ -108,6 +108,15 @@ export function segmented<T extends string | number>(label: string, options: [T,
   return group;
 }
 
+/** 앞뒤로 넘기는 화살표. 가운데에 제목이 있는 줄에서는 그림만, 없으면 글자를 함께 쓴다. */
+export function arrowButton(dir: "prev" | "next", label: string, onclick: () => void, text = false): HTMLButtonElement {
+  const b = button(text ? label : "", onclick, text ? "btn secondary" : "btn secondary arrow");
+  if (dir === "prev") b.prepend(icon(dir));
+  else b.append(icon(dir));
+  if (!text) b.setAttribute("aria-label", label);
+  return b;
+}
+
 /** 화면 오른쪽 위의 설정 버튼 */
 export const calendarLink = (): HTMLAnchorElement => h("a", { href: "#calendar", class: "gear cal-link" }, icon("calendar"), "달력");
 

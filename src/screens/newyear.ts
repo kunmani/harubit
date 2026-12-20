@@ -110,7 +110,7 @@ export async function yearView(year: number): Promise<HTMLElement[]> {
     ...areaCards(y.areas, y.advanced.areas, true, true),
     h("section", { class: "card keep" },
       h("h2", {}, "리포트 간직하기"),
-      withIcon(button("한 장 그림으로 보내기", picture, "btn big"), "spark"),
+      withIcon(button("한 장 그림으로 보내기", picture, "btn big secondary"), "spark"),
       withIcon(button("전체 리포트 PDF로 저장", printReport, "btn big secondary"), "reading"),
       h("p", { class: "note" }, "PDF는 인쇄 창에서 「PDF로 저장」을 고르세요. 카카오톡 안에서 열었다면 인터넷 앱(크롬·삼성 인터넷)에서 열어 주세요.")),
     h("p", { class: "note" }, `${chart.disclaimer} 해는 입춘, 달은 절기를 기준으로 봐요.`),

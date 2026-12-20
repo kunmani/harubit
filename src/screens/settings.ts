@@ -6,7 +6,7 @@ import { installBox } from "../install";
 import { share, shareApp, smsApp } from "../share";
 import { effectiveTextSize, save, state } from "../store";
 import { openReminder } from "../reminder";
-import { button, choices, FOCUS, h, segmented, sheet, speakButton, toast } from "../ui";
+import { arrowButton, button, choices, FOCUS, h, segmented, sheet, speakButton, toast } from "../ui";
 import { clearUsage, readUsage, usageReport } from "../usage";
 import { profileForm } from "./profile";
 import { familyRows } from "./family-manage";
@@ -205,7 +205,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
   };
   const edit = (id: string | null) => {
     root.replaceChildren(
-      button("◀ 돌아가기", draw, "btn secondary"),
+      arrowButton("prev", "돌아가기", draw, true),
       profileForm(state.profiles.find((p) => p.id === id) ?? null, () => {
         draw();
         toast(id === null ? "가족을 추가했어요." : "가족 정보를 고쳤어요.");

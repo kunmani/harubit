@@ -56,7 +56,7 @@ function matchView(): HTMLElement[] {
             h("p", {}, h("strong", {}, "서로 배려할 점"), r.summary.care),
             fills.length ? h("p", {}, h("strong", {}, "서로 채워 주는 기운"), fills[0]) : null)),
         actions(text),
-        withIcon(button("궁합 결과 그림으로 보내기", () => void sendMatchCard({ names: [one.name, two.name], score: r.score, level, strength: r.summary.strength, care: r.summary.care }), "btn big"), "spark"),
+        withIcon(button("궁합 결과 그림으로 보내기", () => void sendMatchCard({ names: [one.name, two.name], score: r.score, level, strength: r.summary.strength, care: r.summary.care }), "btn big secondary"), "spark"),
         h("details", { class: "card match-details" }, h("summary", {}, "궁합 자세히 보기"),
           h("section", { class: "match-detail-section" }, h("h3", {}, "두 분의 사이"), ...r.reasons.map((x) => h("p", {}, x))),
           fills.length ? h("section", { class: "match-detail-section" }, h("h3", {}, "서로 채워 주는 기운"), ...fills.map((x) => h("p", {}, x))) : null,
