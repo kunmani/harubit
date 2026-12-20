@@ -1,7 +1,6 @@
 /** 「이번 주」·「이번 달」의 앞뒤 한 칸 — 셋을 나란히 견주는 카드이면서 고르는 버튼이기도 하다. */
 import { chartFor, homeAreas, type Chart, type DayRow, type Period } from "../chart";
 import { band } from "../facts";
-import { BAND_COLOR, swatch } from "../paint";
 import type { Profile } from "../store";
 import { softLevel } from "../text";
 import { h, stopSpeaking } from "../ui";
@@ -130,11 +129,8 @@ export function spanBoard(profile: Profile, c: Chart, unit: Unit, view: (at: Spa
   void Promise.all(SPANS.map((at) => summarize(profile, c, unit, at))).then((list) => {
     all = list;
     list.forEach((s, i) => {
-      const bar = h("u", {}, swatch(BAND_COLOR[band(s.score)]));
-      bar.style.height = `${(s.score * 0.02).toFixed(2)}rem`;
-      bar.setAttribute("aria-hidden", "true");
       cells[i].classList.add(band(s.score));
-      cells[i].append(h("small", {}, s.when), h("i", {}, bar), h("span", { class: "span-score" }, h("strong", {}, String(s.score)), h("em", {}, softLevel(s.score))));
+      cells[i].append(h("small", {}, s.when), h("span", { class: "span-score" }, h("strong", {}, String(s.score)), h("em", {}, softLevel(s.score))));
     });
     note.replaceChildren(...verdict(unit, picked, list));
   }).catch((error) => note.replaceChildren(failed(error)));

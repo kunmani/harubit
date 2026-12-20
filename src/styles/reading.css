@@ -331,14 +331,11 @@
 .span-cell > b { font-size: min(1rem, 4.1vw); white-space: nowrap; }
 .span-cell[aria-pressed="true"] > b { color: var(--brand); }
 .span-cell small { font-size: min(0.75rem, 4vw); white-space: nowrap; color: var(--sub); }
-.span-cell i { display: flex; align-items: flex-end; height: 2rem; margin: 0.2rem 0; }
-.span-cell u { position: relative; overflow: hidden; width: 0.55rem; border-radius: 99px; }
 .span-score { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 0.25rem; }
 .card.span-card { padding-block: 0.8rem; }
 .span-card .lead { margin: 0.5rem 0 0; }
-.span-cell u > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .span-cell strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-.span-cell em { font-style: normal; font-size: 0.75rem; font-weight: 800; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
+.span-cell em { font-style: normal; font-size: 0.95rem; font-weight: 800; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
 .span-title { margin: 0.6rem 0 0.2rem; font-weight: 800; color: var(--sub); }
 .span-areas { list-style: none; margin: 0; padding: 0; }
 .span-areas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.5rem; padding: 0.35rem 0; border-top: 1px solid var(--line); }
